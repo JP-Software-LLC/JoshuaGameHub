@@ -169,3 +169,22 @@ CREATE TABLE IF NOT EXISTS student_activity (
   at            TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS student_activity_at ON student_activity(at DESC);
+
+-- one student per class = same first name (any case) + same last initial. Merge older per-nickname duplicates
+-- into the oldest row (results move over; the most recently seen nickname/device/school is kept). Safe to re-run.
+UPDATE students k SET nickname=r.nickname, device_token=coalesce(r.device_token,k.device_token),
+  school_id=coalesce(r.school_id,k.school_id), last_seen_at=r.last_seen_at
+FROM (SELECT DISTINCT ON (class_id, lower(first_name), upper(last_initial)) class_id, lower(first_name) f, upper(last_initial) l,
+        nickname, device_token, school_id, last_seen_at
+      FROM students ORDER BY class_id, lower(first_name), upper(last_initial), last_seen_at DESC NULLS LAST, id DESC) r
+WHERE k.class_id=r.class_id AND lower(k.first_name)=r.f AND upper(k.last_initial)=r.l
+  AND k.id=(SELECT min(id) FROM students x WHERE x.class_id=k.class_id AND lower(x.first_name)=r.f AND upper(x.last_initial)=r.l)
+  AND EXISTS (SELECT 1 FROM students d WHERE d.class_id=k.class_id AND lower(d.first_name)=r.f AND upper(d.last_initial)=r.l AND d.id<>k.id);
+UPDATE session_results sr SET student_id=k.id
+FROM students d JOIN students k ON k.class_id=d.class_id AND lower(k.first_name)=lower(d.first_name)
+  AND upper(k.last_initial)=upper(d.last_initial) AND k.id<d.id
+WHERE sr.student_id=d.id
+  AND k.id=(SELECT min(id) FROM students x WHERE x.class_id=d.class_id AND lower(x.first_name)=lower(d.first_name) AND upper(x.last_initial)=upper(d.last_initial))
+  AND NOT EXISTS (SELECT 1 FROM session_results o WHERE o.session_id=sr.session_id AND o.student_id=k.id);
+DELETE FROM students d USING students k
+WHERE k.class_id=d.class_id AND lower(k.first_name)=lower(d.first_name) AND upper(k.last_initial)=upper(d.last_initial) AND k.id<d.id;

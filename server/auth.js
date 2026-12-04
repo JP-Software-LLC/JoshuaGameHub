@@ -222,9 +222,9 @@ async function tempPassword(teacherId){
 const ADMIN_HOURS=12;
 function adminProblem(t){
   if (!t || t.viewed_by || !isAdminEmail(t.email)) return "This page is only for site admins.";
-  if (!["password","google","link","recover"].includes(t.s_method)) return "For safety, admin pages need a password sign-in. Please sign out on the teacher page and sign in again with your password.";
-  if (t.must_change) return "Please set a new password first (on the teacher page).";
-  if (Date.now()-new Date(t.s_created).getTime()>ADMIN_HOURS*3600e3) return `For safety, admin sign-ins last ${ADMIN_HOURS} hours. Please sign out and sign in again.`;
+  if (!["password","google","link","recover"].includes(t.s_method)) return "For safety, admin pages need a password sign-in. Please sign in again with your password.";
+  if (t.must_change) return "Please set a new password first.";
+  if (Date.now()-new Date(t.s_created).getTime()>ADMIN_HOURS*3600e3) return `For safety, admin sign-ins last ${ADMIN_HOURS} hours. Please sign in again.`;
   return null;
 }
 const isAdminEmail=e=>new Set(String(process.env.ADMIN_EMAILS||"").toLowerCase().split(/[,\s]+/).filter(Boolean)).has(String(e||"").toLowerCase());

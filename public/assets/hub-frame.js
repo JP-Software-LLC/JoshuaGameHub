@@ -21,7 +21,7 @@
     const Native=window.WebSocket;
     class SpyWS extends Native {
       send(raw){ let m=null; try{ m=JSON.parse(raw); }catch{ return; }
-        if (m.t==="hello"){ let auth; try{ auth=localStorage.getItem("jgh_auth")||undefined; }catch{}
+        if (m.t==="hello"){ let auth; try{ auth=localStorage.getItem("jgh_admin")||localStorage.getItem("jgh_auth")||undefined; }catch{}
           return super.send(JSON.stringify({ t:"spectate", code, pid, auth })); }
         if (m.t==="ping"||m.t==="leave") return super.send(raw); }
       set onmessage(fn){ super.onmessage=fn&&(e=>{ try{ const t=JSON.parse(e.data).t; if (t==="welcome") return; }catch{} fn.call(this,e); }); }

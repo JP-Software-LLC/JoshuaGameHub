@@ -159,6 +159,13 @@ function makeApi(bus,host={}){
     ["POST","/api/auth/email/verify",async(req,b)=>A.verifyEmailLogin(b.token)],
     // passwords (scrypt) + one recovery question for resetting without email
     ["POST","/api/auth/password",async(req,b)=>A.passwordLogin(b.email,String(b.password||""),ipOf(req))],
+    // admin sign-in (from the /admin/ page): admin email + password only; any other account gets the same error
+    ["POST","/api/admin/login",async(req,b)=>{
+      const bad=()=>A.httpErr(401,"Email or password is wrong.");
+      if (A.limited("al:"+ipOf(req),20,15*60e3)) throw A.httpErr(429,"Too many tries. Please wait a few minutes.");
+      if (!A.isAdminEmail(b.email)) throw bad();
+      const r=await A.passwordLogin(b.email,String(b.password||""),ipOf(req));
+      return { token:r.token, name:r.teacher&&(r.teacher.displayName||r.teacher.email)||"" }; }],
     ["POST","/api/auth/register",async(req,b)=>A.register(b,ipOf(req))],
     ["POST","/api/auth/recover/question",async(req,b)=>A.recoveryQuestion(b.email,ipOf(req))],
     ["POST","/api/auth/recover",async(req,b)=>A.recover({ email:b.email, answer:String(b.answer||""), password:String(b.password||"") },ipOf(req))],
