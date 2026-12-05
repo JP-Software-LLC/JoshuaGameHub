@@ -443,10 +443,26 @@ async function tabGames(cur){
 async function tabStudents(cur){
   const { students }=await api(`/api/classes/${cur.id}/students`);
   if (!students.length){ $("tabbody").innerHTML=`<div class="empty">Students appear here after their first Teacher Mode game with this class.</div>`; return; }
-  $("tabbody").innerHTML=`<table><tr><th>Student</th><th>Nickname</th><th>Games</th><th class="hide-s">Avg. place</th><th class="hide-s">Last seen</th></tr>
-    ${students.map(s=>`<tr class="link" data-id="${s.id}"><td><b>${esc(fullName(s))}</b></td><td class="muted">${esc(s.nickname)}</td><td>${s.games}</td><td class="hide-s">${s.avg_place?s.avg_place.toFixed(1):"–"}</td><td class="hide-s muted">${s.last_seen_at?when(s.last_seen_at):"–"}</td></tr>`).join("")}</table>
-    <p class="muted" style="margin:12px 0 0">Students are recognised on the same device next time. If a name is wrong or duplicated, open the student to fix or remove it.</p>`;
-  $("tabbody").querySelectorAll("tr.link").forEach(tr=>tr.onclick=()=>location.hash=`#student/${tr.dataset.id}`);
+  const SORTS={ az:["Name (A–Z)",(a,b)=>fullName(a).localeCompare(fullName(b))], za:["Name (Z–A)",(a,b)=>fullName(b).localeCompare(fullName(a))],
+    nick:["Nickname (A–Z)",(a,b)=>String(a.nickname).localeCompare(String(b.nickname))],
+    place:["Best average place",(a,b)=>(a.avg_place||1e9)-(b.avg_place||1e9)], placeW:["Worst average place",(a,b)=>(b.avg_place||-1)-(a.avg_place||-1)],
+    games:["Most games played",(a,b)=>b.games-a.games], wins:["Most wins",(a,b)=>b.wins-a.wins||b.top3-a.top3], top3:["Most top-3 finishes",(a,b)=>b.top3-a.top3],
+    bricks:["Most bricks",(a,b)=>b.bricks-a.bricks], recent:["Recently seen",(a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0)],
+    oldest:["Not seen in a while",(a,b)=>new Date(a.last_seen_at||0)-new Date(b.last_seen_at||0)] };
+  let key; try{ key=localStorage.getItem("jgh_ssort"); }catch{}
+  if (!SORTS[key]) key="az";
+  const draw=()=>{
+    const list=students.slice().sort((a,b)=>SORTS[key][1](a,b)||fullName(a).localeCompare(fullName(b)));
+    $("stbl").innerHTML=`<tr><th>Student</th><th>Nickname</th><th>Games</th><th class="hide-s">Wins</th><th class="hide-s">Top 3</th><th class="hide-s">Avg. place</th><th class="hide-s">Bricks</th><th class="hide-s">Last seen</th></tr>
+    ${list.map(s=>`<tr class="link" data-id="${s.id}"><td><b>${esc(fullName(s))}</b></td><td class="muted">${esc(s.nickname)}</td><td>${s.games}</td><td class="hide-s">${s.wins}</td><td class="hide-s">${s.top3}</td><td class="hide-s">${s.avg_place?s.avg_place.toFixed(1):"–"}</td><td class="hide-s">${Math.round(s.bricks).toLocaleString()}</td><td class="hide-s muted">${s.last_seen_at?when(s.last_seen_at):"–"}</td></tr>`).join("")}`;
+    $("stbl").querySelectorAll("tr.link").forEach(tr=>tr.onclick=()=>location.hash=`#student/${tr.dataset.id}`);
+  };
+  $("tabbody").innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px"><label for="ssort" style="margin:0">Sort by</label>
+    <select id="ssort" style="width:auto">${Object.entries(SORTS).map(([k,[t]])=>`<option value="${k}"${k===key?" selected":""}>${t}</option>`).join("")}</select></div>
+    <table id="stbl"></table>
+    <p class="muted" style="margin:12px 0 0">One student per first name + last initial. If a name is wrong or duplicated, open the student to fix or remove it.</p>`;
+  $("ssort").onchange=()=>{ key=$("ssort").value; try{ localStorage.setItem("jgh_ssort",key); }catch{} draw(); };
+  draw();
 }
 async function tabSharing(cur){
   const { members, invites, you }=await api(`/api/classes/${cur.id}/members`);

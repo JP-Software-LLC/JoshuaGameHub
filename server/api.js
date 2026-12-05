@@ -229,7 +229,8 @@ function makeApi(bus,host={}){
     ["DELETE","/api/sessions/:id",async(req,b,p)=>{ const t=await needTeacher(req); const s=await db.one("select class_id from game_sessions where id=$1",[p.id]); if (!s) throw A.httpErr(404,"Game not found.");
       await needRole(t,s.class_id,"owner"); await db.q("delete from game_sessions where id=$1",[p.id]); return { ok:true }; }],
     ["GET","/api/classes/:id/students",async(req,b,p)=>{ const t=await needTeacher(req); await needRole(t,p.id);
-      return { students:(await db.all(`select s.id,s.first_name,s.last_initial,s.nickname,s.last_seen_at,count(r.session_id)::int as games,avg(r.place)::float as avg_place
+      return { students:(await db.all(`select s.id,s.first_name,s.last_initial,s.nickname,s.last_seen_at,count(r.session_id)::int as games,avg(r.place)::float as avg_place,
+          count(*) filter (where r.place=1)::int as wins,count(*) filter (where r.place<=3)::int as top3,coalesce(sum(r.bricks),0)::float as bricks
         from students s left join session_results r on r.student_id=s.id where s.class_id=$1 group by s.id order by s.first_name,s.last_initial`,[p.id])).map(r=>({ ...r, id:+r.id })) }; }],
     ["GET","/api/students/:id",async(req,b,p)=>{ const t=await needTeacher(req); const s=await db.one("select * from students where id=$1",[p.id]); if (!s) throw A.httpErr(404,"Student not found.");
       await needRole(t,s.class_id);

@@ -190,6 +190,7 @@ Priorities: visuals and gameplay feel. Security is low priority (no accounts, us
 
 ## Admin Students board (/admin/students/)
 - One student = same first name (case-insensitive) + same last initial. `GET /api/admin/students?days=N` (admins only) merges `student_activity` with saved class results: nicknames (most used first), schools, teachers, rooms joined, games played (+ per game, favourite), saved results, wins / top 3, average place, bricks, first/last seen. Tiles: unique students, active 24 h / 7 days, rooms joined, games played, saved results.
+- My Classes students tab: "Sort by" picker (name A–Z/Z–A, nickname, best/worst average place, games, wins, top 3, bricks, recently / least recently seen; remembered as `jgh_ssort`); API adds wins, top3, bricks.
 - My Classes: `CD.resolveStudent` matches a class's student by first name (any case) + last initial only (nickname/device ignored, latest nickname kept); schema.sql merges older duplicates on startup.
 - `student_activity` rows are written by `RoomBase.logActivity`: 'join' once per named student per teacher room (in `handleIam`), 'play' for every named student when a game starts (in `register`) or when they join a running game. Only Teacher Mode rooms (public/solo players give no name). Inserts never block a game. Tested by `scripts/students-test.js`.
 
