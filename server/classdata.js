@@ -77,14 +77,13 @@ async function knownStudent(classId,deviceToken){
   const s=await db.one("select id,first_name,last_initial,nickname,school_id from students where class_id=$1 and device_token=$2 order by last_seen_at desc nulls last limit 1",[classId,deviceToken]);
   return s?{ id:+s.id, first:s.first_name, last:s.last_initial, nick:s.nickname, school:s.school_id||null }:null;
 }
-// find this device's student in the class (same name), or the same name without a device, else create one
+// one student per class = same first name (any case) + same last initial; the nickname and device don't matter
 async function resolveStudent(classId,st,deviceToken){
   const school=st.school&&await schoolById(st.school)?st.school:null;
-  let row=deviceToken?await db.one("select id from students where class_id=$1 and device_token=$2 and lower(first_name)=lower($3) and last_initial=$4 limit 1",[classId,deviceToken,st.first,st.last]):null;
-  if (!row) row=await db.one("select id from students where class_id=$1 and lower(first_name)=lower($2) and last_initial=$3 and (device_token is null or device_token=$4) limit 1",[classId,st.first,st.last,deviceToken||""]);
+  const row=await db.one("select id from students where class_id=$1 and lower(first_name)=lower($2) and upper(last_initial)=upper($3) order by id limit 1",[classId,st.first,st.last]);
   if (row){ await db.q("update students set nickname=$2, device_token=coalesce($3,device_token), school_id=coalesce($4,school_id), last_seen_at=now() where id=$1",[row.id,st.nick,deviceToken||null,school]); return +row.id; }
-  row=await db.one("insert into students(class_id,first_name,last_initial,nickname,device_token,last_seen_at,school_id) values($1,$2,$3,$4,$5,now(),$6) returning id",[classId,st.first,st.last,st.nick,deviceToken||null,school]);
-  return +row.id;
+  const ins=await db.one("insert into students(class_id,first_name,last_initial,nickname,device_token,last_seen_at,school_id) values($1,$2,$3,$4,$5,now(),$6) returning id",[classId,st.first,st.last,st.nick,deviceToken||null,school]);
+  return +ins.id;
 }
 // rec = { game, mode, code, startedAt, endedAt, summary, results:[{ student:{first,last,nick,school}, device, place, score, stats, log }] }
 // → { id, bricks } (bricks also added to the castle of the teacher who ran the game)

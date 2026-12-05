@@ -287,9 +287,34 @@ $("bUse").onclick=()=>{
   if (draft.length<3){ $("wStatus").textContent="You need at least 3 words."; return; }
   store.set("xw_defs",JSON.stringify(CACHE));
   Net.send({ t:"xw", xw:{ title:$("wTitle").value.trim()||"Vocabulary Crossword", w:draft.map(x=>[x.word,x.clue.trim()]) } });
+  $("wList").value=draft.map(x=>x.word.toLowerCase()).join("\n"); store.set("xw_words",$("wList").value); sentSig=listSig();
   $("wStep1").hidden=false; $("wStep2").hidden=true;
 };
-$("bClear").onclick=()=>Net.send({ t:"xw", clear:true });
+$("bClear").onclick=()=>{ sentSig=""; Net.send({ t:"xw", clear:true }); };
+// Typed words must reach the server even if the teacher skips "Look up clues" / "Use these words ✓" and just presses
+// Start (that used to start a built-in puzzle). Start first sends any words that changed since the last send.
+let sentSig="";
+const listSig=()=>($("wTitle").value.trim()||"Vocabulary Crossword")+"|"+parseWords($("wList").value).join(",");
+const fallbackClue=w=>`${w.length}-letter word starting with "${w[0]}"`;
+async function sendTypedWords(){
+  const words=parseWords($("wList").value); if (words.length<3) return;
+  store.set("xw_title",$("wTitle").value); store.set("xw_words",$("wList").value);
+  const edited=new Map(draft.map(x=>[x.word,x.clue.trim()]));
+  const w=await Promise.all(words.map(async word=>{ let c=edited.get(word)||CACHE[word]||"";
+    if (!c){ c=await Promise.race([lookup(word),new Promise(r=>setTimeout(()=>r(""),4000))]); if (c) CACHE[word]=c; }
+    return [word,c||fallbackClue(word)]; }));
+  store.set("xw_defs",JSON.stringify(CACHE));
+  Net.send({ t:"xw", xw:{ title:$("wTitle").value.trim()||"Vocabulary Crossword", w } }); sentSig=listSig();
+}
+let sending=false;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("#bStart, #ckTLGo"); const L=Net.lobby;
+  if (!b||!L||L.host!==Net.pid||L.state!=="lobby"||sending) return;
+  if (parseWords($("wList").value).length<3||(L.xw&&sentSig===listSig())) return;
+  e.preventDefault(); e.stopImmediatePropagation(); sending=true; const t=b.textContent; b.textContent="Sending your words…";
+  try{ await sendTypedWords(); } finally{ sending=false; b.textContent=t; }
+  Net.send({ t:"start" });
+},true);
 
 // ============================================================
 //  PUZZLE
@@ -496,6 +521,7 @@ function renderLobby(){
   const host=L.host===Net.pid;
   $("wCur").textContent=L.xw?`✅ Using "${L.xw.title}" (${L.xw.n} words)`:host?"No word list yet: a built-in puzzle will be picked. Add your own words below.":"The host can add their own vocab words. Otherwise a built-in puzzle is picked.";
   $("wHost").hidden=!host||L.state!=="lobby";
+  if (!L.xw) sentSig="";
   $("bStart").style.display=host?"":"none";
   clearInterval(lobbyTimer);
   const note=()=>{
