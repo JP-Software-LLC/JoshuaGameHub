@@ -62,7 +62,8 @@ const AUTH=require("./auth");
 const CD=require("./classdata");
 const DB=require("./db");
 const STATS=require("./stats");      // kid-safe room codes
-const cleanName=s=>String(s||"").replace(/[^\p{L}\p{N} _.\-!?']/gu,"").trim().slice(0,14)||"Player";
+const { isRude }=require("./names");
+const cleanName=s=>{ const n=String(s||"").replace(/[^\p{L}\p{N} _.\-!?']/gu,"").trim().slice(0,14); return n&&!isRude(n)?n:"Player"; };   // rude names become "Player"
 const cleanCode=s=>String(s||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
 
 async function createRoom(isPublic,kind,fixed){
@@ -143,7 +144,7 @@ async function joinRoom(c,code){
   if (!code || !await bus.get(K.room(code))) return c.send(JSON.stringify({ t:"error", code:"noroom", msg:"No room with that code." }));
   if (c.closed) return;                                   // the browser left before we got here
   await attach(c,code);
-  { const r=await bus.get(K.room(code)); if (r) STATS.add("join:"+(r.kind||"cg")); }
+  { const r=await bus.get(K.room(code)); if (r){ c.kind=r.kind||"cg"; STATS.add("join:"+c.kind); } }
   await bus.publish(K.in(code),{ t:"join", cid:c.id, name:c.name, token:c.token });
   // The socket may have closed WHILE this join was on its way (each await is a Redis round trip). Its "drop" then
   // reached the room before the join and was ignored, which left a "connected" player with no socket: a ghost
@@ -168,7 +169,8 @@ async function onMessage(c,m){
       c.token=typeof m.token==="string"&&m.token.length<40?m.token:id(16);
       c.send(JSON.stringify({ t:"welcome", token:c.token, name:c.name }));
       const sess=await bus.get(K.sess(c.token));           // reconnect into a live room
-      if (sess && await bus.get(K.room(sess.code))) await joinRoom(c,sess.code);
+      const live=sess&&await bus.get(K.room(sess.code));
+      if (live){ STATS.add("rejoin:"+(live.kind||"cg")); await joinRoom(c,sess.code); }
       return;
     }
     case "quick":  if (!c.name) return; await leave(c); return joinRoom(c,await findPublic(gameOf(m)));
@@ -215,6 +217,7 @@ async function onMessage(c,m){
     case "words":  return toRoom(c,{ t:"words", text:String(m.text||"").slice(0,1200), title:String(m.title||"").slice(0,40) });
     case "xw":     return toRoom(c,{ t:"xw", clear:!!m.clear, xw:m.xw&&typeof m.xw==="object"?{ title:String(m.xw.title||"").slice(0,40), w:Array.isArray(m.xw.w)?m.xw.w.slice(0,40).map(x=>Array.isArray(x)?[String(x[0]||"").slice(0,24),String(x[1]||"").slice(0,200)]:null):[] }:null });
     case "end":    return toRoom(c,{ t:"end" });
+    case "kick":   return toRoom(c,{ t:"kick", pid:m.pid|0 });            // Teacher Mode: remove a player (the room checks it's the teacher)
     case "claim":  return toRoom(c,{ t:"claim", a:Array.isArray(m.a)?m.a.slice(0,4).map(v=>v|0):[] });
     case "leave":  return leave(c);
     case "ping":   return c.send(JSON.stringify({ t:"pong", ts:m.ts }));
@@ -272,7 +275,7 @@ wss.on("connection",(ws,req)=>{
   ws.on("message",raw=>{ let m; try{ m=JSON.parse(raw); }catch{ return; } onMessage(c,m).catch(e=>console.error("[msg]",e)); });
   ws.on("close",async ()=>{
     conns.delete(c); c.closed=true; closedCids.set(c.id,Date.now());
-    if (c.code){ if (!c.spectator) await toRoom(c,{ t:"drop" }); await detach(c); }   // session kept → reconnect possible
+    if (c.code){ if (!c.spectator){ STATS.add("drop:"+(c.kind||"cg")); await toRoom(c,{ t:"drop" }); } await detach(c); }   // session kept → reconnect possible
   });
 });
 // drop dead sockets (mobile sleep, network loss) so bots take over quickly

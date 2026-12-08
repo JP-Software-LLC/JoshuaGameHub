@@ -107,6 +107,8 @@ body.ck-teach .ck-hid{display:none!important}
 .ck-tl .tlc{font-weight:900;font-size:clamp(64px,11vw,110px);line-height:1;letter-spacing:.12em;padding-left:.12em;margin:2px 0}
 .ck-tl .tlc+div{font-size:15px;opacity:.85}
 .ck-tl .tlw{font-size:15px} .ck-tl .tlw i{font-style:normal;display:inline-block;border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin:3px 2px 0;font-size:13px;opacity:.85}
+.ck-tl .tlw .tlx{all:unset;cursor:pointer;margin-left:6px;font-size:11px;opacity:.6;padding:0 2px} .ck-tl .tlw .tlx:hover,.ck-tl .tlw .tlx:focus-visible{opacity:1;color:#e5484d;outline:2px solid currentColor;border-radius:4px}
+.ck-tl .tlw small{opacity:.7;font-size:12px}
 .ck-tl .tlo{display:flex;flex-direction:column;gap:12px;text-align:left;padding:12px;border-radius:14px;border:1px dashed rgba(127,127,127,.5)}
 .ck-tl .tlo[hidden]{display:none}
 .ck-tl .tlo>.tlk{text-align:center}
@@ -228,6 +230,9 @@ function teacherLobby(L){
     o.querySelector("#ckTLGo").onclick=()=>Net.send({ t:"start" });
     o.querySelector("#ckTLClose").onclick=()=>{ if (confirm("Close this lobby? Every student is sent back to the start.")) Net.send({ t:"close" }); };
     o.querySelector("#ckTLMove").onclick=()=>{ const m=o.querySelector("#ckTLMv"); m.hidden=!m.hidden; };
+    o.querySelector("#ckTLWho").addEventListener("click",e=>{ const b=e.target.closest("button.tlx"); if (!b) return;
+      const name=b.parentNode.firstChild.textContent.trim();
+      if (confirm(`Remove ${name} from this game? They won't be able to join it again.`)) Net.send({ t:"kick", pid:+b.dataset.pid }); });
     o.querySelector("#ckTLMv").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if (b) Net.send({ t:"move", game:b.dataset.k }); });
     o.addEventListener("keydown",e=>{ if (e.target.tagName!=="INPUT"&&e.target.tagName!=="TEXTAREA") return; e.stopPropagation(); });
     // the page's own Leave/exit takes it back to its menu: drop the lobby view
@@ -243,7 +248,7 @@ function teacherLobby(L){
   o.querySelector("#ckTLOpt").hidden=!opts.children.length;
   o.querySelector("#ckTLCode").textContent=L.code||"----";
   const kids=(L.players||[]).filter(p=>p.pid!==L.teacher);
-  o.querySelector("#ckTLWho").innerHTML=kids.length?`<b>${kids.length} joined</b><br>${kids.map(p=>`<i>${p.pending||!p.name?"⏳ Joining…":esc(p.name)}</i>`).join("")}`:"Waiting for students to join…";
+  o.querySelector("#ckTLWho").innerHTML=kids.length?`<b>${kids.length} joined</b><br>${kids.map(p=>`<i>${p.pending||!p.name?"⏳ Joining…":esc(p.name)}<button type="button" class="tlx" data-pid="${p.pid}" title="Remove ${esc(p.name||"this player")}" aria-label="Remove ${esc(p.name||"this player")}">✕</button></i>`).join("")}<br><small>Tap ✕ to remove a player (a rude name, someone not in your class). They can't rejoin this game.</small>`:"Waiting for students to join…";
   const go=o.querySelector("#ckTLGo");
   if (L.closeIn>0){ const s=Math.max(0,Math.ceil((L.closeIn-(performance.now()-L.at))/1000)); go.innerHTML=`Starting in ${s}…<small>Press again to start right now</small>`; }
   else go.textContent="Start countdown";
@@ -253,6 +258,11 @@ function onMoved(m){
   const iTeach=last&&last.teacher&&last.teacher===me.pid;
   if (iTeach){ try{ sessionStorage.setItem("ck_moved","1"); }catch{} location.href=path+"?play=teacher"; }
   else { const t=full(`<h3>Moving to a new game…</h3><p>Your teacher picked a different game. Hang on!</p>`); setTimeout(()=>location.href=path+"?join="+encodeURIComponent(m.code),700); }
+}
+function onKicked(){
+  try{ Net.close(); }catch{}
+  full(`<h3>You were removed from this game</h3><p>Your teacher took you out of this game. If that's a mistake, ask your teacher.</p>`);
+  setTimeout(()=>location.href="/#student",4000);
 }
 function onClosed(){
   const iTeach=last&&last.teacher&&last.teacher===me.pid;
@@ -367,6 +377,7 @@ window.ClassKit={
     if (m.t==="lobby") onLobby(m);
     if (m.t==="moved"){ onMoved(m); return true; }
     if (m.t==="closed"){ onClosed(); return true; }
+    if (m.t==="kicked"){ onKicked(); return true; }
     if (m.t==="board"){ onBoard(m); return true; }
     if (m.t==="whoareyou"){ teacherSchool=m.school||null; askStudent(m.known,m.error); return true; }
     if (m.t==="iamok"){ toast(`You're playing as ${m.student.nick}`); return true; }

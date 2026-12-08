@@ -25,6 +25,7 @@ async function load(){
   if (!token()) return gate();
   try{ render(await api("/api/admin/stats?days="+$("days").value)); }catch(e){ gate(e); }
 }
+const mins=s=>{ s=Math.round(s); return s<60?s+" s":Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s"; };
 function render(d){
   const sum={}, byDay={}, peak={};
   for (const r of d.rows){
@@ -36,7 +37,8 @@ function render(d){
   // every day in range, oldest first
   const dayList=[]; for (let i=d.days-1;i>=0;i--){ const t=new Date(Date.now()-i*864e5); dayList.push(t.toISOString().slice(0,10)); }
   const max=Math.max(1,...dayList.map(x=>byDay[x]||0));
-  const games=Object.keys(GAMES).map(k=>({ k, rooms:(sum[`room:${k}:public`]||0)+(sum[`room:${k}:private`]||0), teach:sum["teach:"+k]||0, play:sum["play:"+k]||0, join:sum["join:"+k]||0 }))
+  const games=Object.keys(GAMES).map(k=>({ k, rooms:(sum[`room:${k}:public`]||0)+(sum[`room:${k}:private`]||0), teach:sum["teach:"+k]||0, play:sum["play:"+k]||0, join:sum["join:"+k]||0,
+      done:sum["done:"+k]||0, quit:sum["quit:"+k]||0, secs:sum["secs:"+k]||0, drop:sum["drop:"+k]||0, back:sum["rejoin:"+k]||0, kick:sum["kick:"+k]||0 }))
     .sort((a,b)=>b.join-a.join||b.play-a.play);
   const pages=Object.entries(sum).filter(([k])=>k.startsWith("view:")).map(([k,v])=>{ const [p,q]=k.slice(5).split("?"); return { p, q, v }; }).sort((a,b)=>b.v-a.v);
   const label=p=>{ if (PAGES[p]) return PAGES[p]; const slug=p.replace(/\//g,""); return slug.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" "); };
@@ -59,8 +61,9 @@ function render(d){
     <div class="tile"><b>${n(sum["mode:guest"])}</b><span>Guest</span></div>
   </div>
   <h2>Games</h2>
-  <div class="card"><table><tr><th>Game</th><th>Rooms opened</th><th>Teacher Mode</th><th>Games started</th><th>Players joined</th></tr>
-    ${games.map(g=>`<tr><td>${esc(GAMES[g.k])}</td><td>${n(g.rooms)}</td><td>${n(g.teach)}</td><td>${n(g.play)}</td><td>${n(g.join)}</td></tr>`).join("")}</table></div>
+  <div class="card"><table><tr><th>Game</th><th>Rooms opened</th><th>Teacher Mode</th><th>Games started</th><th>Players joined</th><th title="Games that reached their results screen">Finished</th><th title="Room closed mid-game (everyone left or dropped)">Abandoned</th><th title="Average time from start to results, finished and abandoned games">Avg length</th><th title="Connections lost while in a room (the player's tab was closed or the network dropped)">Drops</th><th title="Players put back into their room after a lost connection">Reconnects</th><th title="Players a teacher removed">Removed</th></tr>
+    ${games.map(g=>`<tr><td>${esc(GAMES[g.k])}</td><td>${n(g.rooms)}</td><td>${n(g.teach)}</td><td>${n(g.play)}</td><td>${n(g.join)}</td><td>${n(g.done)}</td><td>${n(g.quit)}</td><td>${g.done+g.quit?mins(g.secs/(g.done+g.quit)):"—"}</td><td>${n(g.drop)}</td><td>${n(g.back)}</td><td>${n(g.kick)}</td></tr>`).join("")}</table></div>
+  <p style="opacity:.7;font-size:13px">Finished, abandoned, length, drops, reconnects and removals are counted from Dec 7, 2026 on.</p>
   <h2>Pages</h2>
   <div class="card"><table><tr><th>Page</th><th>Opened as</th><th>Views</th></tr>
     ${pages.length?pages.map(x=>`<tr><td>${esc(label(x.p))}</td><td>${esc(x.q||"—")}</td><td>${n(x.v)}</td></tr>`).join(""):`<tr><td colspan="3">No views yet.</td></tr>`}</table></div>

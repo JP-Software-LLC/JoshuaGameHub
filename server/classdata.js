@@ -1,5 +1,6 @@
 // Class data shared by the teacher API and the game rooms: roles, students, saving finished games.
 "use strict";
+const { isRude }=require("./names");
 const db=require("./db");
 
 // ---- schools: stored in the db (edited on /admin/schools/), cached here. First run copies server/schools.json in.
@@ -69,7 +70,8 @@ function cleanStudent(s){
   const name=v=>String(v||"").replace(/[^\p{L}\p{N} '\-.]/gu,"").trim();
   const first=name(s&&s.first).slice(0,20), last=name(s&&s.last).replace(/[^\p{L}]/gu,"").slice(0,1).toUpperCase(), nick=name(s&&s.nick).slice(0,14);
   if (!first) return null;
-  return { first:first[0].toUpperCase()+first.slice(1), last, nick:nick||first, school:schoolId(s&&s.school) };
+  const F=first[0].toUpperCase()+first.slice(1);
+  return { first:F, last, nick:nick&&!isRude(nick)?nick:F, school:schoolId(s&&s.school) };
 }
 // the student this device was last time in this class (or null)
 async function knownStudent(classId,deviceToken){

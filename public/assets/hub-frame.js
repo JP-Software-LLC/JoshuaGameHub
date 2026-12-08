@@ -37,6 +37,27 @@
       document.body.appendChild(b);
     },300));
   }
+  // Lost connection (school Wi-Fi, Chromebook sleep): every game page already reconnects by itself and the server
+  // puts the player back in their room (same device token). This only SHOWS it, so kids don't think the game froze.
+  // A socket the page closes on purpose (leaving a room) never shows anything.
+  else if (window.WebSocket && !/[?&]demo=1/.test(location.search)){
+    const Native=window.WebSocket; let bar=null, showT=0, wasDown=false;
+    const note=(txt,ok)=>{ if (!bar){ bar=document.createElement("div"); bar.id="jgh-net"; bar.setAttribute("role","status");
+        bar.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;color:#fff;font:700 15px system-ui,sans-serif;padding:9px 18px;border-radius:999px;box-shadow:0 2px 12px rgba(0,0,0,.4);pointer-events:none;transition:opacity .3s";
+        document.body.appendChild(bar); }
+      bar.textContent=txt; bar.style.background=ok?"rgba(30,150,80,.95)":"rgba(40,50,70,.95)"; bar.style.opacity="1"; };
+    const hide=()=>{ if (bar) bar.style.opacity="0"; };
+    class NetWS extends Native {
+      constructor(...a){ super(...a);
+        this.addEventListener("open",()=>{ clearTimeout(showT); if (wasDown){ wasDown=false; note("✅ Back in the game!",true); setTimeout(hide,1800); } });
+        this.addEventListener("close",()=>{ if (this._byPage || !this._wasOpen) return;
+          clearTimeout(showT); showT=setTimeout(()=>{ wasDown=true; note("📶 Connection lost. Reconnecting… keep this page open"); },800); });   // quick reconnects show nothing
+        this.addEventListener("open",()=>{ this._wasOpen=true; });
+      }
+      close(...a){ this._byPage=true; return super.close(...a); }
+    }
+    window.WebSocket=NetWS;
+  }
   // ?demo=1: the hub's live bot-match preview. No bar, no buttons, no input: the game page starts a
   // bots-only match itself (each game checks the same flag) and we just hide everything that isn't the game.
   if (/[?&]demo=1/.test(location.search)){

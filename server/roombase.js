@@ -24,7 +24,8 @@ class RoomBase {
     this.state="lobby"; this.emptySince=Date.now(); this.closed=false; this.openedAt=Date.now();
     this.teacher=0;          // Teacher Mode: pid of a private room's host who runs it without playing
     this.closeAt=0;          // Teacher Mode: when the start countdown ends
-    this.onIn=m=>{ try{ if (!this.classStart(m)) this.handle(m); }catch(e){ console.error(`[${kind}:${code}]`,e); } };
+    this.kicked=new Set();   // Teacher Mode: device tokens the teacher removed (they can't come back into this room)
+    this.onIn=m=>{ try{ if (!this.kickCheck(m) && !this.classStart(m)) this.handle(m); }catch(e){ console.error(`[${kind}:${code}]`,e); } };
   }
   // subclasses implement: handle(msg), humanCount(), connectedCount(), canReconnect(), cleanup()
   async open(){
@@ -42,6 +43,21 @@ class RoomBase {
     const go=()=>{ clearTimeout(this.closeTimer); this.closeAt=0; const t=this.players.get(this.teacher); if (t) this.handle({ t:"start", cid:t.cid, force:true }); if (this.state==="lobby") this.lobby(); };
     if (this.closeAt) go();
     else { this.closeAt=Date.now()+CLOSE_MS; this.closeTimer=setTimeout(go,CLOSE_MS); this.lobby(); }
+    return true;
+  }
+  // ---- Teacher Mode: the teacher removes a player (rude name, wrong class…). Works in every game through the room's
+  // own "leave" handling; the player's device can't rejoin this room.
+  kickCheck(m){
+    if (m.t==="join" && m.token && this.kicked.has(m.token)){ this.send({ t:"kicked" },m.cid); return true; }
+    if (m.t!=="kick") return false;
+    const t=this.players&&this.players.get(this.teacher);
+    if (!this.teacher || !t || t.cid!==m.cid || m.pid===this.teacher) return true;
+    const p=this.roster4admin().find(q=>q.pid===m.pid); if (!p) return true;
+    if (p.token){ this.kicked.add(p.token); this.bus.del(K.sess(p.token)); }
+    STATS.add("kick:"+this.kind);
+    if (p.cid) this.send({ t:"kicked" },p.cid);
+    if (p.cid) this.handle({ t:"leave", cid:p.cid });
+    if (this.state==="lobby") this.lobby();
     return true;
   }
   // ---- Teacher Mode: close the lobby (everyone is sent away) or move it to another game (everyone follows, same code)
@@ -70,7 +86,8 @@ class RoomBase {
   }
   async register(){
     if (this.closed) return;
-    if (this.state==="playing" && this.statState!=="playing"){ STATS.add("play:"+this.kind); this.logActivity("play",this.roster4admin()); }
+    if (this.state==="playing" && this.statState!=="playing"){ STATS.add("play:"+this.kind); this.logActivity("play",this.roster4admin()); this.playAt=Date.now(); }
+    if (this.state!=="playing" && this.statState==="playing") this.gameOver("done");
     this.statState=this.state;
     const humans=this.humanCount();
     await this.bus.set(K.room(this.code),{ owner:this.instanceId, kind:this.kind, pub:this.isPublic, state:this.state, humans, max:this.max }, ROOM_TTL);
@@ -170,8 +187,14 @@ class RoomBase {
     if (!this.emptySince) this.emptySince=Date.now();
     if (this.state==="lobby" || !this.canReconnect() || Date.now()-this.emptySince>EMPTY_GRACE_MS) this.close();
   }
+  // analytics: a game ended ("done") or its room closed mid-game ("quit"); minutes played are added up per game
+  gameOver(how){
+    if (!this.playAt) return;
+    STATS.add(how+":"+this.kind); STATS.add("secs:"+this.kind,Math.round((Date.now()-this.playAt)/1000)); this.playAt=0;
+  }
   async close(){
     if (this.closed) return; this.closed=true;
+    if (this.state==="playing") this.gameOver("quit"); else if (this.statState==="playing") this.gameOver("done");
     clearInterval(this.keepAlive); clearInterval(this.boardTimer); clearTimeout(this.closeTimer); this.cleanup();
     await this.bus.unsubscribe(K.in(this.code),this.onIn);
     await this.bus.srem(K.open(this.kind),this.code); await this.bus.del(K.room(this.code));
