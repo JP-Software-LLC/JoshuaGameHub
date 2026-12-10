@@ -41,8 +41,9 @@ const { CannonRoom }=require("./cannonroom");
 const { DartRoom }=require("./dartroom");
 const { SkyRoom }=require("./skyroom");
 const { WordRoom }=require("./wordroom");
+const { SlimeRoom }=require("./slimeroom");
 const { K }=require("./roombase");
-const KINDS={ cg:Room, math:MathRoom, rush:RushRoom, bear:BearRoom, hurdle:HurdleRoom, arrows:ArrowRoom, memory:MemoryRoom, typing:TypingRoom, cannons:CannonRoom, darts:DartRoom, sky:SkyRoom, words:WordRoom, hoops:HoopsRoom, munch:MunchRoom, softball:SoftballRoom, crossword:CrosswordRoom, stumble:StumbleRoom };          // game id -> room class
+const KINDS={ cg:Room, math:MathRoom, rush:RushRoom, bear:BearRoom, hurdle:HurdleRoom, arrows:ArrowRoom, memory:MemoryRoom, typing:TypingRoom, cannons:CannonRoom, darts:DartRoom, sky:SkyRoom, words:WordRoom, hoops:HoopsRoom, munch:MunchRoom, softball:SoftballRoom, crossword:CrosswordRoom, stumble:StumbleRoom, slime:SlimeRoom };          // game id -> room class
 const { serveStatic }=require("./static");
 
 const PORT=process.env.PORT||8080;
@@ -217,6 +218,9 @@ async function onMessage(c,m){
     case "words":  return toRoom(c,{ t:"words", text:String(m.text||"").slice(0,1200), title:String(m.title||"").slice(0,40) });
     case "xw":     return toRoom(c,{ t:"xw", clear:!!m.clear, xw:m.xw&&typeof m.xw==="object"?{ title:String(m.xw.title||"").slice(0,40), w:Array.isArray(m.xw.w)?m.xw.w.slice(0,40).map(x=>Array.isArray(x)?[String(x[0]||"").slice(0,24),String(x[1]||"").slice(0,200)]:null):[] }:null });
     case "end":    return toRoom(c,{ t:"end" });
+    case "sq":     return toRoom(c,{ t:"sq", a:String(m.a||"").slice(0,4), x:+m.x, y:+m.y, id:m.id|0, ok:!!m.ok, lk:typeof m.lk==="string"?m.lk.slice(0,40):"",
+      sl:String(m.sl||"").slice(0,6), it:String(m.it||"").slice(0,10), q:String(m.q||"").slice(0,20), v:String(m.v||"").slice(0,8), ms:+m.ms||0,
+      tiers:Array.isArray(m.tiers)?m.tiers.slice(0,3).map(r=>Array.isArray(r)?[String(r[0]).slice(0,6),String(r[1]).slice(0,2)]:null):null });   // Slime Quest: mv{x,y} atk{id} ans{ok} run{}
     case "kick":   return toRoom(c,{ t:"kick", pid:m.pid|0 });            // Teacher Mode: remove a player (the room checks it's the teacher)
     case "claim":  return toRoom(c,{ t:"claim", a:Array.isArray(m.a)?m.a.slice(0,4).map(v=>v|0):[] });
     case "leave":  return leave(c);

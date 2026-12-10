@@ -18,6 +18,7 @@ fs.copyFileSync(path.join(root,"shared","darts.js"),path.join(out,"darts.js"));
 fs.copyFileSync(path.join(root,"shared","sky.js"),path.join(out,"sky.js"));
 fs.copyFileSync(path.join(root,"shared","wordsearch.js"),path.join(out,"wordsearch.js"));
 fs.copyFileSync(path.join(root,"shared","memory.js"),path.join(out,"memory.js"));
+fs.copyFileSync(path.join(root,"shared","slime.js"),path.join(out,"slime.js"));
 fs.copyFileSync(path.join(root,"shared","hoops.js"),path.join(out,"hoops.js"));
 fs.copyFileSync(path.join(root,"shared","stumble.js"),path.join(out,"stumble.js"));
 fs.copyFileSync(path.join(root,"shared","stumble-maps.js"),path.join(out,"stumble-maps.js"));

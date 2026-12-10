@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Slime Quest · Joshua Game Hub</title>
+<meta name="theme-color" content="#1f6f5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1d2b3a;--ink2:#4d5d70;--sea:#1f6f5c;--leaf:#4cbb6c;--sun:#ffd447;--pop:#ff7eb6;--good:#2fb36b;--bad:#e5484d;--card:#fffdf6}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#8fcbe0;font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+  canvas#cv{position:fixed;inset:var(--jgh-h,0px) 0 0 0;width:100%;height:calc(100% - var(--jgh-h,0px));display:block}
+  .screen{position:fixed;inset:var(--jgh-h,0px) 0 0 0;display:none;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 50% 30%,#bff0d4,#5cc6a0 60%,#2f8f78)}
+  .screen.on{display:grid}
+  .card{background:var(--card);border-radius:26px;padding:26px 28px;width:min(560px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 rgba(20,60,50,.35),0 20px 40px rgba(0,0,0,.18)}
+  .logo{margin:0;text-align:center;font-weight:800;font-size:58px;line-height:.95;color:var(--sea);letter-spacing:1px}
+  .logo span{color:var(--pop)}
+  .tag{margin:-4px 0 0;text-align:center;color:var(--ink2);font-weight:600;font-size:18px}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .how div{background:#eefaf3;border-radius:16px;padding:10px;font-size:14px;font-weight:600;color:var(--ink2);text-align:center;line-height:1.25}
+  .how b{display:block;font-size:30px;line-height:1.2}
+  .lbl{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2)}
+  .f{width:100%;font:inherit;font-size:20px;font-weight:700;padding:10px 14px;border-radius:14px;border:3px solid #cfe6db;background:#fff;color:var(--ink);outline:none}
+  .f:focus{border-color:var(--leaf)}
+  .row{display:flex;gap:10px}
+  .btn{flex:1;font:inherit;font-size:20px;font-weight:800;padding:11px 16px;border-radius:16px;border:0;cursor:pointer;background:var(--leaf);color:#fff;box-shadow:0 5px 0 #2f8a4b;transition:transform .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2f8a4b}
+  .btn:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+  .btn.alt{background:#fff;color:var(--sea);box-shadow:0 5px 0 #b9d9cb;border:2px solid #cfe6db}
+  .btn.pink{background:var(--pop);box-shadow:0 5px 0 #c9558a}
+  .err{margin:0;min-height:1.3em;color:var(--bad);font-weight:700;text-align:center}
+  .code{text-align:center;font-weight:800;font-size:64px;letter-spacing:.15em;color:var(--sea);line-height:1}
+  .count{text-align:center;font-weight:700;color:var(--ink2)}
+  .grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#eefaf3;border-radius:999px;padding:3px 12px;font-weight:700}
+  .chip i{width:12px;height:12px;border-radius:50%} .chip.me{box-shadow:inset 0 0 0 2px var(--leaf)} .chip.away{opacity:.45}
+  #lMode{display:flex;flex-direction:column;gap:6px} #lMode div{display:flex;flex-wrap:wrap;gap:6px}
+  #lMode button{font:inherit;font-weight:700;font-size:16px;padding:5px 12px;border-radius:12px;border:2px solid #cfe6db;background:#fff;color:var(--ink);cursor:pointer}
+  #lMode button.on{background:var(--leaf);border-color:var(--leaf);color:#fff} #lMode button:disabled{cursor:default;opacity:.8}
+  .note{margin:0;text-align:center;color:var(--ink2);font-weight:600}
+  #exitBtn{position:fixed;top:12px;right:12px;z-index:30;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;background:#fff;border:0;color:var(--ink2);box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer}
+  #exitBtn:hover,#exitBtn:focus-visible{color:var(--bad);outline:none}
+
+  /* ---- character maker */
+  #maker{position:fixed;inset:var(--jgh-h,0px) 0 0 0;display:none;place-items:center;padding:12px;background:rgba(20,50,45,.55);z-index:25;overflow:auto}
+  #maker.on{display:grid}
+  .mk{background:var(--card);border-radius:26px;padding:18px 22px;width:min(760px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+  .mk h2{margin:0;text-align:center;font-size:30px;color:var(--sea)}
+  .mkbody{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+  #mkCv{width:220px;height:260px;border-radius:20px;background:linear-gradient(#e9f8ff,#f4fbf3)}
+  .mkopts{display:flex;flex-direction:column;gap:6px}
+  .mkrow{display:flex;flex-wrap:wrap;gap:6px}
+  .mkc{display:flex;flex-direction:column;align-items:center;gap:0;font:inherit;font-weight:700;font-size:13px;border:3px solid #e2ece7;border-radius:14px;background:#fff;padding:2px 4px;cursor:pointer;color:var(--ink)}
+  .mkc canvas{width:64px;height:74px} .mkc.sm canvas{width:52px;height:44px}
+  .mkc.on{border-color:var(--leaf);background:#eefaf3}
+  .sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d5e2dc;cursor:pointer;padding:0}
+  .sw.on{box-shadow:0 0 0 3px var(--leaf)}
+  .mkc:focus-visible,.sw:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  #mkHue{width:100%;accent-color:var(--pop);height:22px;background:linear-gradient(90deg,#f66,#fd6,#6f6,#6ff,#66f,#f6f,#f66);border-radius:999px;-webkit-appearance:none;appearance:none}
+  #bLook{position:absolute;top:12px;right:52px;pointer-events:auto;font-size:16px;padding:7px 12px;flex:0 0 auto}
+  @media (max-width:620px){ .mkbody{grid-template-columns:1fr} #mkCv{justify-self:center;width:160px;height:190px} }
+
+  /* ---- shop, practice range, teacher windows */
+  .modal{position:fixed;inset:var(--jgh-h,0px) 0 0 0;display:none;place-items:center;padding:12px;background:rgba(20,50,45,.5);z-index:22;pointer-events:auto;overflow:auto}
+  .modal.on{display:grid}
+  .mcard{background:var(--card);border-radius:26px;padding:16px 20px;width:min(620px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 0 rgba(0,0,0,.25);max-height:calc(100vh - 24px);overflow:auto;animation:qin .3s cubic-bezier(.2,1.5,.4,1)}
+  .mcard.wide{width:min(860px,100%)}
+  .mhead{display:flex;align-items:center;gap:12px} .mhead h2{margin:0;font-size:28px;color:var(--sea);flex:1}
+  .gold{font-weight:800;font-size:22px;background:#fff3c4;border-radius:999px;padding:2px 14px}
+  .mx{width:36px;height:36px;border-radius:50%;border:0;background:#eef3f0;font-size:18px;font-weight:800;cursor:pointer;color:var(--ink2)}
+  .mx:focus-visible{outline:3px solid var(--sun)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-weight:800;font-size:16px;padding:6px 14px;border-radius:14px;border:2px solid #cfe6db;background:#fff;color:var(--ink);cursor:pointer}
+  .tabs button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+  .slist{display:flex;flex-direction:column;gap:8px}
+  .sitem{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:8px 12px;border:3px solid #e2ece7}
+  .sitem.wearing{border-color:var(--leaf);background:#eefaf3} .sitem.locked{opacity:.6}
+  .sic{width:64px;height:64px;flex:0 0 auto;display:grid;place-items:center;font-size:40px;background:linear-gradient(#e9f8ff,#f4fbf3);border-radius:14px}
+  .sic canvas{width:64px;height:64px}
+  .stx{flex:1;display:flex;flex-direction:column;line-height:1.15} .stx b{font-size:19px} .stx span{color:var(--ink2);font-weight:600}
+  .sitem .btn{flex:0 0 auto;font-size:17px;padding:8px 14px;min-width:120px} .btn:disabled{cursor:default;filter:grayscale(.4);opacity:.75}
+  .snote{margin:0;color:var(--ink2);font-weight:600;font-size:15px}
+  #pMsg{text-align:center;font-weight:800;font-size:20px;min-height:1.3em} #pMsg.good{color:var(--good)} #pMsg.bad{color:var(--bad)}
+  .tiers{border-collapse:collapse;width:100%} .tiers th,.tiers td{padding:4px 6px;text-align:left} .tiers th{font-size:14px;color:var(--ink2)}
+  .tiers select{font:inherit;font-weight:700;font-size:16px;padding:4px 8px;border-radius:10px;border:2px solid #cfe6db;background:#fff;width:100%}
+  .stab{border-collapse:collapse;width:100%;font-weight:700} .stab th{font-size:13px;color:var(--ink2);text-align:left;padding:4px 6px} .stab td{padding:5px 6px;border-top:1px dashed #d8e5df}
+  .stab tr[data-pid]{cursor:pointer} .stab tr.on td{background:#fff3c4}
+  .mcard h4{margin:8px 0 2px;font-size:17px}
+  .recent{display:flex;flex-wrap:wrap;gap:6px} .recent span{border-radius:10px;padding:2px 10px;font-weight:700;background:#eefaf3} .recent span.no{background:#ffe9ea} .recent small{color:var(--ink2);font-weight:600}
+  .tbtns{display:flex;gap:6px} .tbtns .btn{font-size:14px;padding:6px 8px}
+  .alrt{background:#fff3c4;border-radius:12px;padding:5px 8px;font-weight:700;font-size:14px;line-height:1.2;position:relative;padding-right:26px}
+  .alrt button{position:absolute;right:4px;top:4px;border:0;background:none;cursor:pointer;font-weight:800;color:var(--ink2)}
+
+  /* ---- HUD */
+  #hud{position:fixed;inset:var(--jgh-h,0px) 0 0 0;pointer-events:none;display:none}
+  #hud.on{display:block}
+  #stats{position:absolute;top:12px;left:12px;display:flex;gap:10px;align-items:center;background:rgba(255,253,246,.94);border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  #lv{width:54px;height:54px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-weight:800;font-size:13px;line-height:1;text-align:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+  #lv b{display:block;font-size:24px}
+  .bars{display:flex;flex-direction:column;gap:4px;min-width:170px}
+  .bar{position:relative;height:16px;border-radius:999px;background:#e4ece8;overflow:hidden}
+  .bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .4s}
+  .bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:16px;color:var(--ink)}
+  #xpBar i{background:#9b8cff} #defBar i{background:#4aa8ff}
+  #coins{font-weight:800;font-size:20px;white-space:nowrap}
+  #card{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border-radius:22px;padding:14px 18px;display:none;gap:14px;align-items:center;box-shadow:0 6px 0 rgba(0,0,0,.2);pointer-events:auto;max-width:calc(100% - 24px)}
+  #card.on{display:flex}
+  #card canvas{flex:0 0 auto}
+  #card h3{margin:0;font-size:22px;line-height:1.1} #card p{margin:2px 0 0;font-weight:600;color:var(--ink2);font-size:15px}
+  #card .btn{flex:0 0 auto;white-space:nowrap}
+  #toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:10px 20px;font-weight:800;font-size:20px;box-shadow:0 5px 0 rgba(0,0,0,.2);opacity:0;transition:opacity .3s;text-align:center;max-width:calc(100% - 24px)}
+  #toast.on{opacity:1}
+  #hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.45);color:#fff;font-weight:700;padding:6px 14px;border-radius:999px;font-size:15px;white-space:nowrap}
+  #tpanel{position:absolute;top:12px;left:12px;bottom:12px;width:250px;background:rgba(255,253,246,.94);border-radius:20px;padding:12px 14px;display:none;flex-direction:column;gap:6px;overflow:auto;pointer-events:auto}
+  #tpanel.on{display:flex}
+  #tpanel h3{margin:0;font-size:20px} #tpanel .tc{font-size:34px;font-weight:800;letter-spacing:.12em;color:var(--sea);line-height:1}
+  #tpanel .st{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;border-bottom:1px dashed #d8e5df;padding:2px 0}
+  #tpanel .st i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  #tpanel small{color:var(--ink2);font-weight:600}
+
+  /* ---- battle: a real turn-based scene. You (left) vs the slime (right); the question pops up on your turn. */
+  #battle{position:fixed;inset:var(--jgh-h,0px) 0 0 0;display:none;z-index:20;background:#9fe0b4}
+  #battle.on{display:block}
+  #bcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #bBanner{position:absolute;left:50%;top:16%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-weight:800;font-size:clamp(34px,6vw,64px);color:#fff;
+    -webkit-text-stroke:3px #1d2b3a;paint-order:stroke fill;text-shadow:0 5px 0 rgba(0,0,0,.25);white-space:nowrap;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+  #bBanner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #bBanner.slime{color:#ffd447}
+  #bRun{position:absolute;right:12px;top:72px;font-size:16px;padding:8px 14px;flex:0 0 auto}
+  #qpop{position:absolute;inset:0;display:none;place-items:center;padding:12px;background:rgba(20,40,35,.28)}
+  #qpop.on{display:grid}
+  #battle #qpop{inset:auto 0 0 0;place-items:end center;background:none;padding:0 10px 10px}
+  #battle .qcard{width:min(720px,100%);padding:12px 18px;gap:6px;border-radius:22px;animation:qup .3s ease-out}
+  #battle .qtitle{font-size:18px} #battle .qsub{font-size:13px;margin-top:-6px}
+  #battle .prob{font-size:36px;min-width:130px} #battle .pad{grid-template-columns:repeat(6,52px)} #battle .pad button{height:44px;font-size:21px} #battle .qbody{gap:10px}
+  body:has(#battle.on) #ckCode{display:none}
+  @media (max-width:620px){ #battle .qcard{padding:10px 12px;gap:4px} #battle .qtitle{font-size:16px} #battle .qsub{display:none}
+    #battle .prob{font-size:28px} #battle .qbody{gap:6px} #battle .pad{grid-template-columns:repeat(6,1fr);width:100%;gap:6px} #battle .pad button{height:40px;font-size:19px} }
+  @keyframes qup{from{transform:translateY(40px);opacity:0}}
+  .qcard{background:var(--card);border-radius:26px;padding:18px 22px;width:min(520px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:qin .35s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes qin{from{transform:scale(.7);opacity:0}}
+  .qtitle{text-align:center;font-weight:800;font-size:22px} .qsub{text-align:center;font-weight:600;color:var(--ink2);margin-top:-8px}
+  .qbody{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+  .prob{font-weight:800;font-size:50px;line-height:1.05;text-align:right;justify-self:center;min-width:170px}
+  .prob .ln{border-top:5px solid var(--ink);margin-top:4px;padding-top:2px;min-height:1.1em;color:#3b7fd0}
+  .prob .op{float:left;margin-right:12px}
+  .caret{display:inline-block;width:4px;height:.85em;background:#3b7fd0;margin-left:3px;vertical-align:-4px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .pad{display:grid;grid-template-columns:repeat(3,58px);gap:7px}
+  .pad button{font:inherit;font-weight:800;font-size:24px;height:50px;border-radius:14px;border:0;background:#eef3fb;color:var(--ink);box-shadow:0 4px 0 #c6d2e6;cursor:pointer}
+  .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #c6d2e6}
+  #qMsg{text-align:center;font-weight:800;font-size:22px;min-height:1.3em}
+  #qMsg.good{color:var(--good)} #qMsg.bad{color:var(--bad)}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+  #bCont{display:none}
+  #bEnd{position:absolute;inset:0;display:none;place-items:center;padding:12px;background:rgba(20,40,35,.35)}
+  #bEnd.on{display:grid}
+  #bEnd .card{text-align:center;animation:qin .4s cubic-bezier(.2,1.5,.4,1)} #bEnd h2{margin:0;font-size:36px;color:var(--sea)} #bEnd p{margin:0;font-size:20px;font-weight:700;color:var(--ink2)}
+  @media (max-width:620px){ .logo{font-size:44px} .how{grid-template-columns:1fr} .card{padding:20px} .qbody{grid-template-columns:1fr} .pad{justify-self:center} .prob{font-size:40px} .bars{min-width:120px} #tpanel{width:190px} }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="/assets/hub-frame.js" defer></script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="exitBtn" type="button" title="Back to game hub" aria-label="Back to game hub"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+
+<div id="hud">
+  <div id="stats">
+    <div id="lv">LEVEL<b id="lvN">1</b></div>
+    <div class="bars">
+      <div class="bar" id="xpBar"><i></i><span></span></div>
+      <div class="bar" id="defBar"><i></i><span></span></div>
+    </div>
+    <div id="coins">🪙 0</div>
+  </div>
+  <button class="btn alt" id="bLook" type="button">🎨 My character</button>
+  <div id="tpanel"></div>
+  <div id="shop" class="modal" role="dialog" aria-modal="true" aria-label="Slime Shop"><div class="mcard">
+    <div class="mhead"><h2>🛒 Slime Shop</h2><span class="gold" id="shopGold"></span><button class="mx" id="shopX" type="button" aria-label="Close the shop">✕</button></div>
+    <div class="tabs" id="shopTabs" role="tablist"></div>
+    <div class="slist" id="shopList"></div>
+  </div></div>
+  <div id="prac" class="modal" role="dialog" aria-modal="true" aria-label="Practice range"><div class="qcard" id="pcard">
+    <div class="qtitle">🎯 Practice Range <span id="pStars"></span></div>
+    <div class="qsub" id="pSub"></div>
+    <div class="qbody"><div class="prob" id="pProb"></div><div class="pad" id="pPad"></div></div>
+    <div id="pMsg" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="pCont" type="button">Next (Enter)</button><button class="btn alt" id="pDone" type="button">Done</button></div>
+  </div></div>
+  <div id="tmath" class="modal" role="dialog" aria-modal="true" aria-label="Math steps"><div class="mcard">
+    <div class="mhead"><h2>⚙️ Math steps</h2><button class="mx" id="tmX" type="button" aria-label="Close">✕</button></div><div id="tmBody"></div>
+  </div></div>
+  <div id="tstats" class="modal" role="dialog" aria-modal="true" aria-label="Question stats"><div class="mcard wide">
+    <div class="mhead"><h2>📊 Question stats</h2><button class="mx" id="tsX" type="button" aria-label="Close">✕</button></div><div id="tsBody"><p class="snote">Loading…</p></div>
+  </div></div>
+  <div id="toast" role="status"></div>
+  <div id="hint">Walk with the arrow keys or WASD (or tap where to go). Find a slime!</div>
+  <div id="card" role="dialog" aria-label="Slime">
+    <canvas id="cardCv" width="72" height="64"></canvas>
+    <div><h3 id="cName"></h3><p id="cInfo"></p></div>
+    <button class="btn pink" id="bAtk" type="button">Battle!</button>
+  </div>
+</div>
+
+<div id="battle" aria-label="Slime battle">
+  <canvas id="bcv"></canvas>
+  <div id="bBanner" aria-live="polite"></div>
+  <button class="btn alt" id="bRun" type="button">🏃 Leave battle</button>
+  <div id="qpop" role="dialog" aria-modal="true" aria-label="Math question"><div class="qcard" id="qcard">
+    <div class="qtitle">🎯 Solve it to fire your slingshot!</div>
+    <div class="qsub">No timer. Take your time.</div>
+    <div class="qbody"><div class="prob" id="prob"></div><div class="pad" id="pad"></div></div>
+    <div id="qMsg" aria-live="polite"></div>
+    <button class="btn" id="bCont" type="button">Continue (Enter)</button>
+  </div></div>
+  <div id="bEnd" role="dialog" aria-modal="true"><div class="card"><h2 id="eTitle"></h2><p id="eText"></p><button class="btn" id="bBack" type="button">Back to exploring</button></div></div>
+</div>
+
+<div id="maker" role="dialog" aria-modal="true" aria-label="Make your character"><div class="mk">
+  <h2>Make your character!</h2>
+  <div class="mkbody">
+    <canvas id="mkCv" width="440" height="520"></canvas>
+    <div class="mkopts">
+      <div class="lbl">Hero</div><div class="mkrow" id="mkBase"></div>
+      <div class="lbl">Colour</div><div class="mkrow" id="mkShirt"></div>
+      <label class="lbl" for="mkHue" style="font-size:11px">…or any colour you like</label><input type="range" id="mkHue" min="0" max="359" value="200">
+      <div class="lbl">Skin</div><div class="mkrow" id="mkSkin"></div>
+    </div>
+  </div>
+  <div class="row"><button class="btn alt" id="mkRand" type="button">🎲 Surprise me</button><button class="btn" id="mkSave" type="button">Let's go!</button></div>
+</div></div>
+
+<!-- MENU -->
+<section class="screen on" id="menu"><div class="card">
+  <h1 class="logo">SLIME <span>QUEST</span></h1>
+  <p class="tag">Explore your class world. Solve math to win slime battles!</p>
+  <div class="how">
+    <div><b>🗺️</b>Walk around and find slimes</div>
+    <div><b>🧮</b>Battle! Solve each problem. No timer, take your time</div>
+    <div><b>🪙</b>Win gold and XP. Team up with classmates!</div>
+  </div>
+  <div><div class="lbl" style="margin-bottom:5px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
+  <div class="row"><button class="btn" id="bPrivate">Make a world</button></div>
+  <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
+  <button class="btn alt" id="bTeacher">🍎 Teacher mode · open a world for your class</button>
+  <p class="err" id="err"></p>
+</div></section>
+
+<!-- LOBBY -->
+<section class="screen" id="lobby"><div class="card">
+  <div class="lbl" id="lKind" style="text-align:center">Your world</div>
+  <div class="code" id="lCode">----</div>
+  <div class="count" id="lCount"></div>
+  <div class="grid" id="lGrid"></div>
+  <div id="lMode"></div>
+  <p class="note" id="lNote"></p>
+  <div class="row"><button class="btn" id="bStart">Open the world!</button><button class="btn alt" id="bLeave" style="flex:0 0 auto">Leave</button></div>
+</div></section>
+
+<script src="../config.js" onerror="window.CG_CONFIG={server:''}"></script>
+<script src="../assets/classkit.js"></script>
+<script src="../hoops.js"></script>
+<script src="../slime.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={ get(k){ try{return localStorage.getItem(k);}catch{return null;} }, set(k,v){ try{localStorage.setItem(k,v);}catch{} } };
+const { T }=SLIME;
+const pcol=i=>`hsl(${(i*137.508+200)%360},72%,${i%2?62:55}%)`;
+const MODE_BTNS=[["add","+ Add"],["sub","− Subtract"],["mul","× Multiply"],["div","÷ Divide"],["money","$ Money"]];
+const TW=64, TH=32;                                                      // one tile on screen (isometric diamond)
+const iso=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2];
+
+// ============================================================
+//  STATE
+// ============================================================
+const G={ on:false, world:null, slimes:new Map(), players:new Map(), me:null, mePid:0, teacherView:false, mode:"add", digits:"1",
+  keys:new Set(), target:null, myLook:store.get("sq_look"), tiers:SLIME.defaultTiers("add"), qs:{}, shDown:new Set(), place:null, alerts:[], statPid:0, lastStats:null, sentAt:0, sentX:0, sentY:0, battle:null, t:0, near:null, follow:0 };
+let screen="menu";
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id)); screen=id;
+  $("hud").classList.toggle("on",id==="game");
+  if (id!=="game") closeBattle();
+}
+function err(t){ $("err").textContent=t||""; }
+function myName(){ const v=$("nameIn").value.trim().slice(0,14)||store.get("cg_name")||"Player"; store.set("cg_name",v); return v; }
+$("nameIn").value=store.get("cg_name")||"";
+let toastT=0;
+function toast(t,ms=2600){ const d=$("toast"); d.innerHTML=t; d.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>d.classList.remove("on"),ms); }
+
+// ============================================================
+//  DRAWING: slimes and players (also used in the battle and the info card)
+// ============================================================
+// The slime: a 3D jelly modelled + baked by tools/slime-quest-art (bake-slime.html) into slimes/slime.webp (grey body,
+// one column per face: open, blink, dizzy, happy) + slime-mask.png (red = body). Tinted here per kind, cached.
+const loadImg=src=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+const hexRGB=h=>{ h=String(h).replace("#",""); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; };
+const SLIMESPR={ ready:false, cache:new Map() };
+Promise.all([fetch("slimes/slime.json").then(r=>r.json()),loadImg("slimes/slime.webp"),loadImg("slimes/slime-mask.png")])
+  .then(([meta,img,mask])=>Object.assign(SLIMESPR,{ meta,img,mask,ready:true })).catch(()=>{});
+function slimeFrame(kindId,face){
+  const key=kindId+"|"+face; let c=SLIMESPR.cache.get(key); if (c) return c;
+  const M=SLIMESPR.meta, C=M.cell, col=M.faces[face]||0, k=SLIME.kindOf(kindId), T=hexRGB(k.body);
+  c=document.createElement("canvas"); c.width=c.height=C; const x=c.getContext("2d",{ willReadFrequently:true });
+  x.drawImage(SLIMESPR.mask,col*C,0,C,C,0,0,C,C); const m=x.getImageData(0,0,C,C).data;
+  x.clearRect(0,0,C,C); x.drawImage(SLIMESPR.img,col*C,0,C,C,0,0,C,C); const d=x.getImageData(0,0,C,C), D=d.data;
+  for (let q=0;q<D.length;q+=4){ if (!D[q+3]||m[q]<128) continue;
+    const L=D[q]/255, w=Math.max(0,(L-0.94)/0.06)*0.8;                              // the bright gloss stays white
+    for (let j=0;j<3;j++){ const v=T[j]*Math.min(1.12,L*1.18); D[q+j]=Math.min(255,v*(1-w)+255*w); } }
+  x.putImageData(d,0,0); SLIMESPR.cache.set(key,c); return c; }
+function drawSlime(x,cx,cy,r,kindId,t,o={}){
+  if (!SLIMESPR.ready) return drawSlimeFlat(x,cx,cy,r,kindId,t,o);
+  const M=SLIMESPR.meta, sq=Math.max(-0.14,Math.min(0.26,Math.sin(t*3+(o.phase||0))*0.07+(o.squish||0))), k=2*r*1.08/M.wide;
+  const blink=Math.sin(t*0.9+(o.phase||0)*7)>0.985, face=o.dizzy?"dizzy":o.happy?"happy":blink?"blink":"open";
+  x.fillStyle="rgba(0,0,0,.18)"; x.beginPath(); x.ellipse(cx,cy+1,r*1.05*(1+sq),r*0.34,0,0,7); x.fill();
+  const img=slimeFrame(kindId,face), w=M.cell*k*(1+sq), h=M.cell*k*(1-sq);
+  x.drawImage(img,cx-M.origin[0]/M.cell*w,cy-M.origin[1]/M.cell*h,w,h); }
+function drawSlimeFlat(x,cx,cy,r,kindId,t,o={}){
+  // flat, Kenney-style: no outlines, a darker belly, one big soft highlight
+  const k=SLIME.kindOf(kindId), sq=Math.sin(t*3+(o.phase||0))*0.07+(o.squish||0);
+  const rx=r*(1+sq), ry=r*0.78*(1-sq);
+  x.save(); x.translate(cx,cy);
+  x.fillStyle="rgba(0,0,0,.16)"; x.beginPath(); x.ellipse(0,2,rx*1.02,ry*0.3,0,0,7); x.fill();
+  const body=()=>{ x.beginPath(); x.moveTo(-rx,0); x.bezierCurveTo(-rx,-ry*1.5,rx,-ry*1.5,rx,0); x.quadraticCurveTo(0,ry*0.3,-rx,0); x.closePath(); };
+  x.fillStyle=k.dark; body(); x.fill();
+  x.save(); body(); x.clip(); x.fillStyle=k.body; x.beginPath(); x.ellipse(-rx*0.12,-ry*0.62,rx*1.02,ry*0.98,0,0,7); x.fill(); x.restore();
+  x.fillStyle="rgba(255,255,255,.5)"; x.beginPath(); x.ellipse(-rx*0.42,-ry*0.86,rx*0.2,ry*0.12,-0.5,0,7); x.fill();
+  x.fillStyle="rgba(255,255,255,.35)"; x.beginPath(); x.arc(-rx*0.18,-ry*0.98,r*0.05,0,7); x.fill();
+  const ey=-ry*0.55, blink=(Math.sin(t*0.9+(o.phase||0)*7)>0.985);
+  for (const s of [-1,1]){
+    x.fillStyle="#fff"; x.beginPath(); x.ellipse(s*rx*0.3,ey,r*0.16,blink?r*0.03:r*0.19,0,0,7); x.fill();
+    if (!blink){ x.fillStyle="#2b3440"; x.beginPath(); x.arc(s*rx*0.3+(o.look||0)*r*0.05,ey+r*0.03,r*0.1,0,7); x.fill();
+      x.fillStyle="#fff"; x.beginPath(); x.arc(s*rx*0.3+r*0.04,ey-r*0.03,r*0.035,0,7); x.fill(); }
+    x.fillStyle="rgba(255,110,140,.45)"; x.beginPath(); x.ellipse(s*rx*0.55,ey+r*0.22,r*0.1,r*0.06,0,0,7); x.fill();
+  }
+  x.strokeStyle="#2b3440"; x.lineWidth=Math.max(1.2,r*0.06); x.lineCap="round";
+  x.beginPath(); if (o.dizzy) x.arc(0,-ry*0.2,r*0.1,0,7); else x.arc(0,-ry*0.3,r*0.13,0.2,Math.PI-0.2); x.stroke();
+  x.restore();
+}
+// the plaza's centrepiece (flat style, drawn on the 2×2 fountain tiles in the middle)
+function drawFountain(x,px,py,s,t){
+  x.save(); x.translate(px,py);
+  x.fillStyle="rgba(0,0,0,.14)"; x.beginPath(); x.ellipse(0,4*s,46*s,22*s,0,0,7); x.fill();
+  x.fillStyle="#b9c4cc"; x.beginPath(); x.ellipse(0,0,44*s,21*s,0,0,7); x.fill();
+  x.fillStyle="#cfd8de"; x.beginPath(); x.ellipse(0,-6*s,44*s,21*s,0,0,7); x.fill();
+  x.fillStyle="#7ccbe6"; x.beginPath(); x.ellipse(0,-6*s,36*s,16*s,0,0,7); x.fill();
+  x.fillStyle="#a9dff0"; x.beginPath(); x.ellipse(-8*s,-9*s,14*s,5*s,0,0,7); x.fill();
+  x.fillStyle="#cfd8de"; x.fillRect(-5*s,-34*s,10*s,28*s); x.fillStyle="#b9c4cc"; x.fillRect(0,-34*s,5*s,28*s);
+  x.fillStyle="#cfd8de"; x.beginPath(); x.ellipse(0,-34*s,15*s,6*s,0,0,7); x.fill();
+  x.fillStyle="rgba(170,225,245,.85)";                                                     // the water jets
+  for (let i=0;i<6;i++){ const a=i/6*Math.PI*2+t*0.6, ph=(t*1.6+i/6)%1, dx=Math.cos(a)*14*s*ph, dy=Math.sin(a)*6*s*ph;
+    x.beginPath(); x.arc(dx,-38*s-Math.sin(ph*Math.PI)*16*s+dy+ph*28*s,2.4*s,0,7); x.fill(); }
+  x.restore();
+}
+// ============================================================
+//  CHARACTERS: 5 kinds (kid, cat, bunny, robot, dino), any skin/fur colour, 6 kid hair styles, hair + shirt colours.
+//  A look travels as a short string "base.hair.skin.hairColour.shirt" (hex without #), e.g. "1.0.f6d2b6.3b2a20.4aa8ff".
+// ============================================================
+const SKIN_TONES=["f6d2b6","eec09a","e0a57c","c98e62","a8714a","8a5a35","6b4328","4a2e1c"];
+const HAIR_COLS=["3b2a20","6b4328","c98e3a","e8c46a","1d1d24","a8492e","e8e4dc","5b8def","ff7eb6"];
+const SHIRT_COLS=["4aa8ff","ff6b6b","ffd447","4cbb6c","b18cff","ff9f43","2ec4b6","ff7eb6","3d4a5c","ffffff"];
+const LOOK_RE=/^h[0-4]\.[0-9a-f]{6}\.[0-9a-f]{6}$/;                       // hero.clothes colour.skin colour
+function hslHex(h,s,l){ s/=100; l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));
+  return [f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join(""); }
+function shade(hex,amt){ const n=parseInt(hex,16), c=[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*(1-amt))))); return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join(""); }
+function defaultLook(pid,color){ return `h${pid%HEROES.length}.${SHIRT_COLS[((color||0)+pid)%SHIRT_COLS.length]}.${SKIN_TONES[(pid*3)%SKIN_TONES.length]}`; }
+function parseLook(str){ const v=String(str||"").split("."); return { hero:+String(v[0]).slice(1)||0, cloth:v[1], skin:v[2] }; }
+function lookOf(p){ const q=p.look||((G.players.get(p.pid)||{}).look)||(p.pid===G.mePid?G.myLook:null); return parseLook(q&&LOOK_RE.test(q)?q:defaultLook(p.pid,p.color)); }
+
+// ============================================================
+//  HEROES: KayKit Adventurers (CC0, Kay Lousberg) 3D models, baked offline into 8-direction sprite atlases
+//  (public/slime-quest/heroes/<id>.webp + -mask.png + .json). The mask marks clothes (red), skin (green) and
+//  slingshot wood (blue): those pixels are grey in the atlas and get tinted here, so any colour works.
+//  Directions: d = world angle / 45° (0 = +x, screen right-down; 1 = facing the camera; 5 = facing away).
+// ============================================================
+const HEROES=[["knight","Knight"],["barbarian","Barbarian"],["mage","Wizard"],["rogue","Ranger"],["hood","Hooded ranger"]];
+const HERO={ sets:[], cache:new Map(), onload:null };
+function heroSet(i){ const h=HERO.sets[i]; if (h) return h.ready?h:null;
+  const id=(HEROES[i]||HEROES[0])[0], n=HERO.sets[i]={ ready:false };
+  Promise.all([fetch(`heroes/${id}.json`).then(r=>r.json()),loadImg(`heroes/${id}.webp`),loadImg(`heroes/${id}-mask.png`)])
+    .then(([meta,img,mask])=>{ Object.assign(n,{ meta, img, mask, ready:true }); if (HERO.onload) HERO.onload(i); }).catch(()=>{ HERO.sets[i]=null; });
+  return null; }
+HEROES.forEach((_,i)=>heroSet(i));                                                      // ~2 MB in all: fetch them up front
+function heroFrame(i,cloth,skin,wood,col,dir){                                           // one tinted frame, cached
+  const key=`${i}|${cloth}|${skin}|${wood}|${col}|${dir}`; let c=HERO.cache.get(key); if (c) return c;
+  const h=heroSet(i); if (!h) return null; const C=h.meta.cell;
+  c=document.createElement("canvas"); c.width=c.height=C; const x=c.getContext("2d",{ willReadFrequently:true });
+  x.drawImage(h.mask,col*C,dir*C,C,C,0,0,C,C); const m=x.getImageData(0,0,C,C).data;
+  x.clearRect(0,0,C,C); x.drawImage(h.img,col*C,dir*C,C,C,0,0,C,C); const d=x.getImageData(0,0,C,C), D=d.data, T=[hexRGB(cloth),hexRGB(skin),hexRGB(wood)];
+  for (let q=0;q<D.length;q+=4){ if (!D[q+3]) continue; const t=m[q]>127?T[0]:m[q+1]>127?T[1]:m[q+2]>127?T[2]:null; if (!t) continue;
+    const L=D[q]/255*1.08; D[q]=Math.min(255,t[0]*L); D[q+1]=Math.min(255,t[1]*L); D[q+2]=Math.min(255,t[2]*L); }
+  x.putImageData(d,0,0);
+  if (HERO.cache.size>1500) HERO.cache.delete(HERO.cache.keys().next().value);
+  HERO.cache.set(key,c); return c; }
+const dirOf=(dx,dy)=>((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;              // world direction → sprite row
+function dirToward(vx,vy){ vy+=Math.hypot(vx,vy)*0.9; let best=1,bd=-9;                     // lean toward the camera: you see faces, not backs
+  for (let d=0;d<8;d++){ const a=d*Math.PI/4, sx=Math.cos(a)-Math.sin(a), sy=(Math.cos(a)+Math.sin(a))/2, l=Math.hypot(sx,sy);
+  const dot=(sx*vx+sy*vy)/l; if (dot>bd){ bd=dot; best=d; } } return best; }             // screen direction → sprite row
+// p.dir (0–7), p.anim (idle/walk/aim/shoot/hit/cheer), p.frame (optional fixed frame). Returns the slingshot hand on screen.
+function drawAvatar(x,cx,cy,s,p,t,moving){
+  const L=lookOf(p), Gr=gearOf(p), h=heroSet(L.hero);
+  x.fillStyle="rgba(0,0,0,.2)"; x.beginPath(); x.ellipse(cx,cy,12*s,4.5*s,0,0,7); x.fill();
+  if (!h) return null;
+  const M=h.meta, A=M.anims[p.anim||(moving?"walk":"idle")]||M.anims.idle, dir=p.dir==null?1:p.dir;
+  const f=p.frame!=null?Math.max(0,Math.min(A.n-1,p.frame|0)):Math.floor(t*A.fps+(p.pid||0)*0.61)%A.n, col=A.col+f;
+  const img=heroFrame(L.hero,L.cloth,L.skin,hexRGB(slingCol(Gr.sling)).map(v=>v.toString(16).padStart(2,"0")).join(""),col,dir); if (!img) return null;
+  const k=64*s/82, o=M.origin;                                                              // ~64px tall at s=1, like the old kids
+  x.drawImage(img,cx-o[0]*k,cy-o[1]*k,M.cell*k,M.cell*k);
+  if (Gr.hat!=="none"){ const hd=M.head[dir][col]; x.save(); x.translate(cx+(hd[0]-o[0])*k,cy+(hd[1]-o[1])*k+30*s); drawHat(x,s*1.1,Gr.hat,false); x.restore(); }
+  const hn=M.hand[dir][col]; return [cx+(hn[0]-o[0])*k,cy+(hn[1]-o[1])*k];
+}
+// ---- the character maker (opens the first time you enter a world, and from the 🎨 button)
+const MK={ look:null, after:null };
+function openMaker(after){
+  MK.look=parseLook(G.myLook&&LOOK_RE.test(G.myLook)?G.myLook:defaultLook(G.mePid||1,(G.players.get(G.mePid)||{}).color||0)); MK.after=after||null; MK.edited=false;
+  renderMaker(); $("maker").classList.add("on"); G.keys.clear();
+}
+function mkStr(L){ return `h${L.hero}.${L.cloth}.${L.skin}`; }
+function swatch(group,hex,on){ return `<button type="button" class="sw${on?" on":""}" data-g="${group}" data-v="${hex}" style="background:#${hex}" aria-label="${group} colour #${hex}"></button>`; }
+function miniCanvas(look,w,h,sc){ const c=document.createElement("canvas"); c.width=w*2; c.height=h*2; const x=c.getContext("2d"); x.scale(2,2); drawAvatar(x,w/2,h-6,sc,{ pid:0, look, dir:1, frame:0 },0,false); return c; }
+function renderMaker(){
+  const L=MK.look;
+  $("mkBase").innerHTML=""; HEROES.forEach(([id,n],i)=>{ const b=document.createElement("button"); b.type="button"; b.className="mkc"+(L.hero===i?" on":""); b.dataset.g="hero"; b.dataset.v=i; b.setAttribute("aria-label",n);
+    b.appendChild(miniCanvas(mkStr({ ...L, hero:i }),64,80,1.1)); b.insertAdjacentHTML("beforeend",`<span>${n}</span>`); $("mkBase").appendChild(b); });
+  $("mkShirt").innerHTML=SHIRT_COLS.map(h=>swatch("cloth",h,L.cloth===h)).join("");
+  $("mkSkin").innerHTML=SKIN_TONES.map(h=>swatch("skin",h,L.skin===h)).join("");
+}
+HERO.onload=()=>{ if ($("maker").classList.contains("on")) renderMaker(); };
+$("maker").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-g]"); if (!b) return;
+  const g=b.dataset.g, v=b.dataset.v; MK.edited=true; MK.look[g]=g==="hero"?+v:v; renderMaker();
+});
+$("mkHue").addEventListener("input",e=>{ MK.edited=true; MK.look.cloth=hslHex(+e.target.value,68,52); renderMaker(); });
+$("mkRand").onclick=()=>{ const r=a=>a[Math.random()*a.length|0], fun=Math.random()<0.25;
+  MK.look={ hero:Math.random()*HEROES.length|0, cloth:fun?hslHex(Math.random()*360,68,52):r(SHIRT_COLS), skin:r(SKIN_TONES) }; MK.edited=true; renderMaker(); };
+$("mkSave").onclick=()=>{
+  const s=mkStr(MK.look); if (!LOOK_RE.test(s)) return;
+  G.myLook=s; store.set("sq_look",s); const me=G.players.get(G.mePid); if (me) me.look=s;
+  Net.send({ t:"sq", a:"look", lk:s }); $("maker").classList.remove("on");
+  if (MK.after) MK.after(); MK.after=null;
+};
+$("bLook").onclick=()=>{ if (!G.battle && !G.teacherView) openMaker(); };
+// the maker's big preview turns around slowly and waves
+(function mkLoop(){ const c=$("mkCv"); if ($("maker").classList.contains("on")){ const x=c.getContext("2d"); x.setTransform(2,0,0,2,0,0); x.clearRect(0,0,c.width,c.height);
+  x.fillStyle="#d9f2e3"; x.beginPath(); x.ellipse(110,232,70,16,0,0,7); x.fill();
+  const ph=G.t%9; drawAvatar(x,110,236,3.0,{ pid:0, look:mkStr(MK.look), dir:Math.floor(G.t*0.7)%8, anim:ph<1.6?"cheer":ph<5?"idle":"walk" },G.t,false); }
+  requestAnimationFrame(mkLoop); })();
+function nameTag(x,cx,cy,text,me){
+  x.font="700 13px 'Baloo 2',sans-serif"; const w=x.measureText(text).width+12;
+  x.fillStyle=me?"rgba(255,212,71,.95)":"rgba(255,255,255,.88)"; x.beginPath(); x.roundRect(cx-w/2,cy-10,w,18,9); x.fill();
+  x.fillStyle="#1d2b3a"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(text,cx,cy);
+}
+
+// ============================================================
+//  GROUND + PROPS: Kenney CC0 sprites (art/, see art/LICENSE-kenney.txt). Ground is drawn once per 12×12 chunk and
+//  cached, so only chunks near you are ever drawn. Every ground block has the same 132×66 top diamond, scaled to TW×TH.
+// ============================================================
+const ART={}, ART_NAMES=["grass","water","sand","path","tree1","tree2","tree3","tree4","tree5","pine1","pine2","bush1","bush2","bush3","bush4",
+  "rock1","rock2","rock3","rock4","rock5","flower1","flower2","flower3","flower4","tuft1","tuft2","tuft3"];
+let artReady=false;
+const artLoaded=Promise.all(ART_NAMES.map(n=>new Promise(res=>{ const im=new Image(); im.onload=()=>{ ART[n]=im; res(); }; im.onerror=()=>res(); im.src="art/"+n+".png"; })))
+  .then(()=>{ artReady=true; chunkCache.clear(); mapCache=null; });
+const KS=TW/132;                                       // ground sprite scale
+const PS=0.42;                                         // prop sprite scale (trees ≈ 2 avatars tall)
+const CH=12, chunkCache=new Map();
+const TILE_COL={ 8:["#d8d19e","#d1ca97"], 0:["#8ab549","#92c04e"], 1:["#ba8c5d","#b3865a"], 2:["#d8d19e","#d1ca97"], 3:["#9cd4e2","#95cedc"], 4:["#8ab549","#92c04e"], 5:["#8ab549","#92c04e"], 6:["#8ab549","#92c04e"], 7:["#d8d19e","#d1ca97"] };
+// which ground block each tile type uses (variety comes from flowers, tufts and bushes)
+function groundArt(t,i,j){
+  if (t===3) return ART.water;
+  if (t===7||t===2||t===8) return ART.sand;
+  if (t===1) return ART.path;
+  return ART.grass;                                                                  // one grass block: two shades made jagged seams
+}
+function chunk(cx0,cy0){
+  const key=cx0+","+cy0; let c=chunkCache.get(key); if (c) return c;
+  const w=G.world; c=document.createElement("canvas"); c.width=CH*TW; c.height=CH*TH+40; const x=c.getContext("2d");
+  const ox=(cx0-cy0-CH)*TW/2, oy=(cx0+cy0)*TH/2, cells=[];
+  for (let j=cy0;j<cy0+CH&&j<w.H;j++) for (let i=cx0;i<cx0+CH&&i<w.W;i++) cells.push([i,j]);
+  cells.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);                                          // back to front: block sides overlap the row behind
+  for (const [i,j] of cells){
+    const t=SLIME.tileAt(w,i,j), [sx,sy]=iso(i,j), px=sx-ox, py=sy-oy, im=artReady&&groundArt(t,i,j);
+    if (im){ const drop=t===3?(99-83)*KS:0;                                          // water sits lower: its banks show
+      x.drawImage(im,px-TW/2-0.6,py+drop-0.4,im.width*KS+1.2,im.height*KS+1); }      // a hair bigger: no seams between blocks
+    else { x.fillStyle=TILE_COL[t][(i+j)%2]; x.beginPath(); x.moveTo(px,py); x.lineTo(px+TW/2,py+TH/2); x.lineTo(px,py+TH); x.lineTo(px-TW/2,py+TH/2); x.closePath(); x.fill(); }
+    if (!artReady) continue;
+    const h=SLIME.hash2(i,j,7), cxp=px, cyp=py+TH/2;                                 // small flat decorations, baked into the ground
+    const put=(n,dx,dy,s)=>{ const a=ART[n]; if (a) x.drawImage(a,cxp+dx-a.width*s/2,cyp+dy-a.height*s,a.width*s,a.height*s); };
+    if (t===6) for (let f=0;f<3;f++) put("flower"+(1+((SLIME.hash2(i,j,f+20)*4)|0)),(SLIME.hash2(i,j,f+40)-0.5)*TW*0.5,(SLIME.hash2(i,j,f+60)-0.3)*TH*0.5,0.33);
+    else if (t===0 && h<0.22) put("tuft"+(1+((h*100)|0)%3),(h*6-0.5)*16,4,0.35);
+  }
+  chunkCache.set(key,c); return c;
+}
+// the whole island small (the teacher's smart-board view)
+let mapCache=null;
+function wholeMap(){
+  if (mapCache) return mapCache;
+  const w=G.world, k=0.25, c=document.createElement("canvas"); c.width=w.W*TW*k; c.height=w.H*TH*k+8; const x=c.getContext("2d");
+  const ox=c.width/2;
+  for (let j=0;j<w.H;j++) for (let i=0;i<w.W;i++){
+    const t=SLIME.tileAt(w,i,j), [sx,sy]=iso(i,j), px=sx*k+ox, py=sy*k;
+    x.fillStyle=t===4?"#4f8a2a":t===5?"#a9bcc4":t===8?"#7ccbe6":TILE_COL[t][0];
+    x.beginPath(); x.moveTo(px,py); x.lineTo(px+TW*k/2,py+TH*k/2); x.lineTo(px,py+TH*k); x.lineTo(px-TW*k/2,py+TH*k/2); x.closePath(); x.fill();
+  }
+  mapCache={ c, k, ox }; return mapCache;
+}
+// standing props: a sprite with its bottom-middle on the spot, plus a soft shadow
+function drawProp(x,name,px,py,s){
+  const a=ART[name]; if (!a) return;
+  x.fillStyle="rgba(0,0,0,.16)"; x.beginPath(); x.ellipse(px,py,a.width*s*0.38,a.width*s*0.13,0,0,7); x.fill();
+  x.drawImage(a,px-a.width*s/2,py-a.height*s+2*s,a.width*s,a.height*s);
+}
+const TREES=["tree1","tree2","tree3","tree4","tree5","tree1","tree3","pine1","pine2"], ROCKS=["rock1","rock2","rock3","rock4","rock5"];
+function propFor(t,i,j){ const h=SLIME.hash2(i,j,3);
+  if (t===4) return TREES[(h*TREES.length)|0];
+  if (t===5) return ROCKS[(h*ROCKS.length)|0];
+  if (t===0 && SLIME.hash2(i,j,9)<0.05) return "bush"+(1+((h*4)|0));                   // bushes are just for looks (you can walk past them)
+  return null; }
+function drawTree(x,px,py,s,h){ drawProp(x,TREES[(h*TREES.length)|0],px,py,s*PS); }
+
+// ============================================================
+//  THE WORLD VIEW
+// ============================================================
+const cv=$("cv"), cx=cv.getContext("2d");
+let VW=0, VH=0, Z=1;
+function resize(){ const d=Math.min(2,devicePixelRatio||1); VW=cv.clientWidth||innerWidth; VH=cv.clientHeight||innerHeight; cv.width=VW*d; cv.height=VH*d; cx.setTransform(d,0,0,d,0,0);
+  Z=Math.max(0.7,Math.min(1.25,Math.min(VW,VH)/720)); }
+addEventListener("resize",resize); resize();
+function camera(){
+  if (G.teacherView){ const f=G.follow&&G.players.get(G.follow); if (!f) return null; return iso(f.dx,f.dy); }
+  return G.me?iso(G.me.x,G.me.y):[0,0];
+}
+function toScreen(wx,wy,cam){ const [sx,sy]=iso(wx,wy); return [(sx-cam[0])*Z+VW/2,(sy-cam[1])*Z+VH/2]; }
+function toWorld(px,py,cam){ const sx=(px-VW/2)/Z+cam[0], sy=(py-VH/2)/Z+cam[1], a=sx*2/TW, b=sy*2/TH; return [(a+b)/2,(b-a)/2]; }
+function render(){
+  const x=cx; x.fillStyle="#8fcbe0"; x.fillRect(0,0,VW,VH);
+  if (!G.world) return;
+  const cam=camera();
+  if (!cam) return renderBoard();
+  // ground chunks in view
+  const [wx,wy]=toWorld(VW/2,VH/2,cam), R=Math.ceil(Math.max(VW,VH)/(TH*Z))+2;
+  const c0x=Math.max(0,Math.floor((wx-R)/CH)*CH), c1x=Math.min(G.world.W-1,wx+R), c0y=Math.max(0,Math.floor((wy-R)/CH)*CH), c1y=Math.min(G.world.H-1,wy+R);
+  for (let j=c0y;j<=c1y;j+=CH) for (let i=c0x;i<=c1x;i+=CH){
+    const c=chunk(i,j), [sx,sy]=toScreen(i,j,cam);
+    x.drawImage(c,sx-CH*TW/2*Z,sy,c.width*Z,c.height*Z);
+  }
+  // things that stand up, sorted back to front
+  const items=[], lo=v=>Math.max(0,Math.floor(v)), seeR=Math.min(R,26);
+  for (let j=lo(wy-seeR);j<Math.min(G.world.H,wy+seeR);j++) for (let i=lo(wx-seeR);i<Math.min(G.world.W,wx+seeR);i++){
+    const t=G.world.tiles[j*G.world.W+i]; if (t===0||t===4||t===5){ const n=artReady&&propFor(t,i,j); if (n) items.push({ d:i+j+1, k:"prop", n, x:i+0.5, y:j+0.5 }); } }
+  if (Math.abs(G.world.cx-wx)<seeR && Math.abs(G.world.cy-wy)<seeR){ items.push({ d:G.world.cx+G.world.cy+0.5, k:"fountain" });
+    items.push({ d:G.world.shop.x+G.world.shop.y, k:"stall" }); items.push({ d:G.world.range.x+G.world.range.y, k:"range" }); }
+  for (const sh of G.world.shields) if (!G.shDown.has(sh.id) && Math.abs(sh.x-wx)<seeR && Math.abs(sh.y-wy)<seeR) items.push({ d:sh.x+sh.y, k:"shield", o:sh });
+  for (const s of G.slimes.values()) if (s.alive && Math.abs(s.x-wx)<seeR && Math.abs(s.y-wy)<seeR) items.push({ d:s.x+s.y, k:"s", o:s });
+  for (const p of G.players.values()) if (p.pid!==G.mePid && p.connected!==false && Math.abs(p.dx-wx)<seeR && Math.abs(p.dy-wy)<seeR) items.push({ d:p.dx+p.dy, k:"p", o:p });
+  if (G.me && !G.teacherView) items.push({ d:G.me.x+G.me.y, k:"me" });
+  items.sort((a,b)=>a.d-b.d);
+  for (const it of items){
+    if (it.k==="fountain"){ const [px,py]=toScreen(G.world.cx,G.world.cy,cam); drawFountain(x,px,py,Z,G.t); continue; }
+    if (it.k==="stall"){ const [px,py]=toScreen(G.world.shop.x,G.world.shop.y,cam); drawStall(x,px,py,Z*1.35,G.t); continue; }
+    if (it.k==="range"){ const [px,py]=toScreen(G.world.range.x,G.world.range.y,cam); drawRange(x,px,py,Z*1.35,G.t); continue; }
+    if (it.k==="shield"){ const [px,py]=toScreen(it.o.x,it.o.y,cam); drawShield(x,px,py,Z,G.t,it.o.id); continue; }
+    if (it.k==="prop"){ const [px,py]=toScreen(it.x,it.y,cam); drawProp(x,it.n,px,py,Z*PS); continue; }
+    if (it.k==="s"){ const s=it.o, [px,py]=toScreen(s.x,s.y,cam), sc=0.55+0.45*s.shown;
+      drawSlime(x,px,py,(19+s.level*2.2)*Z*sc,s.kind,G.t,{ phase:s.id });
+      const dist=G.me?Math.hypot(s.x-G.me.x,s.y-G.me.y):99;
+      if (dist<T.seeFar || G.teacherView){ x.font=`800 ${12*Z|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="rgba(255,255,255,.92)";
+        const lab=`Lv ${s.level}`+(s.n?` · ${s.n} 🧒`:""), w=x.measureText(lab).width+10; const ty=py-(36+s.level*3)*Z*sc-6;
+        x.beginPath(); x.roundRect(px-w/2,ty-9,w,17,8); x.fill(); x.fillStyle=s.n?"#d23f7a":"#1d2b3a"; x.textBaseline="middle"; x.fillText(lab,px,ty); }
+      continue; }
+    const p=it.k==="me"?{ ...G.players.get(G.mePid), pid:G.mePid }:it.o, wx2=it.k==="me"?G.me.x:p.dx, wy2=it.k==="me"?G.me.y:p.dy;
+    const [px,py]=toScreen(wx2,wy2,cam), moving=it.k==="me"?G.me.moving:p.moving, F=it.k==="me"?G.me:it.o;
+    if (F._lx!=null){ const ddx=wx2-F._lx, ddy=wy2-F._ly; if (Math.hypot(ddx,ddy)>0.003) F._dir=dirOf(ddx,ddy); } F._lx=wx2; F._ly=wy2;
+    drawAvatar(x,px,py,Z,{ ...p, dir:F._dir==null?1:F._dir },G.t,moving);
+    if (p.battle){ x.font=`${16*Z|0}px sans-serif`; x.textAlign="center"; x.fillText("💫",px,py-60*Z); }
+    nameTag(x,px,py-58*Z-(p.battle?14:0),`${p.name||""} · Lv ${p.level||1}`,it.k==="me");
+  }
+  if (G.target && !G.teacherView){ const [px,py]=toScreen(G.target[0],G.target[1],cam); x.strokeStyle="rgba(255,255,255,.8)"; x.lineWidth=2; x.beginPath(); x.ellipse(px,py,10*Z,5*Z,0,0,7); x.stroke(); }
+}
+// teacher: the whole island on the smart board, everyone on it
+function renderBoard(){
+  const x=cx, m=wholeMap(), pad=G.teacherView?270:20, aw=VW-pad-20, ah=VH-40;
+  const sc=Math.min(aw/m.c.width,ah/m.c.height), ox=pad+(aw-m.c.width*sc)/2, oy=20+(ah-m.c.height*sc)/2;
+  x.imageSmoothingEnabled=true; x.drawImage(m.c,ox,oy,m.c.width*sc,m.c.height*sc);
+  const at=(wx,wy)=>{ const [sx,sy]=iso(wx,wy); return [ox+(sx*m.k+m.ox)*sc,oy+sy*m.k*sc]; };
+  for (const s of G.slimes.values()){ if (!s.alive) continue; const [px,py]=at(s.x,s.y), r=Math.max(2.5,(3+s.level*0.5)*sc*1.6);
+    x.fillStyle=SLIME.kindOf(s.kind).body; x.strokeStyle=SLIME.kindOf(s.kind).dark; x.lineWidth=1; x.beginPath(); x.arc(px,py,r*(0.6+0.4*s.shown),0,7); x.fill(); x.stroke();
+    if (s.n){ x.strokeStyle="#d23f7a"; x.lineWidth=3; x.beginPath(); x.arc(px,py,r+5+Math.sin(G.t*6)*2,0,7); x.stroke(); } }
+  x.font="800 13px 'Baloo 2',sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+  for (const p of G.players.values()){ if (p.connected===false) continue; const [px,py]=at(p.dx,p.dy);
+    x.fillStyle=pcol(p.color); x.strokeStyle="#fff"; x.lineWidth=2.5; x.beginPath(); x.arc(px,py,7,0,7); x.fill(); x.stroke();
+    nameTag(x,px,py-15,p.name,false); }
+}
+
+// ============================================================
+//  WALKING (your own computer moves you; the server checks it)
+// ============================================================
+const DIRS={ ArrowUp:[-1,-1], KeyW:[-1,-1], ArrowDown:[1,1], KeyS:[1,1], ArrowLeft:[-1,1], KeyA:[-1,1], ArrowRight:[1,-1], KeyD:[1,-1] };
+addEventListener("keydown",e=>{
+  if (screen!=="game" || $("maker").classList.contains("on")) return;
+  if ($("shop").classList.contains("on")){ if (e.code==="Escape"){ e.preventDefault(); closeShop(); } return; }
+  if ($("prac").classList.contains("on")){
+    if (e.code==="Escape"){ e.preventDefault(); closePrac(); }
+    else if (/^Digit\d$|^Numpad\d$/.test(e.code)){ e.preventDefault(); pracKey(e.code.slice(-1)); }
+    else if (e.code==="Backspace"){ e.preventDefault(); pracKey("Backspace"); }
+    else if ((e.code==="Enter"||e.code==="Space") && P.phase==="wrong"){ e.preventDefault(); pracNext(); }
+    return; }
+  if ($("tmath").classList.contains("on")||$("tstats").classList.contains("on")){ if (e.code==="Escape"){ $("tmath").classList.remove("on"); $("tsX").click(); } return; }
+  if (G.battle){ battleKey(e); return; }
+  if (DIRS[e.code]){ G.keys.add(e.code); G.target=null; e.preventDefault(); }
+  if ((e.code==="Space"||e.code==="Enter") && (G.near||G.place) && !G.teacherView){ e.preventDefault(); attack(); }
+});
+addEventListener("keyup",e=>G.keys.delete(e.code));
+addEventListener("blur",()=>G.keys.clear());
+cv.addEventListener("pointerdown",e=>{
+  if (screen!=="game" || G.battle || !G.me) return;
+  if (G.teacherView){ pickToFollow(e); return; }
+  const cam=camera(); G.target=toWorld(e.clientX,e.clientY,cam);
+});
+function step(dt){
+  const me=G.me; if (!me || G.teacherView) return;
+  let dx=0, dy=0;
+  for (const k of G.keys){ const d=DIRS[k]; if (d){ dx+=d[0]; dy+=d[1]; } }
+  if (!dx && !dy && G.target){ dx=G.target[0]-me.x; dy=G.target[1]-me.y; if (Math.hypot(dx,dy)<0.15){ G.target=null; dx=dy=0; } }
+  me.moving=false;
+  if ((dx||dy) && !G.battle){
+    const l=Math.hypot(dx,dy), v=Math.min(T.speed*dt,G.target&&!G.keys.size?l:9);
+    const [nx,ny]=SLIME.move(G.world,me.x,me.y,dx/l*v,dy/l*v);
+    if (nx===me.x && ny===me.y) G.target=null; else me.moving=true;
+    me.x=nx; me.y=ny;
+  }
+  const now=performance.now();
+  if (now-G.sentAt>200 && (Math.abs(me.x-G.sentX)>0.01||Math.abs(me.y-G.sentY)>0.01)){ G.sentAt=now; G.sentX=me.x; G.sentY=me.y; Net.send({ t:"sq", a:"mv", x:+me.x.toFixed(2), y:+me.y.toFixed(2) }); }
+  // the nearest slime you could battle
+  let best=null, bd=T.near;
+  for (const s of G.slimes.values()){ if (!s.alive) continue; const d=Math.hypot(s.x-me.x,s.y-me.y); if (d<bd){ bd=d; best=s; } }
+  const W0=G.world, place=Math.hypot(W0.shop.x-me.x,W0.shop.y-me.y)<T.near?"shop":Math.hypot(W0.range.x-me.x,W0.range.y-me.y)<T.near?"range":null;
+  if (place!==G.place){ G.place=place; showCard(); }
+  if (best!==G.near){ G.near=best; showCard(); } else if (best) showCard();
+}
+function showCard(){
+  const s=G.near, c=$("card");
+  if (G.place && !G.battle && !G.teacherView){
+    if (c.dataset.key===G.place && c.classList.contains("on")) return; c.dataset.key=G.place;
+    const shop=G.place==="shop";
+    $("cName").textContent=shop?"🛒 Slime Shop":"🎯 Practice Range";
+    $("cInfo").textContent=shop?"Slingshots, silly armor and juice boxes.":"Warm up with practice questions. +1 XP each!";
+    $("bAtk").textContent=shop?"Open shop":"Practice";
+    const cc=$("cardCv").getContext("2d"); cc.clearRect(0,0,72,64); cc.font="40px sans-serif"; cc.textAlign="center"; cc.textBaseline="middle"; cc.fillText(shop?"🛒":"🎯",36,34);
+    c.classList.add("on"); return;
+  }
+  if (!s || G.battle || G.teacherView){ c.classList.remove("on"); return; }
+  const k=SLIME.kindOf(s.kind), key=[s.id,s.hp,s.n,G.me.def].join();
+  if (c.dataset.key===key && c.classList.contains("on")) return; c.dataset.key=key;
+  $("cName").textContent=`${k.name} · Lv ${s.level}`;
+  $("cInfo").innerHTML=`❤️ ${s.hp} / ${s.max} · bonks for ${s.atk} 🛡️ · drops ${s.gold} 🪙`+(s.n?`<br><b style="color:#d23f7a">${s.n} classmate${s.n>1?"s are":" is"} battling it. Join in!</b>`:"")+(G.me.def<=s.atk*2?`<br><b style="color:#e5484d">Your defense is low. Rest at the plaza to refill it.</b>`:"");
+  $("bAtk").textContent=s.n?"Join the battle!":"Battle!";
+  const cc=$("cardCv").getContext("2d"); cc.clearRect(0,0,72,64); drawSlime(cc,36,52,22,s.kind,0,{});
+  c.classList.add("on");
+}
+function attack(){ if (G.place && !G.battle){ return G.place==="shop"?openShop():openPrac(); }
+  if (G.near && !G.battle){ Net.send({ t:"sq", a:"atk", id:G.near.id }); } }
+$("bAtk").onclick=attack;
+
+// ============================================================
+//  BATTLE: a turn-based scene. You (with your slingshot) on the left, the slime on the right, teammates behind you.
+//  Your turn: banner → the math question pops up (no timer) → your answer plays the attack (pull back, pebble flies,
+//  hit or miss). Then the slime's turn: banner → it crouches, leaps over, BONKS you (defense drops) → hops back.
+//  The server decides the numbers right away; the screen plays them out slowly so kids see the back and forth.
+// ============================================================
+const BT={ intro:1.7, banner:1.1, pull:0.75, fly:0.75, impact:1.0, miss:1.0, sBanner:1.0, crouch:0.5, leap:0.65, bonk:0.85, back:0.65, pop:2.2, boing:1.9, teamShot:0.7 };
+const B={ id:0, kind:"gumdrop", level:1, atk:1, name:"", hp:1, max:1, vis:1, def:20, maxDef:20, visDef:20, team:[], stream:null, q:null, typed:"",
+  phase:"", pt:0, ok:false, res:null, won:null, home:false, fx:[], squish:0, knock:0, flash:0 };
+let bW=0, bH=0;
+const bcv=$("bcv"), bx=bcv.getContext("2d");
+function sizeBattle(){ const d=Math.min(2,devicePixelRatio||1); bW=bcv.clientWidth||innerWidth; bH=bcv.clientHeight||innerHeight; bcv.width=bW*d; bcv.height=bH*d; bx.setTransform(d,0,0,d,0,0); }
+addEventListener("resize",()=>{ if (G.battle) sizeBattle(); });
+// SIDE-VIEW BATTLE: the slime on the right, you on the left facing it, your classmates packed in a tight group
+// around you (the whole class can fight; only the first SHOW are drawn). The question sits in a panel at the bottom,
+// so the scene lives in the band above it: QPANEL px are kept clear at the bottom.
+const QPANEL=()=>{ const c=document.querySelector('#battle .qcard'); return c&&c.offsetHeight>80?c.offsetHeight+14:(bW<620?290:262); };
+const groundY=()=>Math.max(150,bH-QPANEL()-14);
+const bs=()=>Math.max(0.62,Math.min(2,(groundY()-60)/250,bW/(bW<620?440:560)));
+const PX=()=>Math.min(1,bW/700);                                   // squeeze the group sideways on narrow screens               // scene scale
+const youAt=()=>[Math.max(70,bW*0.32),groundY()-8*bs(),1.3];
+const slimeAt=()=>[Math.min(bW-90*bs(),bW*0.7),groundY()-34*bs()];
+const SHOW=20, shown=()=>Math.min(B.team.length+1,SHOW);
+// crowd spots around you, in units of the scene scale: a sunflower spiral squashed flat (it's the ground), shifted back-left,
+// never in front of you and never toward the slime
+const CROWD=(()=>{ const out=[]; for (let k=1;out.length<SHOW-1&&k<400;k++){ const r=21*Math.sqrt(k), a=k*2.39996;
+  const px=-44+Math.cos(a)*r*1.05, py=-10+Math.sin(a)*r*0.4;
+  if (Math.abs(px)<34&&py>-40) continue; if (px>30) continue; out.push([px,py]); } return out.sort((a,b)=>a[1]-b[1]); })();
+// a small party (the usual: 3 or 4 friends): everyone gets their own clear spot beside you, nobody overlapping
+const PARTY=[[-72,-26],[-136,-2],[-150,-58],[-206,-28],[-90,-72]];      // all behind your feet line, so the question panel never covers them
+function mateAt(slot){ if (shown()<=PARTY.length+1){ const c=PARTY[slot]; if (!c) return null; const [ax,ay]=youAt(), s=bs(); return [Math.max(22*s,ax+c[0]*s*PX()),ay+c[1]*s,1.1*(1+c[1]/300)]; }
+  const c=CROWD[slot]; if (!c) return null; const [ax,ay]=youAt(), s=bs(); return [Math.max(22*s,ax+c[0]*s*1.25*PX()),ay+c[1]*s*1.25,1.1*(1+c[1]/220)]; }
+const FACE=()=>0;                                                 // everyone faces the slime, a little toward us
+function banner(text,slime){ const b=$("bBanner"); b.textContent=text; b.classList.toggle("slime",!!slime); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); }
+function unbanner(){ $("bBanner").classList.remove("on"); }
+function setPhase(p){ B.phase=p; B.pt=0;
+  if (p==="yourBanner") banner("Your turn!");
+  else if (p==="sBanner") banner("Slime's turn!",true);
+  else unbanner();
+  if (p==="question") openQuestion();
+  if (p==="impact" && B.ok){ const r=B.res; B.vis=r?r.hp:B.hp; if (r&&r.hit){ B.squish=0.45; B.fx.push({ k:"stars", t:0 }); B.fx.push({ k:"num", t:0, txt:`−${r.hit}`, col:"#ff7a3d", at:"slime" }); }
+    else if (r){ B.squish=0.3; B.fx.push({ k:"stars", t:0 }); B.fx.push({ k:"num", t:0, txt:"Nice shot!", col:"#ff7a3d", at:"slime" }); } }
+  if (p==="miss") B.fx.push({ k:"num", t:0, txt:"Miss!", col:"#7a8794", at:"slime" });
+  if (p==="bonk" && B.res){ B.def=B.res.def; B.knock=1; B.flash=1; B.fx.push({ k:"num", t:0, txt:`BONK! −${B.res.sdmg} 🛡️`, col:"#3b7fd0", at:"you" }); }
+  if (p==="pop"){ B.fx.push({ k:"pop", t:0 }); B.vis=0; }
+}
+function phaseDur(p){ return { intro:BT.intro, yourBanner:BT.banner, pull:BT.pull, fly:BT.fly, impact:BT.impact, miss:BT.miss, sBanner:BT.sBanner, crouch:BT.crouch, leap:BT.leap, bonk:BT.bonk, back:BT.back, pop:BT.pop, boing:BT.boing }[p]; }
+function nextPhase(){
+  switch (B.phase){
+    case "intro": return setPhase(B.won?"pop":"yourBanner");
+    case "yourBanner": return setPhase(B.won?"pop":"question");
+    case "pull": return setPhase("fly");
+    case "fly": return setPhase(B.res||B.won?(B.ok?"impact":"miss"):"waitRes");
+    case "impact": case "miss": return setPhase(B.won?"pop":B.res?"sBanner":"waitRes");
+    case "sBanner": return setPhase("crouch");
+    case "crouch": return setPhase("leap");
+    case "leap": return setPhase("bonk");
+    case "bonk": return setPhase("back");
+    case "back": B.res=null; return setPhase(B.home?"boing":"yourBanner");
+    case "pop": return showEnd();
+    case "boing": return bouncedHome();
+  }
+}
+function battleTick(dt){
+  if (!G.battle) return;
+  B.pt+=dt;
+  if (B.phase==="waitRes"){ if (B.res||B.won) setPhase(B.ok?"impact":"miss");
+    else if (B.pt>3 && !B.resent){ B.resent=true; Net.send(B.ansMsg||{ t:"sq", a:"ans", ok:B.ok }); }          // the answer got lost or came too early: send it once more
+    return; }
+  const d=phaseDur(B.phase); if (d && B.pt>=d) nextPhase();
+  B.visDef+=(B.def-B.visDef)*Math.min(1,dt*5);
+  B.shownHp=(B.shownHp==null?B.vis:B.shownHp)+(B.vis-(B.shownHp==null?B.vis:B.shownHp))*Math.min(1,dt*4);
+  B.squish*=Math.pow(0.03,dt); B.knock=Math.max(0,B.knock-dt*1.6); B.flash=Math.max(0,B.flash-dt*3);
+}
+// ---- server messages
+function openBattle(m){
+  const s=G.slimes.get(m.id); if (!s) return;
+  const fresh=!G.battle||G.battle.id!==m.id;
+  G.battle={ id:m.id }; G.target=null; G.keys.clear(); $("card").classList.remove("on");
+  const mine=m.m.find(r=>r[0]===G.mePid);
+  if (fresh){
+    sizeBattle();
+    Object.assign(B,{ id:m.id, kind:s.kind, level:s.level, atk:s.atk, name:SLIME.kindOf(s.kind).name, hp:m.hp, max:m.max, vis:m.hp, shownHp:m.hp,
+      def:mine?mine[3]:G.me.def, maxDef:mine?mine[4]:G.me.max, visDef:mine?mine[3]:G.me.def, team:[], fx:[], res:null, won:null, home:false, squish:0, knock:0, flash:0,
+      stepMsg:"" });
+    $("battle").classList.add("on"); $("bEnd").classList.remove("on"); $("qpop").classList.remove("on");
+    banner(`${B.name} wants to battle!`,true); B.phase="intro"; B.pt=0;
+  } else if (m.by && m.by[0]!==G.mePid){                                                 // a classmate fired: show THEIR shot, hit or miss
+    B.fx.push({ k:"teamShot", t:0, from:m.by[0], ok:!!m.by[1], hp:m.hp });
+  }
+  B.hp=m.hp; B.max=m.max;
+  const old=new Map(B.team.map(t=>[t.pid,t]));
+  B.team=m.m.filter(r=>r[0]!==G.mePid).map((r,i)=>({ pid:r[0], name:r[1], color:r[2], def:r[3], max:r[4], slot:i, born:old.has(r[0])?old.get(r[0]).born:G.t }));
+}
+function onHit(m){ if (G.me && m.tier!=null) G.me.tier=m.tier; if (m.step==="up") B.stepMsg="⭐ Nice streak! Trickier questions now."; if (G.battle) B.res=m; }
+function onWon(m){
+  if (!G.battle) return;
+  B.won=m; $("qpop").classList.remove("on");
+  if (["intro","yourBanner","question"].includes(B.phase)){ B.fx.push({ k:"teamShot", t:0, from:(B.team[0]||{}).pid||0, hp:0 }); setTimeout(()=>{ if (G.battle && B.won) setPhase("pop"); },BT.teamShot*1000); }
+}
+function battleHome(){ if (G.battle) B.home=true; else homeToast(); }
+// ---- the question popup (no timer)
+const moneyMask=(typed,len)=>{ const d=(typed+"_".repeat(len)).slice(0,len).padStart(Math.max(3,len),"0"); return "$"+d.slice(0,-2)+"."+d.slice(-2); };
+function openQuestion(){
+  B.q=qStream()(); B.typed=""; B.qAt=performance.now();
+  document.querySelector("#qpop .qsub").textContent=(B.stepMsg||"No timer. Take your time.")+"  "+stars(G.me.tier); B.stepMsg="";
+  $("qMsg").textContent=""; $("qMsg").className=""; $("bCont").style.display="none";
+  $("pad").style.visibility=""; drawProblem(); $("qpop").classList.add("on");
+}
+function drawProblem(wrong){
+  const q=B.q; if (!q) return;
+  const shown=t=>q.money?moneyMask(t,q.len):esc(t);
+  $("prob").innerHTML=`<div>${esc(q.top)}</div><div><span class="op">${q.op}</span>${esc(q.bottom)}</div><div class="ln">${wrong?`<s style="color:#e5484d">${shown(B.typed)}</s>`:shown(B.typed)+(q.money?"":'<span class="caret"></span>')}</div>`;
+}
+const PAD=["7","8","9","4","5","6","1","2","3","⌫","0",""];
+$("pad").innerHTML=["1","2","3","4","5","6","7","8","9","0","⌫"].map(k=>k?`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`:"<span></span>").join("");
+$("pad").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if (b) typeKey(b.dataset.k==="⌫"?"Backspace":b.dataset.k); });
+function battleKey(e){
+  if ($("bEnd").classList.contains("on")){ if (e.code==="Enter"||e.code==="Space"){ e.preventDefault(); $("bBack").click(); } return; }
+  if (/^Digit\d$|^Numpad\d$/.test(e.code)){ e.preventDefault(); typeKey(e.code.slice(-1)); }
+  else if (e.code==="Backspace"){ e.preventDefault(); typeKey("Backspace"); }
+  else if ((e.code==="Enter"||e.code==="Space") && B.phase==="wrong"){ e.preventDefault(); $("bCont").click(); }
+}
+function typeKey(k){
+  if (B.phase!=="question") return;
+  if (k==="Backspace"){ B.typed=B.typed.slice(0,-1); drawProblem(); return; }
+  if (B.typed.length>=B.q.len) return;
+  B.typed+=k; drawProblem();
+  if (B.typed.length<B.q.len) return;
+  if (+B.typed===B.q.s){                                                     // right: a moment of praise, then FIRE
+    B.phase="right"; $("qMsg").textContent="✓ Correct! Ready… aim…"; $("qMsg").className="good"; $("pad").style.visibility="hidden";
+    setTimeout(()=>{ if (!G.battle) return; $("qpop").classList.remove("on"); fire(true); },850);
+  } else {                                                                   // wrong: shake, show the right answer, press Continue
+    B.phase="wrong"; drawProblem(true);
+    const card=$("qcard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    const ans=B.q.money?HOOPS.cash(B.q.s):B.q.s;
+    $("qMsg").innerHTML=`Not quite! ${esc(B.q.top)} ${B.q.op} ${esc(B.q.bottom)} = <b>${esc(ans)}</b>`; $("qMsg").className="bad";
+    $("pad").style.visibility="hidden"; $("bCont").style.display="block"; $("bCont").focus();
+  }
+}
+$("bCont").onclick=()=>{ if (B.phase!=="wrong") return; $("qpop").classList.remove("on"); fire(false); };
+function fire(ok){ B.ok=ok; B.res=null; B.resent=false; B.ansMsg={ t:"sq", a:"ans", ok, q:qText(B.q), v:B.typed, ms:Math.round(performance.now()-B.qAt) }; Net.send(B.ansMsg); setPhase("pull"); }
+function showEnd(){
+  const m=B.won||{};
+  if (m.none){ $("eTitle").textContent="POP! Your team won! 🎉"; $("eText").innerHTML="Answer a question next time to earn gold and XP too."; $("bEnd").classList.add("on"); $("bBack").focus(); return; }
+  $("eTitle").textContent="POP! You won! 🎉";
+  $("eText").innerHTML=`+${m.gold||0} 🪙 gold · +${m.xp||0} XP`+(m.up?`<br>⭐ LEVEL UP! You're level ${m.level}. Your slingshot hits harder!`:"");
+  $("bEnd").classList.add("on"); $("bBack").focus();
+}
+$("bBack").onclick=()=>closeBattle();
+function bouncedHome(){ closeBattle(); homeToast(); }
+function homeToast(){ toast("💫 Boing! Your defense ran out, so you bounced home.<br><small>You're back at the plaza with full defense.</small>",4200); }
+function closeBattle(){ G.battle=null; B.phase=""; $("battle").classList.remove("on"); $("qpop").classList.remove("on"); $("bEnd").classList.remove("on"); unbanner(); }
+$("bRun").onclick=()=>{ if (!G.battle) return; Net.send({ t:"sq", a:"run" }); closeBattle(); toast("You left the battle. The slime puffed back up."); };
+
+// ---- drawing the scene
+function drawSlingshot(x,px,py,s,pull,pebble,col){
+  const fx=px+18*s, fy=py-30*s;                                          // the fork, held out in front
+  x.strokeStyle=col||"#8a5a35"; x.lineWidth=4*s; x.lineCap="round";
+  x.beginPath(); x.moveTo(fx,fy+14*s); x.lineTo(fx,fy); x.moveTo(fx,fy); x.lineTo(fx-5*s,fy-10*s); x.moveTo(fx,fy); x.lineTo(fx+5*s,fy-10*s); x.stroke();
+  const ux=fx-pull*22*s, uy=fy-8*s+pull*3*s;                             // the pouch, pulled back
+  x.strokeStyle="#e5484d"; x.lineWidth=2*s; x.beginPath(); x.moveTo(fx-5*s,fy-10*s); x.lineTo(ux,uy); x.lineTo(fx+5*s,fy-10*s); x.stroke();
+  if (pebble){ x.fillStyle="#7d8a96"; x.beginPath(); x.arc(ux,uy,4*s,0,7); x.fill(); }
+  return [fx,fy-10*s];
+}
+function plate(x,cx,cy,w,title,sub,frac,col,txt){
+  x.save(); x.fillStyle="rgba(255,253,246,.95)"; x.beginPath(); x.roundRect(cx-w/2,cy,w,56,14); x.fill();
+  x.fillStyle="#1d2b3a"; x.font="800 17px 'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(title,cx-w/2+12,cy+16);
+  x.textAlign="right"; x.fillStyle="#4d5d70"; x.font="700 14px 'Baloo 2',sans-serif"; x.fillText(sub,cx+w/2-12,cy+16);
+  x.fillStyle="#e4ece8"; x.beginPath(); x.roundRect(cx-w/2+12,cy+30,w-24,16,8); x.fill();
+  x.fillStyle=col; x.beginPath(); x.roundRect(cx-w/2+12,cy+30,Math.max(0,(w-24)*Math.max(0,Math.min(1,frac))),16,8); x.fill();
+  x.fillStyle="#1d2b3a"; x.font="800 12px 'Baloo 2',sans-serif"; x.textAlign="center"; x.fillText(txt,cx,cy+38.5); x.restore();
+}
+const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function renderBattle(dt){
+  if (!G.battle) return;
+  battleTick(dt);
+  const x=bx, W=bW, H=bH, s=bs(), t=G.t, ph=B.phase, p=Math.min(1,B.pt/(phaseDur(ph)||1));
+  // meadow
+  const sky=x.createLinearGradient(0,0,0,H*0.55); sky.addColorStop(0,"#8fd8f5"); sky.addColorStop(1,"#d8f4ff"); x.fillStyle=sky; x.fillRect(0,0,W,H);
+  x.fillStyle="#fff"; for (const [cx0,cy0,r] of [[0.15,0.12,28],[0.55,0.08,22],[0.85,0.16,30]]){ const ox=((cx0*W+t*8)%(W+120))-60; x.beginPath(); x.arc(ox,cy0*H,r,0,7); x.arc(ox+r,cy0*H+6,r*0.8,0,7); x.arc(ox-r,cy0*H+8,r*0.7,0,7); x.fill(); }
+  const gy=groundY(), hz=gy-95*s;                                                  // horizon behind the fighters
+  x.fillStyle="#a6cf62"; x.beginPath(); x.ellipse(W*0.15,hz+10*s,W*0.42,60*s,0,0,7); x.ellipse(W*0.85,hz+16*s,W*0.45,70*s,0,0,7); x.fill();
+  const gr=x.createLinearGradient(0,hz,0,H); gr.addColorStop(0,"#94c254"); gr.addColorStop(1,"#7fb047"); x.fillStyle=gr; x.fillRect(0,hz+20*s,W,H);
+  drawProp(x,"tree5",W*0.05,hz+40*s,s*0.5); drawProp(x,"pine1",W*0.15,hz+30*s,s*0.36); drawProp(x,"tree2",W*0.95,hz+42*s,s*0.55); drawProp(x,"pine1",W*0.86,hz+30*s,s*0.32);
+  drawProp(x,"bush2",W*0.5,hz+34*s,s*0.4); drawProp(x,"rock2",W*0.97,gy+20*s,s*0.45);
+  for (const [fx,fy] of [[0.04,30],[0.55,40],[0.92,52],[0.12,70]]) drawProp(x,"flower"+(1+((fx*40)|0)%4),W*fx,gy+fy*s*0.5,s*0.4);
+  let r0=0; const n=shown(), hidden=B.team.length+1-n, [sx0,sy0]=slimeAt(), [ax,ay,ks]=youAt();
+  const mates=B.team.filter(m=>m.slot<SHOW-1&&mateAt(m.slot)).map(m=>{ const [tx,ty,tk]=mateAt(m.slot); return { m, tx, ty, tk }; }).sort((a,b)=>a.ty-b.ty);
+  const drawMate=({ m, tx, ty, tk })=>{ const pop=Math.min(1,(G.t-m.born)*3), sc=s*tk*0.9*pop;
+    const shot=B.fx.find(f=>f.k==="teamShot"&&f.from===m.pid&&f.t<0.45), won=ph==="pop";
+    drawAvatar(x,tx,ty,sc,{ pid:m.pid, color:m.color, dir:FACE(), anim:won?"cheer":shot?"shoot":"aim", frame:shot?shot.t/0.45*4:won?null:0 },t,false);
+    if (n<=6&&bW>=620) nameTag(x,tx,ty-62*sc,`${m.name} 🛡️${m.def}`,false); };
+  r0=62*s*(0.42+0.58*(B.shownHp/B.max));
+  x.strokeStyle="#ffd447"; x.lineWidth=3*s; x.beginPath(); x.ellipse(ax,ay+2*s,26*s,9*s,0,0,7); x.stroke();      // you are here
+  for (const q of mates) if (q.ty<ay) drawMate(q);
+  const slimeAttacking=["leap","bonk","back"].includes(ph);
+  const drawTheSlime=()=>{
+  // the slime: crouch, leap at you, bonk, hop back. It shrinks as it loses HP.
+  r0=62*s*(0.42+0.58*(B.shownHp/B.max));
+  let slx=sx0, sly=sy0, sq=B.squish, look=-1;
+  if (ph==="crouch") sq=0.22*ease(p);   // squat down to jump
+  const lx=ax+52*s, ly=ay-4*s;                                         // where it lands: right next to you
+  if (ph==="leap"){ const e=ease(p); slx=sx0+(lx-sx0)*e; sly=sy0+(ly-sy0)*e-Math.sin(e*Math.PI)*110*s; sq=-0.1; }   // a little stretch in the air
+  if (ph==="bonk"){ slx=lx; sly=ly; sq=p<0.3?0.22:0.1*Math.sin(p*20)*(1-p); }   // splat on landing, then jiggle
+  if (ph==="back"){ const e=ease(p); slx=lx+(sx0-lx)*e; sly=ly+(sy0-ly)*e-Math.sin(e*Math.PI)*70*s; }
+  const pop=B.fx.find(f=>f.k==="pop");
+  if (!pop || pop.t<0.5) drawSlime(x,slx,sly,r0*(pop?1+pop.t*1.2:1),B.kind,t,{ squish:sq, dizzy:B.squish>0.12, look, phase:B.id });
+  if (ph==="crouch"||ph==="sBanner"){ x.font=`800 ${22*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="#d23f7a"; x.fillText("!",slx+r0*0.9,sly-r0*1.3-Math.sin(t*14)*3); }
+  };
+  if (!slimeAttacking) drawTheSlime();
+  const front=mates.filter(q=>q.ty>=ay);
+  
+  // you
+  const knockX=-Math.sin(B.knock*Math.PI)*26*s;
+  let youY=ay, youX=ax+knockX, spin=0;
+  if (ph==="boing"){ youY=ay-ease(p)*H*0.9; spin=p*Math.PI*4; }
+  x.save(); x.translate(youX,youY); x.rotate(spin); x.translate(-youX,-youY);
+  const yourAnim=ph==="fly"?["shoot",p*4]:ph==="bonk"?["hit",p*4]:ph==="pop"?["cheer",null]:["boing","intro"].includes(ph)?["idle",null]:["aim",0];
+  const fork=drawAvatar(x,youX,youY,s*ks,{ pid:G.mePid, color:(G.players.get(G.mePid)||{}).color||0, dir:FACE(), anim:yourAnim[0], frame:yourAnim[1] },t,false)||[youX+18*s,youY-40*s];
+  if (B.flash>0){ x.globalAlpha=B.flash*0.6; x.fillStyle="#fff"; x.beginPath(); x.arc(youX,youY-30*s,32*s,0,7); x.fill(); x.globalAlpha=1; }
+  x.restore();
+  for (const q of front) drawMate(q);
+  if (n>1 && ph!=="boing") nameTag(x,ax,ay-64*s*ks,"You",true);
+  if (ph==="boing"){ x.font=`800 ${30*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="#d23f7a"; x.fillText("BOING!",ax,ay-80*s-p*60*s); }
+  if (slimeAttacking) drawTheSlime();
+  if (ph==="bonk" && p<0.5){ x.strokeStyle="#ffd447"; x.lineWidth=4*s; for (let i=0;i<8;i++){ const a=i/8*Math.PI*2, r1=20*s+p*40*s, r2=r1+14*s;
+    x.beginPath(); x.moveTo(ax+Math.cos(a)*r1,ay-30*s+Math.sin(a)*r1); x.lineTo(ax+Math.cos(a)*r2,ay-30*s+Math.sin(a)*r2); x.stroke(); } }
+  // the pebble
+  if (ph==="fly"){ const e=p, ex=B.ok?sx0:sx0+180*s, ey=B.ok?sy0-r0*0.6:sy0-r0*0.3+(B.ok?0:e*e*90*s);
+    const px=fork[0]+(ex-fork[0])*e, py=fork[1]+(ey-fork[1])*e-Math.sin(e*Math.PI)*(B.ok?110:170)*s;
+    x.fillStyle="rgba(0,0,0,.15)"; x.beginPath(); x.ellipse(px,ay+4*s,6*s,2*s,0,0,7); x.fill();
+    x.fillStyle="#7d8a96"; x.beginPath(); x.arc(px,py,6*s,0,7); x.fill(); x.fillStyle="#b7c2cc"; x.beginPath(); x.arc(px-2*s,py-2*s,2*s,0,7); x.fill(); }
+  // plates: names + bars
+  const pw=Math.min(240,W*0.42);
+  plate(x,pw/2+12,12,pw,"You",`Lv ${G.me?G.me.level:1}`,B.visDef/B.maxDef,"#4aa8ff",`🛡️ Defense ${Math.round(B.visDef)} / ${B.maxDef}`);
+  // your team, under your plate: who's fighting with you (first 5 by name with their defense, then a count)
+  if (B.team.length){ const rows=B.team.slice(0,B.team.length>5?4:5), more=B.team.length-rows.length, rh=22, hh=26+rows.length*rh+(more?rh:0);
+    x.save(); x.fillStyle="rgba(255,253,246,.93)"; x.beginPath(); x.roundRect(12,74,pw,hh,14); x.fill();
+    x.fillStyle="#1d2b3a"; x.font="800 14px 'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(`👥 Your team · ${B.team.length+1} fighting`,24,88);
+    rows.forEach((m,i)=>{ const y=74+26+i*rh+rh/2-2, L=lookOf(m);
+      x.fillStyle="#"+L.cloth; x.beginPath(); x.arc(30,y,6,0,7); x.fill();
+      x.fillStyle="#1d2b3a"; x.font="700 14px 'Baloo 2',sans-serif"; x.textAlign="left"; x.fillText(m.name,42,y);
+      const bw=Math.min(90,pw*0.38), bx0=12+pw-12-bw; x.fillStyle="#e4ece8"; x.beginPath(); x.roundRect(bx0,y-5,bw,10,5); x.fill();
+      x.fillStyle="#4aa8ff"; x.beginPath(); x.roundRect(bx0,y-5,bw*Math.max(0,Math.min(1,m.def/(m.max||20))),10,5); x.fill(); });
+    if (more){ x.fillStyle="#4d5d70"; x.font="700 13px 'Baloo 2',sans-serif"; x.textAlign="left"; x.fillText(`+${more} more classmate${more>1?"s":""}`,24,74+26+rows.length*rh+rh/2-2); }
+    x.restore(); }
+  plate(x,W-pw/2-12,12,pw,B.name,`Lv ${B.level}`,B.shownHp/B.max,"#ff8a5c",`❤️ ${Math.max(0,Math.round(B.shownHp))} / ${B.max}`);
+  // effects
+  for (const f of B.fx){
+    f.t+=dt;
+    if (f.k==="stars" && f.t<0.8){ for (let i=0;i<10;i++){ const a=i/10*Math.PI*2, r=r0*0.5+f.t*110*s; x.globalAlpha=Math.max(0,1-f.t/0.8); x.fillStyle=i%2?"#ffd447":"#fff";
+      x.beginPath(); x.arc(sx0+Math.cos(a)*r,sy0-r0*0.6+Math.sin(a)*r*0.7,5*s,0,7); x.fill(); } x.globalAlpha=1; }
+    if (f.k==="num" && f.t<1.6){ const [bx0,by0]=f.at==="you"?[ax,ay-90*s]:[sx0,sy0-r0*1.4]; x.globalAlpha=Math.min(1,3.2-f.t*2);
+      x.font=`800 ${34*s*0.8|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.lineWidth=5; x.strokeStyle="#fff"; x.strokeText(f.txt,bx0,by0-f.t*40*s); x.fillStyle=f.col; x.fillText(f.txt,bx0,by0-f.t*40*s);
+      if (f.small){ x.font=`700 ${15*s*0.8|0}px 'Baloo 2',sans-serif`; x.fillStyle="#4d5d70"; x.fillText(f.small,bx0,by0+24*s-f.t*40*s); } x.globalAlpha=1; }
+    if (f.k==="teamShot"){ const m=B.team.find(q=>q.pid===f.from), st=(m&&m.slot<SHOW-1&&mateAt(m.slot))||(m?[-20,ay-40*s,1]:[ax,ay,1]), fromX=st[0], fromY=st[1]-40*s*st[2], e=Math.min(1,f.t/BT.teamShot);
+      const miss=f.ok===false, toX=miss?sx0+r0*1.6:sx0, toY=miss?sy0+10*s:sy0-r0*0.6;                       // a miss sails past the slime
+      const at=k=>[fromX+(toX-fromX)*k, fromY+(toY-fromY)*k-Math.sin(k*Math.PI)*(miss?120:90)*s];
+      if (e<1){ for (let q=1;q<=5;q++){ const k=Math.max(0,e-q*0.035), [tx2,ty2]=at(k); x.globalAlpha=0.35*(1-q/6); x.fillStyle="#fff"; x.beginPath(); x.arc(tx2,ty2,(6-q*0.7)*s,0,7); x.fill(); }   // a little trail
+        x.globalAlpha=1; const [px,py]=at(e); x.fillStyle="#fff"; x.beginPath(); x.arc(px,py,8.5*s,0,7); x.fill();
+        x.fillStyle="#6f7c88"; x.beginPath(); x.arc(px,py,6.5*s,0,7); x.fill(); x.fillStyle="#b7c2cc"; x.beginPath(); x.arc(px-2*s,py-2*s,2.4*s,0,7); x.fill(); }
+      if (f.t<0.9 && m && st[0]>0){ const a=Math.min(1,2.4-f.t*2.6);                                                    // who fired: a puff + their name
+        if (f.t<0.25){ x.globalAlpha=1-f.t*4; x.fillStyle="#fff"; for (let q=0;q<5;q++){ const aa=q/5*Math.PI*2; x.beginPath(); x.arc(fromX+12*s+Math.cos(aa)*f.t*50*s,fromY+Math.sin(aa)*f.t*30*s,5*s,0,7); x.fill(); } }
+        x.globalAlpha=Math.max(0,a); nameTag(x,st[0],st[1]-70*s*st[2]-f.t*14*s,m.name,true); x.globalAlpha=1; }
+      else if (!f.done){ f.done=true; B.vis=Math.min(B.vis,f.hp); if (!miss){ B.squish=0.3; B.fx.push({ k:"stars", t:0 }); } } }
+    if (f.k==="pop" && f.t<2.2){ const n=22; for (let i=0;i<n;i++){ const a=i/n*Math.PI*2, r=20*s+f.t*150*s; x.globalAlpha=Math.max(0,1-f.t/2);
+      x.fillStyle=i%3?SLIME.kindOf(B.kind).body:"#ffd447"; x.beginPath(); x.arc(sx0+Math.cos(a)*r,sy0-r0*0.5+Math.sin(a)*r*0.6,6*s,0,7); x.fill(); } x.globalAlpha=1;
+      for (let i=0;i<6;i++){ const e=Math.min(1,Math.max(0,(f.t-0.5-i*0.1)/0.8)); if (e<=0||e>=1) continue;                       // coins fly to you
+        const px=sx0+(ax-sx0)*e, py=sy0-r0*0.5+(ay-40*s-sy0+r0*0.5)*e-Math.sin(e*Math.PI)*120*s; x.fillStyle="#ffd447"; x.strokeStyle="#c9a72a"; x.lineWidth=2;
+        x.beginPath(); x.arc(px,py,7*s,0,7); x.fill(); x.stroke(); } }
+  }
+  B.fx=B.fx.filter(f=>f.t<2.4);
+}
+
+// ============================================================
+//  GEAR: slingshots, hats and silly armor, drawn on every character (gear string "sling.hat.suit")
+// ============================================================
+function gearOf(p){ const g=p.gear||((G.players.get(p.pid)||{}).gear)||(p.pid===G.mePid&&G.me&&G.me.gear?`${G.me.gear.sling}.${G.me.gear.hat}.${G.me.gear.suit}`:"");
+  const v=String(g||"").split("."); return { sling:v[0]||"twig", hat:v[1]||"none", suit:v[2]||"none" }; }
+// behind the body (turtle shell peeks out around you)
+function drawSuitBack(x,s,suit){
+  if (suit!=="turtle") return;
+  x.fillStyle="#5aa54a"; x.beginPath(); x.ellipse(0,-21*s,15.5*s,15*s,0,0,7); x.fill();
+  x.fillStyle="#3f8a36"; for (const [a,b] of [[-11,-30],[11,-30],[-13,-14],[13,-14],[0,-35]]){ x.beginPath(); x.arc(a*s,b*s,3.4*s,0,7); x.fill(); }
+  x.strokeStyle="#c9b87a"; x.lineWidth=2*s; x.beginPath(); x.ellipse(0,-21*s,15.5*s,15*s,0,0,7); x.stroke();
+}
+// over the shirt
+function drawSuitFront(x,s,suit){
+  if (suit==="cushion"){                                                        // two couch cushions, front and back, with button tufts
+    for (const y of [-30,-20]){ x.fillStyle="#d9824f"; x.beginPath(); x.roundRect(-12*s,y*s,24*s,10.5*s,4*s); x.fill();
+      x.fillStyle="#b9663a"; for (const bx of [-5,5]){ x.beginPath(); x.arc(bx*s,(y+5.2)*s,1.3*s,0,7); x.fill(); } }
+    x.fillStyle="rgba(0,0,0,.1)"; x.beginPath(); x.roundRect(0,-30*s,12*s,20.5*s,[0,4*s,4*s,0]); x.fill();
+  }
+  if (suit==="turtle"){ x.strokeStyle="#c9b87a"; x.lineWidth=2.6*s; x.lineCap="round"; x.beginPath(); x.moveTo(-7*s,-30*s); x.lineTo(-7*s,-12*s); x.moveTo(7*s,-30*s); x.lineTo(7*s,-12*s); x.stroke(); }   // backpack straps
+  if (suit==="pillow"){                                                         // a big fluffy pillow with a stripe
+    x.fillStyle="#fbfbff"; x.beginPath(); x.roundRect(-13.5*s,-32*s,27*s,24*s,10*s); x.fill();
+    x.fillStyle="#9fc7ff"; x.fillRect(-13*s,-23*s,26*s,3.5*s); x.fillStyle="#ff9fc7"; x.fillRect(-13*s,-17*s,26*s,2*s);
+    x.fillStyle="rgba(0,0,0,.08)"; x.beginPath(); x.roundRect(0,-32*s,13.5*s,24*s,[0,10*s,10*s,0]); x.fill();
+  }
+  if (suit==="bubble"){                                                         // bubble wrap: see-through, full of little bubbles
+    x.fillStyle="rgba(190,230,255,.55)"; x.beginPath(); x.roundRect(-13.5*s,-33*s,27*s,26*s,10*s); x.fill();
+    x.fillStyle="rgba(255,255,255,.85)"; for (let r=0;r<4;r++) for (let c=0;c<4;c++){ x.beginPath(); x.arc((-8.5+c*5.6+(r%2)*1.4)*s,(-28+r*5.6)*s,1.9*s,0,7); x.fill(); }
+    x.strokeStyle="rgba(120,180,230,.8)"; x.lineWidth=1.2*s; x.beginPath(); x.roundRect(-13.5*s,-33*s,27*s,26*s,10*s); x.stroke();
+  }
+}
+// on the head (hy = top of the head)
+function drawHat(x,s,hat,robot){
+  const hy=robot?-48:-44;
+  if (hat==="ballcap"){                                                          // batting helmet: shiny dome, ear flap, short brim
+    x.fillStyle="#e5484d"; x.beginPath(); x.arc(0,hy*s,12.5*s,Math.PI,0); x.lineTo(12.5*s,(hy+2)*s); x.lineTo(-12.5*s,(hy+2)*s); x.fill();
+    x.beginPath(); x.roundRect(-14*s,(hy-1)*s,6*s,10*s,3*s); x.fill();
+    x.fillStyle="#b8323a"; x.beginPath(); x.ellipse(9*s,(hy+1.5)*s,8*s,2.4*s,0.08,0,7); x.fill();
+    x.fillStyle="rgba(255,255,255,.45)"; x.beginPath(); x.ellipse(-4*s,(hy-7)*s,4*s,2.2*s,-0.4,0,7); x.fill();
+  }
+  if (hat==="bike"){                                                             // bike helmet: long and pointy with vents
+    x.fillStyle="#4aa8ff"; x.beginPath(); x.moveTo(-13*s,(hy+3)*s); x.quadraticCurveTo(-12*s,(hy-14)*s,3*s,(hy-13)*s); x.quadraticCurveTo(15*s,(hy-11)*s,16*s,(hy+1)*s); x.lineTo(-13*s,(hy+3)*s); x.fill();
+    x.fillStyle="#2b3440"; for (const v of [-6,0,6]){ x.beginPath(); x.ellipse(v*s,(hy-7)*s,1.6*s,4*s,0.3,0,7); x.fill(); }
+    x.strokeStyle="#2b3440"; x.lineWidth=1.2*s; x.beginPath(); x.moveTo(-10*s,(hy+3)*s); x.lineTo(-7*s,(hy+13)*s); x.moveTo(10*s,(hy+2)*s); x.lineTo(7*s,(hy+13)*s); x.stroke();
+  }
+  if (hat==="colander"){                                                         // a kitchen colander, holes and all
+    x.fillStyle="#c9d3dc"; x.beginPath(); x.arc(0,(hy+1)*s,12.5*s,Math.PI,0); x.closePath(); x.fill();
+    x.fillStyle="#7d8a96"; for (const [a,b] of [[-6,-4],[0,-6],[6,-4],[-8,0],[-2,-1],[4,-1],[9,0]]){ x.beginPath(); x.arc(a*s,(hy+b)*s,1.1*s,0,7); x.fill(); }
+    x.fillStyle="#aeb9c4"; x.fillRect(-14*s,(hy)*s,28*s,2.4*s);
+    x.strokeStyle="#aeb9c4"; x.lineWidth=2*s; x.beginPath(); x.arc(-15*s,(hy-2)*s,3*s,0.5,4); x.arc(15*s,(hy-2)*s,3*s,-0.85,2.6); x.stroke();
+  }
+  if (hat==="pot"){                                                              // an upside-down saucepan, handle sticking out
+    x.fillStyle="#9aa6b2"; x.beginPath(); x.roundRect(-12*s,(hy-11)*s,24*s,13*s,[5*s,5*s,1*s,1*s]); x.fill();
+    x.fillStyle="#7d8a96"; x.fillRect(-13.5*s,(hy)*s,27*s,2.6*s);
+    x.fillStyle="#2b3440"; x.beginPath(); x.roundRect(11*s,(hy-6)*s,15*s,3.6*s,1.8*s); x.fill();
+    x.fillStyle="rgba(255,255,255,.4)"; x.fillRect(-8*s,(hy-9)*s,3*s,8*s);
+  }
+}
+function slingCol(id){ return SLIME.item("sling",id).col; }
+
+// ---- the plaza: the shop stall and the practice range
+function drawStall(x,px,py,s,t){
+  x.save(); x.translate(px,py);
+  x.fillStyle="rgba(0,0,0,.16)"; x.beginPath(); x.ellipse(0,2*s,40*s,13*s,0,0,7); x.fill();
+  x.fillStyle="#a8714a"; x.fillRect(-30*s,-52*s,4*s,52*s); x.fillRect(26*s,-52*s,4*s,52*s);                 // posts
+  x.fillStyle="#c98e62"; x.beginPath(); x.roundRect(-34*s,-24*s,68*s,24*s,4*s); x.fill();                   // counter
+  x.fillStyle="#b07a52"; x.fillRect(-34*s,-24*s,68*s,5*s);
+  x.fillStyle="#ffd447"; for (const [a,c] of [[-20,"#ffd447"],[-8,"#7ad0ff"],[6,"#ff8fc8"],[18,"#9be37a"]]){ x.fillStyle=c; x.beginPath(); x.arc(a*s,-28*s,4.5*s,0,7); x.fill(); }   // goodies on the counter
+  for (let i=0;i<6;i++){ x.fillStyle=i%2?"#fff":"#ff7eb6"; x.beginPath(); x.moveTo((-38+i*12.7)*s,-66*s); x.lineTo((-38+(i+1)*12.7)*s,-66*s); x.lineTo((-38+(i+1)*12.7)*s,-50*s);
+    x.arc((-38+(i+0.5)*12.7)*s,-50*s,6.35*s,0,Math.PI); x.fill(); }                                                  // striped awning
+  x.fillStyle="#fffdf6"; x.beginPath(); x.roundRect(-20*s,-84*s,40*s,17*s,6*s); x.fill();
+  x.fillStyle="#d23f7a"; x.font=`800 ${12*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("🛒 SHOP",0,-75*s);
+  x.restore();
+}
+function drawRange(x,px,py,s,t){
+  x.save(); x.translate(px,py);
+  x.fillStyle="rgba(0,0,0,.16)"; x.beginPath(); x.ellipse(0,2*s,40*s,12*s,0,0,7); x.fill();
+  x.fillStyle="#a8714a"; x.fillRect(-34*s,-14*s,68*s,5*s);
+  for (const [a,h] of [[-22,30],[0,38],[22,30]]){ const wob=Math.sin(t*2+a)*1.2;
+    x.fillStyle="#8a5a35"; x.fillRect((a-1.5)*s,-h*s,3*s,h*s-9*s);
+    for (const [r,c] of [[10,"#fff"],[8,"#e5484d"],[6,"#fff"],[4,"#e5484d"],[2,"#ffd447"]]){ x.fillStyle=c; x.beginPath(); x.arc((a+wob)*s,-h*s,r*s,0,7); x.fill(); } }
+  x.fillStyle="#fffdf6"; x.beginPath(); x.roundRect(-30*s,-66*s,60*s,15*s,6*s); x.fill();
+  x.fillStyle="#1f6f5c"; x.font=`800 ${11*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("🎯 PRACTICE",0,-58*s);
+  x.restore();
+}
+function drawShield(x,px,py,s,t,id){
+  const bob=Math.sin(t*3+id)*3*s;
+  x.fillStyle="rgba(0,0,0,.15)"; x.beginPath(); x.ellipse(px,py,9*s,3.5*s,0,0,7); x.fill();
+  x.save(); x.translate(px,py-18*s+bob);
+  x.fillStyle="rgba(120,200,255,.35)"; x.beginPath(); x.arc(0,0,15*s+Math.sin(t*5+id)*1.5*s,0,7); x.fill();   // soft glow
+  x.fillStyle="#4aa8ff"; x.beginPath(); x.moveTo(-9*s,-10*s); x.lineTo(9*s,-10*s); x.lineTo(9*s,0); x.quadraticCurveTo(9*s,8*s,0,12*s); x.quadraticCurveTo(-9*s,8*s,-9*s,0); x.closePath(); x.fill();
+  x.fillStyle="#2f7fd6"; x.beginPath(); x.moveTo(0,-10*s); x.lineTo(9*s,-10*s); x.lineTo(9*s,0); x.quadraticCurveTo(9*s,8*s,0,12*s); x.closePath(); x.fill();
+  x.fillStyle="#fff"; x.font=`${10*s|0}px sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("★",0,0);
+  x.restore();
+}
+
+// ---- which math step this student is on, and its question stream (one per step setting)
+function qStream(){
+  const tier=(G.me&&G.me.tier)|0, t=(G.tiers&&G.tiers[tier])||["add","1"], key=tier+":"+t.join();
+  if (!G.qs[key]) G.qs[key]=HOOPS.questionStream((Math.random()*1e9)|0,t[0],t[1]);
+  return G.qs[key];
+}
+const qText=q=>`${q.money?HOOPS.cash(q.top):q.top} ${q.op} ${q.money?HOOPS.cash(q.bottom):q.bottom}`;
+const stars=tier=>"⭐".repeat(((tier|0)+1));
+
+// ============================================================
+//  THE SHOP (open it at the stall on the plaza)
+// ============================================================
+const SHOPTABS=[["sling","🎯 Slingshots"],["hat","⛑️ Hats"],["suit","🐢 Armor"],["juice","🧃 Juice box"]];
+let shopTab="sling";
+function openShop(){ if (G.battle||G.teacherView) return; G.keys.clear(); G.target=null; renderShop(); $("shop").classList.add("on"); $("shopX").focus(); }
+function closeShop(){ $("shop").classList.remove("on"); }
+function gearCanvas(slot,id){
+  const c=document.createElement("canvas"); c.width=128; c.height=128; const x=c.getContext("2d"); x.scale(2,2);
+  if (slot==="sling"){ x.translate(-6,6); drawSlingshot(x,22,50,2,0.2,true,slingCol(id)); return c; }
+  const g={ ...G.me.gear, [slot]:id }; drawAvatar(x,32,slot==="hat"?92:62,slot==="hat"?1.55:1.15,{ pid:G.mePid, gear:`${g.sling}.${g.hat}.${g.suit}` },0,false); return c;
+}
+function renderShop(){
+  const me=G.me; if (!me) return;
+  $("shopGold").textContent=`🪙 ${me.gold}`;
+  $("shopTabs").innerHTML=SHOPTABS.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${shopTab===k}" class="${shopTab===k?"on":""}">${t}</button>`).join("");
+  const list=$("shopList"); list.innerHTML="";
+  if (shopTab==="juice"){
+    const full=me.def>=me.max;
+    list.innerHTML=`<div class="sitem"><div class="sic">🧃</div><div class="stx"><b>Juice Box</b><span>Fills your defense all the way up. You have 🛡️ ${me.def} / ${me.max}.</span></div>
+      <button type="button" class="btn" id="bJuice"${full||me.gold<T.refillCost?" disabled":""}>${full?"Already full":`Buy 🪙 ${T.refillCost}`}</button></div>
+      <p class="snote">Tip: your defense also refills by itself, fastest on the plaza. Blue ★ shields around the island give +${T.shieldDef}.</p>`;
+    $("bJuice").onclick=()=>Net.send({ t:"sq", a:"juic" });
+    return;
+  }
+  for (const it of SLIME.SHOP[shopTab]){
+    const owned=SLIME.owns(me.gear,shopTab,it.id), wearing=me.gear[shopTab]===it.id, locked=me.level<it.lvl;
+    const stat=shopTab==="sling"?`💥 ${it.dmg} damage a hit`:it.def?`+${it.def} 🛡️ max defense`:"Nothing extra";
+    const row=document.createElement("div"); row.className="sitem"+(locked?" locked":"")+(wearing?" wearing":"");
+    const ic=document.createElement("div"); ic.className="sic"; ic.appendChild(gearCanvas(shopTab,it.id));
+    const tx=document.createElement("div"); tx.className="stx"; tx.innerHTML=`<b>${esc(it.name)}</b><span>${stat}</span>`;
+    const b=document.createElement("button"); b.type="button"; b.className="btn"+(owned?" alt":"");
+    if (wearing){ b.textContent="✓ Using"; b.disabled=true; }
+    else if (owned){ b.textContent=shopTab==="sling"?"Use":"Wear"; }
+    else if (locked){ b.textContent=`🔒 Level ${it.lvl}`; b.disabled=true; }
+    else { b.textContent=`Buy 🪙 ${it.cost}`; if (me.gold<it.cost){ b.disabled=true; b.title="Not enough gold yet"; } }
+    b.onclick=()=>Net.send({ t:"sq", a:"buy", sl:shopTab, it:it.id });
+    row.append(ic,tx,b); list.appendChild(row);
+  }
+}
+$("shopTabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if (b){ shopTab=b.dataset.tab; renderShop(); } });
+$("shopX").onclick=closeShop;
+
+// ============================================================
+//  THE PRACTICE RANGE: questions with no slime, +1 XP each (a daily cap)
+// ============================================================
+const P={ q:null, typed:"", phase:"", at:0, sent:0 };
+function openPrac(){ if (G.battle||G.teacherView) return; G.keys.clear(); G.target=null; $("prac").classList.add("on"); pracNext(); }
+function closePrac(){ $("prac").classList.remove("on"); P.phase=""; }
+function pracNext(){
+  if (!$("prac").classList.contains("on")) return;
+  P.q=qStream()(); P.typed=""; P.phase="q"; P.at=performance.now();
+  $("pMsg").textContent=""; $("pMsg").className=""; $("pCont").style.display="none"; $("pPad").style.visibility="";
+  $("pSub").textContent=G.me.pracLeft>0?`Each right answer gives +1 XP (${G.me.pracLeft} XP left today). No slimes here!`:"You've got all the practice XP for today. Keep practising for fun!";
+  $("pStars").textContent=stars(G.me.tier); pracDraw();
+}
+function pracDraw(wrong){
+  const q=P.q, shown=t=>q.money?moneyMask(t,q.len):esc(t);
+  $("pProb").innerHTML=`<div>${esc(q.money?HOOPS.cash(q.top):q.top)}</div><div><span class="op">${q.op}</span>${esc(q.money?HOOPS.cash(q.bottom):q.bottom)}</div><div class="ln">${wrong?`<s style="color:#e5484d">${shown(P.typed)}</s>`:shown(P.typed)+(q.money?"":'<span class="caret"></span>')}</div>`;
+}
+function pracSend(ok){
+  const msg={ t:"sq", a:"prac", ok, q:qText(P.q), v:P.typed, ms:Math.round(performance.now()-P.at) };
+  const wait=Math.max(0,(T.pracGap*1000+60)-(performance.now()-P.sent));          // the server takes one answer per pracGap
+  setTimeout(()=>{ P.sent=performance.now(); Net.send(msg); },wait);
+}
+function pracKey(k){
+  if (P.phase!=="q") return;
+  if (k==="Backspace"){ P.typed=P.typed.slice(0,-1); pracDraw(); return; }
+  if (P.typed.length>=P.q.len) return;
+  P.typed+=k; pracDraw(); if (P.typed.length<P.q.len) return;
+  if (+P.typed===P.q.s){ P.phase="right"; $("pMsg").textContent="✓ Correct!"; $("pMsg").className="good"; $("pPad").style.visibility="hidden"; pracSend(true); setTimeout(pracNext,1500); }
+  else { P.phase="wrong"; pracDraw(true); const c=$("pcard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+    const ans=P.q.money?HOOPS.cash(P.q.s):P.q.s;
+    $("pMsg").innerHTML=`Not quite! ${esc(qText(P.q))} = <b>${esc(ans)}</b>`; $("pMsg").className="bad";
+    $("pPad").style.visibility="hidden"; $("pCont").style.display="block"; $("pCont").focus(); pracSend(false); }
+}
+$("pPad").innerHTML=PAD.map(k=>k?`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`:"<span></span>").join("");
+$("pPad").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if (b) pracKey(b.dataset.k==="⌫"?"Backspace":b.dataset.k); });
+$("pCont").onclick=()=>{ if (P.phase==="wrong") pracNext(); };
+$("pDone").onclick=closePrac;
+function onPrac(m){
+  if (G.me){ G.me.pracLeft=m.left; G.me.tier=m.tier; }
+  if (m.ok && m.xp && P.phase==="right") $("pMsg").textContent="✓ Correct! +1 XP ⭐";
+  if (m.step==="up") $("pMsg").textContent+="  Nice streak! Trickier questions next.";
+}
+
+// ============================================================
+//  TEACHER: math steps (Low / Medium / Hard), alerts, question stats
+// ============================================================
+const MODE_NAMES={ add:"+ Add", sub:"− Subtract", mul:"× Multiply", div:"÷ Divide", money:"$ Money" };
+const DIG_NAMES={ "1":"1 digit", "12":"1 & 2 digits", "2":"2 digits" };
+function tiersHtml(tiers,edit){
+  return `<table class="tiers"><tr><th></th><th>Question type</th><th>Numbers</th></tr>`+tiers.map((r,i)=>`<tr><th>${SLIME.TIER_NAMES[i]} ${stars(i)}</th>
+    <td><select data-i="${i}" data-f="0"${edit?"":" disabled"} aria-label="${SLIME.TIER_NAMES[i]} question type">${Object.entries(MODE_NAMES).map(([k,t])=>`<option value="${k}"${r[0]===k?" selected":""}>${t}</option>`).join("")}</select></td>
+    <td><select data-i="${i}" data-f="1"${edit&&r[0]!=="money"?"":" disabled"} aria-label="${SLIME.TIER_NAMES[i]} digits">${Object.entries(DIG_NAMES).map(([k,t])=>`<option value="${k}"${r[1]===k?" selected":""}>${t}</option>`).join("")}</select></td></tr>`).join("")+`</table>`;
+}
+function tierChange(e,tiers){
+  const sel=e.target.closest("select[data-i]"); if (!sel) return;
+  const t=tiers.map(r=>r.slice()); t[+sel.dataset.i][+sel.dataset.f]=sel.value;
+  Net.send({ t:"sq", a:"tier", tiers:t });
+}
+function openTMath(){ $("tmBody").innerHTML=tiersHtml(G.tiers,true)+`<p class="snote">Everyone starts on Low. ${T.upAfter} right in a row moves a student up a step, ${T.downAfter} misses in a row moves them back down. Changes reach every student right away.</p>`; $("tmath").classList.add("on"); }
+$("tmBody").addEventListener("change",e=>tierChange(e,G.tiers));
+$("tmX").onclick=()=>$("tmath").classList.remove("on");
+let statT=0;
+function openTStats(){ G.statPid=0; $("tstats").classList.add("on"); Net.send({ t:"sq", a:"stat" }); clearInterval(statT); statT=setInterval(()=>{ if ($("tstats").classList.contains("on")) Net.send({ t:"sq", a:"stat" }); else clearInterval(statT); },5000); }
+$("tsX").onclick=()=>{ $("tstats").classList.remove("on"); clearInterval(statT); };
+function renderStats(m){
+  G.lastStats=m; const box=$("tsBody");
+  const pct=r=>r.answers?Math.round(100*r.right/r.answers)+"%":"–";
+  const rows=m.rows.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  let h=`<table class="stab"><tr><th>Student</th><th>Step</th><th>Answered</th><th>Right</th><th>Avg time</th><th>Slimes</th></tr>`
+    +rows.map(r=>`<tr data-pid="${r.pid}" class="${G.statPid===r.pid?"on":""}"><td>${esc(r.name)}</td><td>${SLIME.TIER_NAMES[r.tier]}</td><td>${r.answers}</td><td>${pct(r)}</td><td>${r.answers?r.avg+" s":"–"}</td><td>${r.beaten}</td></tr>`).join("")+`</table>`;
+  const sel=rows.find(r=>r.pid===G.statPid);
+  if (sel) h+=`<h4>${esc(sel.name)}: latest questions</h4>`+(sel.recent.length?`<div class="recent">`+sel.recent.slice().reverse().map(([q,v,ok,s,tier])=>`<span class="${ok?"ok":"no"}">${esc(q)} = ${esc(v||"?")} ${ok?"✓":"✗"} <small>${s}s · ${SLIME.TIER_NAMES[tier]}</small></span>`).join("")+`</div>`:"<p class='snote'>No answers yet.</p>");
+  else h+=`<p class="snote">Tap a student to see their latest questions.</p>`;
+  h+=`<h4>Most missed questions (this session)</h4>`+(m.missed.length?`<div class="recent">`+m.missed.map(q=>`<span class="no">${esc(q.q)} <small>missed ${q.wrong} of ${q.n}</small></span>`).join("")+`</div>`:"<p class='snote'>Nothing missed yet.</p>");
+  box.innerHTML=h;
+}
+$("tsBody").addEventListener("click",e=>{ const r=e.target.closest("tr[data-pid]"); if (r && G.lastStats){ G.statPid=+r.dataset.pid; renderStats(G.lastStats); } });
+function onAlert(m){
+  G.alerts.unshift({ id:Date.now()+Math.random(), pid:m.pid, name:m.name, k:m.k }); G.alerts=G.alerts.slice(0,8);
+  toast(m.k==="ready"?`💡 ${esc(m.name)} keeps acing Hard questions. Ready for harder ones?`:`🤝 ${esc(m.name)} is missing a lot on Low. They might need a hand.`,6000);
+  teacherPanel();
+}
+
+// ============================================================
+//  HUD + teacher panel
+// ============================================================
+function onGot(m){
+  const it=m.sl?SLIME.item(m.sl,m.it):null;
+  const say={ shield:`🛡️ Shield! +${m.n} defense`, juice:"🧃 Slurp! Defense full.", poor:"Not enough gold yet. Beat some slimes!", locked:"That one unlocks at a higher level.",
+    bought:it?`🎉 You got the ${esc(it.name)}!`:"", wear:it?`✓ Using the ${esc(it.name)}`:"", level:`⭐ Level up! You're level ${m.level}.`,
+    streak:m.n>1?`🔥 ${m.n} days in a row! +${m.xp} XP`:`👋 Welcome back! +${m.xp} XP for playing today`, nope:"" }[m.k];
+  if (say) toast(say,3200);
+}
+function updHud(){
+  const m=G.me; if (!m || G.teacherView) return;
+  $("lvN").textContent=m.level;
+  const xb=$("xpBar"); xb.querySelector("i").style.width=`${100*m.into/m.need}%`; xb.querySelector("span").textContent=`XP ${m.into} / ${m.need}`;
+  const db=$("defBar"); db.querySelector("i").style.width=`${100*m.def/m.max}%`; db.querySelector("span").textContent=`🛡️ ${m.def} / ${m.max}`;
+  $("coins").textContent=`🪙 ${m.gold}`+(m.streak>1?`  🔥 ${m.streak}`:"");
+}
+function teacherPanel(){
+  const p=$("tpanel"); if (!G.teacherView){ p.classList.remove("on"); return; }
+  const kids=[...G.players.values()].filter(q=>q.connected!==false).sort((a,b)=>(b.level||1)-(a.level||1)||a.name.localeCompare(b.name));
+  p.innerHTML=`<h3>🗺️ Class world</h3><div><small>Join code</small><div class="tc">${esc(Net.code||"")}</div><small>Students: Student → type this code. They can join any time.</small></div>`
+    +`<div class="tbtns"><button class="btn alt" id="tMath" type="button">⚙️ Math steps</button><button class="btn alt" id="tStats" type="button">📊 Stats</button></div>`
+    +G.alerts.map(a=>`<div class="alrt">${a.k==="ready"?"💡":"🤝"} <b>${esc(a.name)}</b> ${a.k==="ready"?"may be ready for harder questions.":"might need a hand."}<button type="button" data-al="${a.id}" aria-label="Dismiss">✕</button></div>`).join("")
+    +`<div class="lbl" style="margin-top:6px">${kids.length} exploring · tap a name to follow</div>`
+    +kids.map(q=>`<div class="st" data-pid="${q.pid}" style="cursor:pointer${G.follow===q.pid?";background:#fff3c4":""}"><span><i style="background:${pcol(q.color)}"></i>${esc(q.name)}</span><span>${q.battle?"💫 ":""}Lv ${q.level||1}</span></div>`).join("")
+    +(G.follow?`<button class="btn alt" id="tAll" type="button" style="font-size:15px;margin-top:6px">Show the whole island</button>`:"");
+  p.classList.add("on");
+}
+$("tpanel").addEventListener("click",e=>{ if (e.target.id==="tMath") return openTMath(); if (e.target.id==="tStats") return openTStats();
+  const al=e.target.closest("button[data-al]"); if (al){ G.alerts=G.alerts.filter(a=>String(a.id)!==al.dataset.al); teacherPanel(); return; }
+  const r=e.target.closest(".st[data-pid]"); if (r){ G.follow=+r.dataset.pid; teacherPanel(); return; } if (e.target.id==="tAll"){ G.follow=0; teacherPanel(); } });
+function pickToFollow(){ /* Phase 3: click a battle on the map to watch it */ }
+
+// ============================================================
+//  MAIN LOOP
+// ============================================================
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now; G.t+=dt;
+  if (screen==="game"){
+    step(dt);
+    for (const p of G.players.values()){                                   // others glide toward their latest position
+      const k=1-Math.pow(0.0005,dt), ox=p.dx, oy=p.dy; p.dx+=(p.x-p.dx)*k; p.dy+=(p.y-p.dy)*k; p.moving=Math.hypot(p.dx-ox,p.dy-oy)>0.004; }
+    for (const s of G.slimes.values()) s.shown+=((s.hp/s.max)-s.shown)*Math.min(1,dt*6);
+    render(); renderBattle(dt);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ============================================================
+//  NETWORK
+// ============================================================
+const Net={
+  ws:null, want:false, retry:0, queue:[], pid:0, code:null, lobby:null, token:store.get("cg_token"),
+  url(){ const s=(window.CG_CONFIG&&CG_CONFIG.server)||""; if (s) return s; if (!location.host) return null; return (location.protocol==="https:"?"wss://":"ws://")+location.host; },
+  open(){
+    this.want=true; if (this.ws&&this.ws.readyState<=1) return;
+    const url=this.url(); if (!url) return err("Slime Quest needs the game server.");
+    const ws=this.ws=new WebSocket(url);
+    ws.onopen=()=>{ this.retry=0; ws.send(JSON.stringify({ t:"hello", name:myName(), token:this.token, auth:window.ClassKit?ClassKit.auth():undefined })); for (const m of this.queue.splice(0)) ws.send(JSON.stringify(m)); };
+    ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch{ return; } onNet(m); };
+    ws.onclose=()=>{ if (!this.want) return; if (screen==="menu") err("Can't reach the game server. Retrying…"); setTimeout(()=>this.want&&this.open(),Math.min(5000,500*2**this.retry++)); };
+  },
+  send(m){ if (this.ws&&this.ws.readyState===1) this.ws.send(JSON.stringify(m)); else if (this.want){ this.queue.push(m); this.open(); } },
+  close(){ this.want=false; if (this.ws) this.ws.close(); this.ws=null; },
+};
+function slimeFromRow(r){ const old=G.slimes.get(r[0]), sp=G.world.spots.find(s=>s.id===r[0]), st=SLIME.slimeStats(r[2]);
+  const s=Object.assign(old||{ shown:1 },{ id:r[0], x:sp.x, y:sp.y, kind:r[1], level:r[2], hp:r[3], max:r[4], alive:!!r[5], n:r[6], atk:st.atk, gold:st.gold });
+  if (!old) s.shown=s.hp/s.max; if (old && !old.alive && s.alive) s.shown=0.2;              // a new slime pops in small
+  G.slimes.set(s.id,s); return s; }
+function addPlayer(p){ const o=G.players.get(p.pid); G.players.set(p.pid,{ ...(o||{}), ...p, dx:o?o.dx:p.x, dy:o?o.dy:p.y }); }
+function onNet(m){
+  if (window.ClassKit&&ClassKit.onNet(m)) return;
+  if (m.t==="joined" && Net.wantTeacher && m.game==="slime"){ Net.wantTeacher=false; Net.send(window.ClassKit?ClassKit.teacherMsg():{ t:"teacher" }); }
+  switch (m.t){
+    case "welcome": Net.token=m.token; store.set("cg_token",m.token); break;
+    case "joined":
+      if (m.game!=="slime"){ Net.send({ t:"leave" }); Net.close(); show("menu"); return err("That code is for a different game."); }
+      Net.pid=m.pid; Net.code=m.code; G.mePid=m.pid; if (screen==="menu") show("lobby"); break;
+    case "lobby": Net.lobby=m; if (screen==="lobby") renderLobby(); if (G.teacherView) teacherPanel(); break;
+    case "start": {
+      if (!G.world || G.world.seed!==m.seed){ G.world=SLIME.makeWorld(m.seed); chunkCache.clear(); mapCache=null; G.slimes.clear(); }
+      G.teacherView=!!(m.teacher&&m.teacher===Net.pid); G.mode=m.mode||"add"; G.tiers=m.tiers||SLIME.defaultTiers(G.mode); G.qs={}; G.shDown=new Set(m.sh||[]);
+      G.players.clear(); for (const p of m.players) addPlayer(p);
+      for (const r of m.slimes) slimeFromRow(r);
+      $("stats").style.display=G.teacherView?"none":""; $("hint").style.display=G.teacherView?"none":"";
+      show("game"); teacherPanel(); if (!G.teacherView) setTimeout(()=>$("hint").style.display="none",9000);
+      $("bLook").style.display=G.teacherView?"none":"";
+      if (!G.teacherView){ if (G.myLook && LOOK_RE.test(G.myLook)) Net.send({ t:"sq", a:"look", lk:G.myLook }); else openMaker(); }   // first visit: make a character
+      break; }
+    case "addp": addPlayer(m.p); teacherPanel(); break;
+    case "lk": { const p=G.players.get(m.pid); if (p) p.look=m.lk;
+      if (m.pid===G.mePid && LOOK_RE.test(m.lk)){ G.myLook=m.lk; store.set("sq_look",m.lk); if ($("maker").classList.contains("on") && !MK.edited) $("maker").classList.remove("on"); }   // saved with the class: follows the student to any device
+      break; }
+    case "me": {
+      const first=!G.me; G.me=Object.assign(G.me||{},{ gold:m.gold, xp:m.xp, level:m.level, into:m.into, need:m.need, def:m.def, max:m.max, dmg:m.dmg, beaten:m.beaten,
+        gear:m.gear||SLIME.newGear(), tier:m.tier|0, streak:m.streak|0, pracLeft:m.pracLeft });
+      if ($("shop").classList.contains("on")) renderShop();
+      if (first || G.me.x==null){ G.me.x=m.x; G.me.y=m.y; G.sentX=m.x; G.sentY=m.y; }
+      const mine=G.players.get(G.mePid); if (mine) mine.level=m.level;
+      updHud(); break; }
+    case "pos": if (G.me){ G.me.x=m.x; G.me.y=m.y; G.sentX=m.x; G.sentY=m.y; G.target=null; } break;
+    case "ps": {
+      const live=new Set();
+      for (const [pid,x10,y10,b] of m.p){ live.add(pid); const p=G.players.get(pid); if (!p) continue; p.x=x10/10; p.y=y10/10; p.battle=b; p.connected=true; }
+      for (const p of G.players.values()) if (!live.has(p.pid)) p.connected=false;
+      if (G.teacherView && (G.t*2|0)%2===0) teacherPanel();
+      break; }
+    case "sl": for (const r of m.s) slimeFromRow(r); if (G.near) showCard(); break;
+    case "bt": openBattle(m); break;
+    case "hit": onHit(m); break;
+    case "won": onWon(m); break;
+    case "home": if (G.me){ G.me.x=m.x; G.me.y=m.y; G.sentX=m.x; G.sentY=m.y; G.target=null; } battleHome(); break;   // the battle plays the bonk first
+    case "tiers": G.tiers=m.tiers; G.qs={}; if ($("tmath").classList.contains("on")) openTMath(); break;
+    case "gr": { const p=G.players.get(m.pid); if (p) p.gear=m.g; break; }
+    case "sh": G.shDown=new Set(m.d); break;
+    case "got": onGot(m); break;
+    case "prac": onPrac(m); break;
+    case "alert": if (G.teacherView) onAlert(m); break;
+    case "stats": if (G.teacherView) renderStats(m); break;
+    case "error": Net.code=null; show("menu"); err(m.msg||"Something went wrong."); break;
+  }
+}
+function renderLobby(){
+  const L=Net.lobby; if (!L) return;
+  const host=L.host===Net.pid&&L.state==="lobby";
+  $("lCode").textContent=L.code;
+  const kids=L.players.filter(p=>p.pid!==L.teacher);
+  $("lCount").textContent=`${kids.length} explorer${kids.length===1?"":"s"}`;
+  $("lGrid").innerHTML=kids.map(p=>`<span class="chip ${p.pid===Net.pid?"me":""} ${p.connected?"":"away"}"><i style="background:${pcol(p.color)}"></i>${esc(p.name)}${p.pid===L.host&&!L.teacher?" ★":""}</span>`).join("");
+  $("lMode").innerHTML=`<span class="lbl">${host?"Math in battles (you choose)":"Math in battles"}</span><div>`+MODE_BTNS.map(([k,t])=>`<button type="button" data-m="${k}" class="${L.mode===k?"on":""}"${host?"":" disabled"}>${t}</button>`).join("")+`</div>`
+    +`<span class="lbl" style="margin-top:4px">Steps: each student starts on Low and moves up and down on their own</span>`+tiersHtml(L.tiers||SLIME.defaultTiers(L.mode),host);
+  $("bStart").style.display=host?"":"none";
+  if (L.teacher){ const iTeach=L.teacher===Net.pid; $("lKind").textContent="🍎 Class world";
+    $("bStart").textContent="Open the world for the class";
+    $("lNote").textContent=iTeach?"Students can keep joining after the world opens.":"Your teacher will open the world soon!"; }
+  else $("lNote").textContent=host?"Share the code with friends, then open the world. Friends can join later too.":"Waiting for the host to open the world…";
+}
+$("lMode").addEventListener("change",e=>{ if (Net.lobby) tierChange(e,Net.lobby.tiers||SLIME.defaultTiers(Net.lobby.mode)); });
+$("lMode").addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); if (b && !b.disabled){ store.set("sq_mode",b.dataset.m); Net.send({ t:"mode", mode:b.dataset.m }); } });
+function goOnline(msg){ err(""); myName(); Net.open(); Net.send(msg); if (msg.t==="create"){ const m=store.get("sq_mode"); if (m) Net.send({ t:"mode", mode:m }); } }
+$("bPrivate").onclick=()=>goOnline({ t:"create", game:"slime" });
+$("bJoin").onclick=()=>{ const c=$("codeIn").value.trim().toUpperCase(); if (c.length!==4) return err("World codes are 4 letters."); goOnline({ t:"join", code:c }); };
+$("codeIn").addEventListener("keydown",e=>{ if (e.key==="Enter") $("bJoin").click(); });
+$("bStart").onclick=()=>Net.send({ t:"start" });
+$("bLeave").onclick=()=>{ Net.send({ t:"leave" }); Net.close(); Net.code=null; show("menu"); };
+$("bTeacher").onclick=()=>(window.ClassKit?ClassKit.beginTeacher:(go=>go()))(()=>{ Net.wantTeacher=true; goOnline({ t:"create", game:"slime" }); });
+function exitGame(){
+  if (screen==="menu"){ location.href=(window.JGH&&JGH.home)||"../"; return; }
+  if (Net.ws && Net.ws.readyState===1) Net.ws.send(JSON.stringify({ t:"leave" }));
+  $("maker").classList.remove("on"); for (const id of ["shop","prac","tmath","tstats"]) $(id).classList.remove("on"); G.alerts=[]; Net.close(); Net.code=null; Net.lobby=null; G.world=null; G.me=null; G.players.clear(); G.slimes.clear(); G.teacherView=false; G.follow=0;
+  show("menu");
+}
+$("exitBtn").onclick=exitGame;
+addEventListener("DOMContentLoaded",()=>{ const q=new URLSearchParams(location.search).get("play"); if (!q) return; history.replaceState(null,"",location.pathname);
+  if (q==="private") $("bPrivate").click(); else if (q==="teacher") $("bTeacher").click(); });
+addEventListener("DOMContentLoaded",()=>{ const j=new URLSearchParams(location.search).get("join"); if (!j) return; history.replaceState(null,"",location.pathname);
+  $("codeIn").value=j.toUpperCase(); $("bJoin").click(); });
+</script>
+</body>
+</html>
