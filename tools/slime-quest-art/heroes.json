@@ -1,0 +1,115 @@
+{
+ "heroes": [
+  {
+   "id": "knight",
+   "glb": "Knight.glb",
+   "tex": "knight_texture.png",
+   "prefix": "Knight_",
+   "accent": [
+    8,
+    18
+   ],
+   "skin": [
+    0
+   ]
+  },
+  {
+   "id": "barbarian",
+   "glb": "Barbarian.glb",
+   "tex": "barbarian_texture.png",
+   "prefix": "Barbarian_",
+   "accent": [
+    8,
+    9,
+    18
+   ],
+   "skin": [
+    0
+   ]
+  },
+  {
+   "id": "mage",
+   "glb": "Mage.glb",
+   "tex": "mage_texture.png",
+   "prefix": "Mage_",
+   "accent": [
+    8,
+    9,
+    15
+   ],
+   "skin": [
+    0,
+    23
+   ]
+  },
+  {
+   "id": "rogue",
+   "glb": "Rogue.glb",
+   "tex": "rogue_texture.png",
+   "prefix": "Rogue_",
+   "accent": [
+    8,
+    9,
+    17
+   ],
+   "skin": [
+    0
+   ]
+  },
+  {
+   "id": "hood",
+   "glb": "Rogue_Hooded.glb",
+   "tex": "rogue_texture.png",
+   "prefix": "Rogue_",
+   "accent": [
+    8,
+    9,
+    17
+   ],
+   "skin": [
+    0
+   ]
+  }
+ ],
+ "anims": [
+  {
+   "key": "idle",
+   "clip": "Idle",
+   "n": 4,
+   "loop": true,
+   "fps": 6
+  },
+  {
+   "key": "walk",
+   "clip": "Walking_A",
+   "n": 8,
+   "loop": true,
+   "fps": 12
+  },
+  {
+   "key": "aim",
+   "clip": "1H_Ranged_Aiming",
+   "n": 1,
+   "at": 0.5
+  },
+  {
+   "key": "shoot",
+   "clip": "1H_Ranged_Shoot",
+   "n": 4,
+   "fps": 10
+  },
+  {
+   "key": "hit",
+   "clip": "Hit_A",
+   "n": 4,
+   "fps": 10
+  },
+  {
+   "key": "cheer",
+   "clip": "Cheer",
+   "n": 6,
+   "loop": true,
+   "fps": 8
+  }
+ ]
+}
