@@ -79,7 +79,15 @@
   .sitem{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:8px 12px;border:3px solid #e2ece7}
   .sitem.wearing{border-color:var(--leaf);background:#eefaf3} .sitem.locked{opacity:.6}
   .sic{width:64px;height:64px;flex:0 0 auto;display:grid;place-items:center;font-size:40px;background:linear-gradient(#e9f8ff,#f4fbf3);border-radius:14px}
-  .sic canvas{width:64px;height:64px}
+  .sic canvas{width:64px;height:64px} .sic .gpic{width:64px;height:64px}
+  .shopbody{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:start}
+  .mirror{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(#e9f8ff,#f4fbf3);border-radius:20px;padding:8px 8px 12px}
+  #mirCv{width:200px;height:218px}
+  #mirTx{text-align:center;font-weight:700;line-height:1.2;min-height:3.6em} #mirTx b{display:block;font-size:17px} #mirTx .up{color:var(--good)} #mirTx .dn{color:var(--bad)}
+  .sitem{cursor:pointer} .sitem.trying{border-color:var(--sun);box-shadow:0 0 0 2px #ffe38a inset}
+  @media (max-width:620px){ .shopbody{grid-template-columns:1fr} .mirror{top:-16px;z-index:2;flex-direction:row;padding:4px 10px;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)} #mirCv{width:92px;height:100px} #mirTx{text-align:left;flex:1;min-height:0}
+    #shop .mhead h2{font-size:22px} #shop .sic,#shop .sic .gpic{width:52px;height:52px} #shop .stx b{font-size:17px} #shop .stx span{font-size:14px}
+    #shop .sitem{gap:8px;padding:6px 8px} #shop .sitem .btn{min-width:0;font-size:15px;padding:7px 10px} }
   .stx{flex:1;display:flex;flex-direction:column;line-height:1.15} .stx b{font-size:19px} .stx span{color:var(--ink2);font-weight:600}
   .sitem .btn{flex:0 0 auto;font-size:17px;padding:8px 14px;min-width:120px} .btn:disabled{cursor:default;filter:grayscale(.4);opacity:.75}
   .snote{margin:0;color:var(--ink2);font-weight:600;font-size:15px}
@@ -180,10 +188,12 @@
   </div>
   <button class="btn alt" id="bLook" type="button">🎨 My character</button>
   <div id="tpanel"></div>
-  <div id="shop" class="modal" role="dialog" aria-modal="true" aria-label="Slime Shop"><div class="mcard">
+  <div id="shop" class="modal" role="dialog" aria-modal="true" aria-label="Slime Shop"><div class="mcard wide">
     <div class="mhead"><h2>🛒 Slime Shop</h2><span class="gold" id="shopGold"></span><button class="mx" id="shopX" type="button" aria-label="Close the shop">✕</button></div>
-    <div class="tabs" id="shopTabs" role="tablist"></div>
-    <div class="slist" id="shopList"></div>
+    <div class="shopbody">
+      <div class="mirror"><canvas id="mirCv" width="440" height="480" aria-hidden="true"></canvas><div id="mirTx" aria-live="polite"></div></div>
+      <div class="shopside"><div class="tabs" id="shopTabs" role="tablist"></div><div class="slist" id="shopList"></div></div>
+    </div>
   </div></div>
   <div id="prac" class="modal" role="dialog" aria-modal="true" aria-label="Practice range"><div class="qcard" id="pcard">
     <div class="qtitle">🎯 Practice Range <span id="pStars"></span></div>
@@ -375,8 +385,10 @@ function lookOf(p){ const q=p.look||((G.players.get(p.pid)||{}).look)||(p.pid===
 
 // ============================================================
 //  HEROES: KayKit Adventurers (CC0, Kay Lousberg) 3D models, baked offline into 8-direction sprite atlases
-//  (public/slime-quest/heroes/<id>.webp + -mask.png + .json). The mask marks clothes (red), skin (green) and
-//  slingshot wood (blue): those pixels are grey in the atlas and get tinted here, so any colour works.
+//  (public/slime-quest/heroes/<id>.webp + -mask.png + .json). The mask marks clothes (red) and skin (green):
+//  those pixels are grey in the atlas and get tinted here, so any colour works.
+//  GEAR (slingshots, hats, armor, and the hero's own hat) is baked from 3D too, worn and animated on each hero:
+//  heroes/gear/<id>-<layer>.webp, same grid as the hero, already cut where the body hides it. Loaded on first use.
 //  Directions: d = world angle / 45° (0 = +x, screen right-down; 1 = facing the camera; 5 = facing away).
 // ============================================================
 const HEROES=[["knight","Knight"],["barbarian","Barbarian"],["mage","Wizard"],["rogue","Ranger"],["hood","Hooded ranger"]];
@@ -384,16 +396,26 @@ const HERO={ sets:[], cache:new Map(), onload:null };
 function heroSet(i){ const h=HERO.sets[i]; if (h) return h.ready?h:null;
   const id=(HEROES[i]||HEROES[0])[0], n=HERO.sets[i]={ ready:false };
   Promise.all([fetch(`heroes/${id}.json`).then(r=>r.json()),loadImg(`heroes/${id}.webp`),loadImg(`heroes/${id}-mask.png`)])
-    .then(([meta,img,mask])=>{ Object.assign(n,{ meta, img, mask, ready:true }); if (HERO.onload) HERO.onload(i); }).catch(()=>{ HERO.sets[i]=null; });
+    .then(([meta,img,mask])=>{ Object.assign(n,{ meta, img, mask, ready:true });
+      for (const l of ["own","own-mask","sling-twig"]) if (meta.layers.includes(l.replace("-mask",""))) gearLayer(i,l);    // what everyone starts with
+      if (HERO.onload) HERO.onload(i); }).catch(()=>{ HERO.sets[i]=null; });
   return null; }
 HEROES.forEach((_,i)=>heroSet(i));                                                      // ~2 MB in all: fetch them up front
-function heroFrame(i,cloth,skin,wood,col,dir){                                           // one tinted frame, cached
-  const key=`${i}|${cloth}|${skin}|${wood}|${col}|${dir}`; let c=HERO.cache.get(key); if (c) return c;
+const GEARL=new Map();                                                                  // "hero|layer" → { img, ready }
+function gearLayer(i,name){ const id=(HEROES[i]||HEROES[0])[0], key=id+"|"+name; let L=GEARL.get(key);
+  if (!L){ L={ ready:false }; GEARL.set(key,L); loadImg(`heroes/gear/${id}-${name}.${name.endsWith("-mask")?"png":"webp"}`).then(img=>{ L.img=img; L.ready=true; gearLoaded(); }).catch(()=>{}); }
+  return L.ready?L.img:null; }
+let gearLoadQ=0;                                                                        // a still picture (shop, team list) redraws once its gear arrives
+function gearLoaded(){ if (gearLoadQ) return; gearLoadQ=requestAnimationFrame(()=>{ gearLoadQ=0; if ($("shop").classList.contains("on")) renderShop(); if ($("maker").classList.contains("on")) renderMaker(); }); }
+// one tinted frame, cached. own=true: the hero's own hat (its own layer + mask) instead of the body
+function heroFrame(i,cloth,skin,col,dir,own){
+  const key=`${own?"o":""}${i}|${cloth}|${skin}|${col}|${dir}`; let c=HERO.cache.get(key); if (c) return c;
   const h=heroSet(i); if (!h) return null; const C=h.meta.cell;
+  const img=own?gearLayer(i,"own"):h.img, mask=own?gearLayer(i,"own-mask"):h.mask; if (!img||!mask) return null;
   c=document.createElement("canvas"); c.width=c.height=C; const x=c.getContext("2d",{ willReadFrequently:true });
-  x.drawImage(h.mask,col*C,dir*C,C,C,0,0,C,C); const m=x.getImageData(0,0,C,C).data;
-  x.clearRect(0,0,C,C); x.drawImage(h.img,col*C,dir*C,C,C,0,0,C,C); const d=x.getImageData(0,0,C,C), D=d.data, T=[hexRGB(cloth),hexRGB(skin),hexRGB(wood)];
-  for (let q=0;q<D.length;q+=4){ if (!D[q+3]) continue; const t=m[q]>127?T[0]:m[q+1]>127?T[1]:m[q+2]>127?T[2]:null; if (!t) continue;
+  x.drawImage(mask,col*C,dir*C,C,C,0,0,C,C); const m=x.getImageData(0,0,C,C).data;
+  x.clearRect(0,0,C,C); x.drawImage(img,col*C,dir*C,C,C,0,0,C,C); const d=x.getImageData(0,0,C,C), D=d.data, T=[hexRGB(cloth),hexRGB(skin)];
+  for (let q=0;q<D.length;q+=4){ if (!D[q+3]) continue; const t=m[q]>127?T[0]:m[q+1]>127?T[1]:null; if (!t) continue;
     const L=D[q]/255*1.08; D[q]=Math.min(255,t[0]*L); D[q+1]=Math.min(255,t[1]*L); D[q+2]=Math.min(255,t[2]*L); }
   x.putImageData(d,0,0);
   if (HERO.cache.size>1500) HERO.cache.delete(HERO.cache.keys().next().value);
@@ -409,10 +431,17 @@ function drawAvatar(x,cx,cy,s,p,t,moving){
   if (!h) return null;
   const M=h.meta, A=M.anims[p.anim||(moving?"walk":"idle")]||M.anims.idle, dir=p.dir==null?1:p.dir;
   const f=p.frame!=null?Math.max(0,Math.min(A.n-1,p.frame|0)):Math.floor(t*A.fps+(p.pid||0)*0.61)%A.n, col=A.col+f;
-  const img=heroFrame(L.hero,L.cloth,L.skin,hexRGB(slingCol(Gr.sling)).map(v=>v.toString(16).padStart(2,"0")).join(""),col,dir); if (!img) return null;
-  const k=64*s/82, o=M.origin;                                                              // ~64px tall at s=1, like the old kids
-  x.drawImage(img,cx-o[0]*k,cy-o[1]*k,M.cell*k,M.cell*k);
-  if (Gr.hat!=="none"){ const hd=M.head[dir][col]; x.save(); x.translate(cx+(hd[0]-o[0])*k,cy+(hd[1]-o[1])*k+30*s); drawHat(x,s*1.1,Gr.hat,false); x.restore(); }
+  const img=heroFrame(L.hero,L.cloth,L.skin,col,dir); if (!img) return null;
+  const k=64*s/82, o=M.origin, C=M.cell, X=cx-o[0]*k, Y=cy-o[1]*k;                        // ~64px tall at s=1, like the old kids
+  x.drawImage(img,X,Y,C*k,C*k);
+  // gear on top: armor, then a hat (or the hero's own), the slingshot under the armor when the hand is behind the body
+  const lay=n=>{ if (!M.layers||!M.layers.includes(n)) return; const g=gearLayer(L.hero,n); if (g) x.drawImage(g,col*C,dir*C,C,C,X,Y,C*k,C*k); };
+  const front=!M.front||M.front[dir][col], sling="sling-"+Gr.sling;
+  if (!front) lay(sling);
+  if (Gr.suit!=="none") lay("suit-"+Gr.suit);
+  if (Gr.hat!=="none") lay("hat-"+Gr.hat);
+  else if (M.layers&&M.layers.includes("own")){ const o=heroFrame(L.hero,L.cloth,L.skin,col,dir,true); if (o) x.drawImage(o,X,Y,C*k,C*k); }
+  if (front) lay(sling);
   const hn=M.hand[dir][col]; return [cx+(hn[0]-o[0])*k,cy+(hn[1]-o[1])*k];
 }
 // ---- the character maker (opens the first time you enter a world, and from the 🎨 button)
@@ -823,15 +852,6 @@ function closeBattle(){ G.battle=null; B.phase=""; $("battle").classList.remove(
 $("bRun").onclick=()=>{ if (!G.battle) return; Net.send({ t:"sq", a:"run" }); closeBattle(); toast("You left the battle. The slime puffed back up."); };
 
 // ---- drawing the scene
-function drawSlingshot(x,px,py,s,pull,pebble,col){
-  const fx=px+18*s, fy=py-30*s;                                          // the fork, held out in front
-  x.strokeStyle=col||"#8a5a35"; x.lineWidth=4*s; x.lineCap="round";
-  x.beginPath(); x.moveTo(fx,fy+14*s); x.lineTo(fx,fy); x.moveTo(fx,fy); x.lineTo(fx-5*s,fy-10*s); x.moveTo(fx,fy); x.lineTo(fx+5*s,fy-10*s); x.stroke();
-  const ux=fx-pull*22*s, uy=fy-8*s+pull*3*s;                             // the pouch, pulled back
-  x.strokeStyle="#e5484d"; x.lineWidth=2*s; x.beginPath(); x.moveTo(fx-5*s,fy-10*s); x.lineTo(ux,uy); x.lineTo(fx+5*s,fy-10*s); x.stroke();
-  if (pebble){ x.fillStyle="#7d8a96"; x.beginPath(); x.arc(ux,uy,4*s,0,7); x.fill(); }
-  return [fx,fy-10*s];
-}
 function plate(x,cx,cy,w,title,sub,frac,col,txt){
   x.save(); x.fillStyle="rgba(255,253,246,.95)"; x.beginPath(); x.roundRect(cx-w/2,cy,w,56,14); x.fill();
   x.fillStyle="#1d2b3a"; x.font="800 17px 'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(title,cx-w/2+12,cy+16);
@@ -947,61 +967,6 @@ function renderBattle(dt){
 // ============================================================
 function gearOf(p){ const g=p.gear||((G.players.get(p.pid)||{}).gear)||(p.pid===G.mePid&&G.me&&G.me.gear?`${G.me.gear.sling}.${G.me.gear.hat}.${G.me.gear.suit}`:"");
   const v=String(g||"").split("."); return { sling:v[0]||"twig", hat:v[1]||"none", suit:v[2]||"none" }; }
-// behind the body (turtle shell peeks out around you)
-function drawSuitBack(x,s,suit){
-  if (suit!=="turtle") return;
-  x.fillStyle="#5aa54a"; x.beginPath(); x.ellipse(0,-21*s,15.5*s,15*s,0,0,7); x.fill();
-  x.fillStyle="#3f8a36"; for (const [a,b] of [[-11,-30],[11,-30],[-13,-14],[13,-14],[0,-35]]){ x.beginPath(); x.arc(a*s,b*s,3.4*s,0,7); x.fill(); }
-  x.strokeStyle="#c9b87a"; x.lineWidth=2*s; x.beginPath(); x.ellipse(0,-21*s,15.5*s,15*s,0,0,7); x.stroke();
-}
-// over the shirt
-function drawSuitFront(x,s,suit){
-  if (suit==="cushion"){                                                        // two couch cushions, front and back, with button tufts
-    for (const y of [-30,-20]){ x.fillStyle="#d9824f"; x.beginPath(); x.roundRect(-12*s,y*s,24*s,10.5*s,4*s); x.fill();
-      x.fillStyle="#b9663a"; for (const bx of [-5,5]){ x.beginPath(); x.arc(bx*s,(y+5.2)*s,1.3*s,0,7); x.fill(); } }
-    x.fillStyle="rgba(0,0,0,.1)"; x.beginPath(); x.roundRect(0,-30*s,12*s,20.5*s,[0,4*s,4*s,0]); x.fill();
-  }
-  if (suit==="turtle"){ x.strokeStyle="#c9b87a"; x.lineWidth=2.6*s; x.lineCap="round"; x.beginPath(); x.moveTo(-7*s,-30*s); x.lineTo(-7*s,-12*s); x.moveTo(7*s,-30*s); x.lineTo(7*s,-12*s); x.stroke(); }   // backpack straps
-  if (suit==="pillow"){                                                         // a big fluffy pillow with a stripe
-    x.fillStyle="#fbfbff"; x.beginPath(); x.roundRect(-13.5*s,-32*s,27*s,24*s,10*s); x.fill();
-    x.fillStyle="#9fc7ff"; x.fillRect(-13*s,-23*s,26*s,3.5*s); x.fillStyle="#ff9fc7"; x.fillRect(-13*s,-17*s,26*s,2*s);
-    x.fillStyle="rgba(0,0,0,.08)"; x.beginPath(); x.roundRect(0,-32*s,13.5*s,24*s,[0,10*s,10*s,0]); x.fill();
-  }
-  if (suit==="bubble"){                                                         // bubble wrap: see-through, full of little bubbles
-    x.fillStyle="rgba(190,230,255,.55)"; x.beginPath(); x.roundRect(-13.5*s,-33*s,27*s,26*s,10*s); x.fill();
-    x.fillStyle="rgba(255,255,255,.85)"; for (let r=0;r<4;r++) for (let c=0;c<4;c++){ x.beginPath(); x.arc((-8.5+c*5.6+(r%2)*1.4)*s,(-28+r*5.6)*s,1.9*s,0,7); x.fill(); }
-    x.strokeStyle="rgba(120,180,230,.8)"; x.lineWidth=1.2*s; x.beginPath(); x.roundRect(-13.5*s,-33*s,27*s,26*s,10*s); x.stroke();
-  }
-}
-// on the head (hy = top of the head)
-function drawHat(x,s,hat,robot){
-  const hy=robot?-48:-44;
-  if (hat==="ballcap"){                                                          // batting helmet: shiny dome, ear flap, short brim
-    x.fillStyle="#e5484d"; x.beginPath(); x.arc(0,hy*s,12.5*s,Math.PI,0); x.lineTo(12.5*s,(hy+2)*s); x.lineTo(-12.5*s,(hy+2)*s); x.fill();
-    x.beginPath(); x.roundRect(-14*s,(hy-1)*s,6*s,10*s,3*s); x.fill();
-    x.fillStyle="#b8323a"; x.beginPath(); x.ellipse(9*s,(hy+1.5)*s,8*s,2.4*s,0.08,0,7); x.fill();
-    x.fillStyle="rgba(255,255,255,.45)"; x.beginPath(); x.ellipse(-4*s,(hy-7)*s,4*s,2.2*s,-0.4,0,7); x.fill();
-  }
-  if (hat==="bike"){                                                             // bike helmet: long and pointy with vents
-    x.fillStyle="#4aa8ff"; x.beginPath(); x.moveTo(-13*s,(hy+3)*s); x.quadraticCurveTo(-12*s,(hy-14)*s,3*s,(hy-13)*s); x.quadraticCurveTo(15*s,(hy-11)*s,16*s,(hy+1)*s); x.lineTo(-13*s,(hy+3)*s); x.fill();
-    x.fillStyle="#2b3440"; for (const v of [-6,0,6]){ x.beginPath(); x.ellipse(v*s,(hy-7)*s,1.6*s,4*s,0.3,0,7); x.fill(); }
-    x.strokeStyle="#2b3440"; x.lineWidth=1.2*s; x.beginPath(); x.moveTo(-10*s,(hy+3)*s); x.lineTo(-7*s,(hy+13)*s); x.moveTo(10*s,(hy+2)*s); x.lineTo(7*s,(hy+13)*s); x.stroke();
-  }
-  if (hat==="colander"){                                                         // a kitchen colander, holes and all
-    x.fillStyle="#c9d3dc"; x.beginPath(); x.arc(0,(hy+1)*s,12.5*s,Math.PI,0); x.closePath(); x.fill();
-    x.fillStyle="#7d8a96"; for (const [a,b] of [[-6,-4],[0,-6],[6,-4],[-8,0],[-2,-1],[4,-1],[9,0]]){ x.beginPath(); x.arc(a*s,(hy+b)*s,1.1*s,0,7); x.fill(); }
-    x.fillStyle="#aeb9c4"; x.fillRect(-14*s,(hy)*s,28*s,2.4*s);
-    x.strokeStyle="#aeb9c4"; x.lineWidth=2*s; x.beginPath(); x.arc(-15*s,(hy-2)*s,3*s,0.5,4); x.arc(15*s,(hy-2)*s,3*s,-0.85,2.6); x.stroke();
-  }
-  if (hat==="pot"){                                                              // an upside-down saucepan, handle sticking out
-    x.fillStyle="#9aa6b2"; x.beginPath(); x.roundRect(-12*s,(hy-11)*s,24*s,13*s,[5*s,5*s,1*s,1*s]); x.fill();
-    x.fillStyle="#7d8a96"; x.fillRect(-13.5*s,(hy)*s,27*s,2.6*s);
-    x.fillStyle="#2b3440"; x.beginPath(); x.roundRect(11*s,(hy-6)*s,15*s,3.6*s,1.8*s); x.fill();
-    x.fillStyle="rgba(255,255,255,.4)"; x.fillRect(-8*s,(hy-9)*s,3*s,8*s);
-  }
-}
-function slingCol(id){ return SLIME.item("sling",id).col; }
-
 // ---- the plaza: the shop stall and the practice range
 function drawStall(x,px,py,s,t){
   x.save(); x.translate(px,py);
@@ -1051,19 +1016,42 @@ const stars=tier=>"⭐".repeat(((tier|0)+1));
 //  THE SHOP (open it at the stall on the plaza)
 // ============================================================
 const SHOPTABS=[["sling","🎯 Slingshots"],["hat","⛑️ Hats"],["suit","🐢 Armor"],["juice","🧃 Juice box"]];
-let shopTab="sling";
-function openShop(){ if (G.battle||G.teacherView) return; G.keys.clear(); G.target=null; renderShop(); $("shop").classList.add("on"); $("shopX").focus(); }
-function closeShop(){ $("shop").classList.remove("on"); }
-function gearCanvas(slot,id){
-  const c=document.createElement("canvas"); c.width=128; c.height=128; const x=c.getContext("2d"); x.scale(2,2);
-  if (slot==="sling"){ x.translate(-6,6); drawSlingshot(x,22,50,2,0.2,true,slingCol(id)); return c; }
-  const g={ ...G.me.gear, [slot]:id }; drawAvatar(x,32,slot==="hat"?92:62,slot==="hat"?1.55:1.15,{ pid:G.mePid, gear:`${g.sling}.${g.hat}.${g.suit}` },0,false); return c;
+let shopTab="sling", shopTry=null;                                                     // shopTry = { slot, id }: shown on you in the mirror
+function openShop(){ if (G.battle||G.teacherView) return; G.keys.clear(); G.target=null; shopTry=null; renderShop(); $("shop").classList.add("on"); $("shopX").focus(); }
+function closeShop(){ $("shop").classList.remove("on"); shopTry=null; }
+// shop pictures: every item photographed from 3D (gear/items.webp, one cell per item, order in items.json)
+const ITEMPIC={ ready:false };
+Promise.all([fetch("gear/items.json").then(r=>r.json()),loadImg("gear/items.webp")]).then(([meta,img])=>{ Object.assign(ITEMPIC,{ meta, img, ready:true }); if ($("shop").classList.contains("on")) renderShop(); }).catch(()=>{});
+function gearPic(slot,id){
+  const c=document.createElement("canvas"); c.className="gpic"; c.width=c.height=128; const x=c.getContext("2d");
+  if (id==="none"){ x.font="58px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(slot==="hat"?"🙂":"👕",64,68); return c; }
+  const i=ITEMPIC.ready?ITEMPIC.meta.items.indexOf(slot+":"+id):-1, C=ITEMPIC.ready&&ITEMPIC.meta.cell;
+  if (i>=0) x.drawImage(ITEMPIC.img,i*C,0,C,C,0,0,128,128); return c;
 }
+const gearStr=g=>`${g.sling}.${g.hat}.${g.suit}`;
+// what an item changes for you, compared with what you have on now
+function gearDelta(slot,id){ const me=G.me, it=SLIME.item(slot,id), cur=SLIME.item(slot,me.gear[slot]);
+  if (slot==="sling"){ const d=it.dmg-cur.dmg; return d>0?`<span class="up">💥 +${d} damage</span>`:d<0?`<span class="dn">💥 ${d} damage</span>`:"💥 same damage"; }
+  const d=it.def-cur.def; return d>0?`<span class="up">🛡️ +${d} max defense</span>`:d<0?`<span class="dn">🛡️ ${d} max defense</span>`:"🛡️ same defense"; }
+function mirrorText(){
+  const me=G.me; if (!me) return; const t=shopTry;
+  if (!t||me.gear[t.slot]===t.id) $("mirTx").innerHTML=`<b>You</b>💥 ${SLIME.playerDamage(me.level,me.gear)} damage · 🛡️ ${me.max} max`;
+  else $("mirTx").innerHTML=`<b>Trying on: ${esc(SLIME.item(t.slot,t.id).name)}</b>${gearDelta(t.slot,t.id)}`;
+}
+// the mirror: you, turning around slowly, wearing what you have on (or what you're trying on)
+(function mirLoop(){ if ($("shop").classList.contains("on")&&G.me){ const c=$("mirCv"), x=c.getContext("2d"); x.setTransform(2,0,0,2,0,0); x.clearRect(0,0,c.width,c.height);
+  x.fillStyle="#d9f2e3"; x.beginPath(); x.ellipse(110,212,66,15,0,0,7); x.fill();
+  const g={ ...G.me.gear }; if (shopTry) g[shopTry.slot]=shopTry.id;
+  const ph=G.t%8, aim=shopTry&&shopTry.slot==="sling";
+  drawAvatar(x,110,214,2.7,{ pid:G.mePid, color:(G.players.get(G.mePid)||{}).color||0, gear:gearStr(g), dir:aim?2:Math.floor(G.t*0.6)%8, anim:aim?"aim":ph<1.4?"cheer":"idle", frame:aim?0:null },G.t,false); }
+  requestAnimationFrame(mirLoop); })();
+function tryOn(slot,id){ const t=id&&slot!=="juice"?{ slot, id }:null; if ((t&&shopTry&&t.slot===shopTry.slot&&t.id===shopTry.id)||(!t&&!shopTry)) return;
+  shopTry=t; mirrorText(); for (const r of $("shopList").querySelectorAll(".sitem")) r.classList.toggle("trying",!!t&&r.dataset.id===t.id&&!r.classList.contains("wearing")); }
 function renderShop(){
   const me=G.me; if (!me) return;
   $("shopGold").textContent=`🪙 ${me.gold}`;
   $("shopTabs").innerHTML=SHOPTABS.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${shopTab===k}" class="${shopTab===k?"on":""}">${t}</button>`).join("");
-  const list=$("shopList"); list.innerHTML="";
+  const list=$("shopList"); list.innerHTML=""; mirrorText();
   if (shopTab==="juice"){
     const full=me.def>=me.max;
     list.innerHTML=`<div class="sitem"><div class="sic">🧃</div><div class="stx"><b>Juice Box</b><span>Fills your defense all the way up. You have 🛡️ ${me.def} / ${me.max}.</span></div>
@@ -1075,19 +1063,24 @@ function renderShop(){
   for (const it of SLIME.SHOP[shopTab]){
     const owned=SLIME.owns(me.gear,shopTab,it.id), wearing=me.gear[shopTab]===it.id, locked=me.level<it.lvl;
     const stat=shopTab==="sling"?`💥 ${it.dmg} damage a hit`:it.def?`+${it.def} 🛡️ max defense`:"Nothing extra";
-    const row=document.createElement("div"); row.className="sitem"+(locked?" locked":"")+(wearing?" wearing":"");
-    const ic=document.createElement("div"); ic.className="sic"; ic.appendChild(gearCanvas(shopTab,it.id));
+    const row=document.createElement("div"); row.className="sitem"+(locked?" locked":"")+(wearing?" wearing":"")+(!wearing&&shopTry&&shopTry.slot===shopTab&&shopTry.id===it.id?" trying":""); row.dataset.id=it.id;
+    const ic=document.createElement("div"); ic.className="sic"; ic.appendChild(gearPic(shopTab,it.id));
     const tx=document.createElement("div"); tx.className="stx"; tx.innerHTML=`<b>${esc(it.name)}</b><span>${stat}</span>`;
     const b=document.createElement("button"); b.type="button"; b.className="btn"+(owned?" alt":"");
     if (wearing){ b.textContent="✓ Using"; b.disabled=true; }
     else if (owned){ b.textContent=shopTab==="sling"?"Use":"Wear"; }
-    else if (locked){ b.textContent=`🔒 Level ${it.lvl}`; b.disabled=true; }
+    else if (locked){ b.textContent=`🔒 Level ${it.lvl}`; b.disabled=true; b.title="You can still try it on in the mirror"; }
     else { b.textContent=`Buy 🪙 ${it.cost}`; if (me.gold<it.cost){ b.disabled=true; b.title="Not enough gold yet"; } }
     b.onclick=()=>Net.send({ t:"sq", a:"buy", sl:shopTab, it:it.id });
     row.append(ic,tx,b); list.appendChild(row);
   }
 }
-$("shopTabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if (b){ shopTab=b.dataset.tab; renderShop(); } });
+$("shopTabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if (b){ shopTab=b.dataset.tab; shopTry=null; renderShop(); } });
+// try things on: point at a row (mouse), focus its button (keyboard), or tap the row (touch). Leaving the list puts your own gear back.
+$("shopList").addEventListener("pointerover",e=>{ if (e.pointerType!=="mouse") return; const r=e.target.closest(".sitem[data-id]"); if (r) tryOn(shopTab,r.dataset.id); });
+$("shopList").addEventListener("pointerleave",e=>{ if (e.pointerType==="mouse") tryOn(shopTab,null); });
+$("shopList").addEventListener("focusin",e=>{ const r=e.target.closest(".sitem[data-id]"); if (r) tryOn(shopTab,r.dataset.id); });
+$("shopList").addEventListener("click",e=>{ if (e.target.closest("button")) return; const r=e.target.closest(".sitem[data-id]"); if (r) tryOn(shopTab,r.dataset.id); });
 $("shopX").onclick=closeShop;
 
 // ============================================================
