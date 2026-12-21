@@ -188,3 +188,31 @@ WHERE sr.student_id=d.id
   AND NOT EXISTS (SELECT 1 FROM session_results o WHERE o.session_id=sr.session_id AND o.student_id=k.id);
 DELETE FROM students d USING students k
 WHERE k.class_id=d.class_id AND lower(k.first_name)=lower(d.first_name) AND upper(k.last_initial)=upper(d.last_initial) AND k.id<d.id;
+
+-- Slime Quest: each student's saved progress in a class world (student = first name + last initial, any case)
+CREATE TABLE IF NOT EXISTS slime_progress (
+  class_id      BIGINT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  who           TEXT NOT NULL,                     -- lower(first name) || '|' || last initial
+  gold          INT NOT NULL DEFAULT 0,
+  xp            INT NOT NULL DEFAULT 0,
+  data          JSONB NOT NULL DEFAULT '{}',       -- defense, slimes beaten, answers, look, gear, math step, streak, practice XP today
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (class_id, who)
+);
+
+-- Slime Quest: every question a student answers (battles + practice range), for the teacher's question stats
+CREATE TABLE IF NOT EXISTS slime_answers (
+  id            BIGSERIAL PRIMARY KEY,
+  class_id      BIGINT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  who           TEXT NOT NULL,
+  q             TEXT NOT NULL,                     -- e.g. "7 + 5"
+  v             TEXT NOT NULL DEFAULT '',          -- what they typed
+  ok            BOOLEAN NOT NULL,
+  ms            INT NOT NULL DEFAULT 0,            -- time to answer
+  tier          SMALLINT NOT NULL DEFAULT 0,       -- 0 Low · 1 Medium · 2 Hard
+  mode          TEXT NOT NULL DEFAULT 'add',
+  digits        TEXT NOT NULL DEFAULT '1',
+  kind          TEXT NOT NULL DEFAULT 'battle',    -- battle | practice
+  at            TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS slime_answers_class ON slime_answers(class_id, who, at);

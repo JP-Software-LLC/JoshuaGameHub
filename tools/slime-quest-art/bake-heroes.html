@@ -1,0 +1,93 @@
+<!doctype html><html><body style="margin:0">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Bakes a KayKit hero into an 8-direction sprite atlas for Slime Quest.
+//   base atlas: the lit character; clothes/skin/slingshot swatches are grey so the game can tint them
+//   mask atlas: flat colours: red = clothes (accent), green = skin, blue = slingshot
+//   json: frame layout + anchors (head, hand) per frame
+import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const CELL=112;
+const R=new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); R.setSize(CELL,CELL); R.outputColorSpace=THREE.SRGBColorSpace; R.setClearColor(0,0);
+const scene=new THREE.Scene(); const hemi=new THREE.HemisphereLight(0xffffff,0x9aa6b4,1.7); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2.0); sun.position.set(2,6,5); scene.add(sun);
+const H=1.65, cam=new THREE.OrthographicCamera(-H,H,H,-H,0.1,60);
+// true 2:1 isometric: 45° around, 30° down. World x → screen right-down, world y (3D +Z) → screen left-down
+cam.position.set(10/Math.SQRT2, 10*Math.tan(Math.PI/6)+1.3, 10/Math.SQRT2); cam.lookAt(0,1.3,0); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+
+function hsl(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn; if (!d) return [0,0,l];
+  const s=d/(1-Math.abs(2*l-1)); let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; return [(h*60+360)%360,s,l]; }
+// split the 8×4 swatch texture into cells; decide which cells are clothes (accent) and which are skin
+async function prepTextures(img, accentCells, skinCells){
+  const c=document.createElement("canvas"); c.width=img.width; c.height=img.height; const x=c.getContext("2d"); x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height), cw=c.width/8, ch=c.height/4;
+  const base=new ImageData(new Uint8ClampedArray(d.data),c.width,c.height), mask=new ImageData(c.width,c.height);
+  const info=[];
+  for (let cy=0;cy<4;cy++) for (let cx=0;cx<8;cx++){
+    let sr=0,sg=0,sb=0,n=0, maxL=0; for (let y=cy*ch;y<(cy+1)*ch;y+=4) for (let xx=cx*cw;xx<(cx+1)*cw;xx+=4){ const i=(y*c.width+xx)*4; sr+=d.data[i]; sg+=d.data[i+1]; sb+=d.data[i+2]; n++; }
+    const [h,s,l]=hsl(sr/n,sg/n,sb/n); const id=cy*8+cx; info.push({ id, h:Math.round(h), s:+s.toFixed(2), l:+l.toFixed(2) });
+    const kind=accentCells.includes(id)?"a":skinCells.includes(id)?"s":"";
+    if (!kind) continue;
+    // lightness profile of the cell, stretched so the brightest texel is near white (tint keeps the gradient)
+    for (let y=cy*ch;y<(cy+1)*ch;y++) for (let xx=cx*cw;xx<(cx+1)*cw;xx++){ const i=(y*c.width+xx)*4; maxL=Math.max(maxL,(d.data[i]*.3+d.data[i+1]*.59+d.data[i+2]*.11)); }
+    for (let y=cy*ch;y<(cy+1)*ch;y++) for (let xx=cx*cw;xx<(cx+1)*cw;xx++){ const i=(y*c.width+xx)*4; const L=(d.data[i]*.3+d.data[i+1]*.59+d.data[i+2]*.11)/maxL*255*(kind==="s"?1:0.97);
+      base.data[i]=base.data[i+1]=base.data[i+2]=L; mask.data[i]=kind==="a"?255:0; mask.data[i+1]=kind==="s"?255:0; mask.data[i+2]=0; mask.data[i+3]=255; }
+  }
+  for (let i=3;i<mask.data.length;i+=4) if (!mask.data[i]){ mask.data[i]=255; }       // everything else: black (no tint)
+  const mk=im=>{ const cc=document.createElement("canvas"); cc.width=c.width; cc.height=c.height; cc.getContext("2d").putImageData(im,0,0); const t=new THREE.CanvasTexture(cc); t.flipY=false; t.colorSpace=THREE.SRGBColorSpace; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; return t; };
+  return { base:mk(base), mask:mk(mask), info };
+}
+// a simple wooden slingshot: handle, two prongs, a band. Grey wood (tinted in game); band stays red.
+function slingshot(){
+  const g=new THREE.Group(), wood=new THREE.MeshStandardMaterial({ color:0xdddddd, roughness:.8 }), band=new THREE.MeshStandardMaterial({ color:0xe5484d, roughness:.6 });
+  const cyl=(r,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,8),m);
+  const handle=cyl(.045,.32,wood); handle.position.y=.0; g.add(handle);
+  for (const s of [-1,1]){ const p=cyl(.04,.26,wood); p.position.set(s*.09,.25,0); p.rotation.z=-s*.45; g.add(p); }
+  const b=cyl(.012,.3,band); b.rotation.z=Math.PI/2; b.position.set(0,.36,-.02); g.add(b);
+  g.userData.sling=true; g.traverse(o=>{ if (o.isMesh) o.userData.slingPart=o.material===wood?"wood":"band"; });
+  return g;
+}
+window.bake=async(url,texUrl,accentCells,skinCells,anims,prefix)=>{
+  const gltf=await new GLTFLoader().loadAsync(url), root=gltf.scene; scene.add(root);
+  const img=new Image(); img.src=texUrl; await img.decode();
+  const tex=await prepTextures(img,accentCells,skinCells);
+  // hide every weapon/shield: keep only the hero's own body parts (and hat)
+  const meshes=[]; root.traverse(o=>{ if (o.isMesh||o.isSkinnedMesh){ if (!o.name.startsWith(prefix)||/Shield/.test(o.name)) o.visible=false; else meshes.push(o); } });
+  const lit=new Map(), flat=new Map();
+  for (const m of meshes){ const L=m.material.clone(); L.map=tex.base; L.needsUpdate=true; lit.set(m,L); flat.set(m,new THREE.MeshBasicMaterial({ map:tex.mask })); m.material=L; }
+  let hand=null, head=null; root.traverse(o=>{ if (/^handslot\.?r$/.test(o.name)) hand=o; if (o.name==="head") head=o; });
+  const sl=slingshot(); hand.add(sl); sl.scale.setScalar(1.9); sl.rotation.set(0,0,0); sl.position.set(0,.04,0);
+  const slMeshes=[]; sl.traverse(o=>{ if (o.isMesh) slMeshes.push(o); });
+  const slFlat=new THREE.MeshBasicMaterial({ color:0x0000ff }), black=new THREE.MeshBasicMaterial({ color:0x000000 });
+  const mixer=new THREE.AnimationMixer(root);
+  const cols=anims.reduce((a,b)=>a+b.n,0), atlas=document.createElement("canvas"), matlas=document.createElement("canvas");
+  atlas.width=matlas.width=cols*CELL; atlas.height=matlas.height=8*CELL; const ax=atlas.getContext("2d"), mx=matlas.getContext("2d");
+  const v=new THREE.Vector3(), toPx=o=>{ o.getWorldPosition(v); v.project(cam); return [Math.round((v.x+1)/2*CELL), Math.round((1-v.y)/2*CELL)]; };
+  const meta={ cell:CELL, cols, origin:(()=>{ v.set(0,0,0).project(cam); return [Math.round((v.x+1)/2*CELL),Math.round((1-v.y)/2*CELL)]; })(), anims:{}, head:[], hand:[], texInfo:tex.info };
+  let col=0;
+  for (const a of anims){
+    const clip=gltf.animations.find(c=>c.name===a.clip); meta.anims[a.key]={ col, n:a.n, loop:!!a.loop, fps:a.fps||10 };
+    mixer.stopAllAction(); const act=mixer.clipAction(clip); act.play();
+    for (let f=0;f<a.n;f++){
+      const t=a.n===1?(a.at||0)*clip.duration:(a.from||0)*clip.duration+((a.to??1)-(a.from||0))*clip.duration*(a.loop?f/a.n:f/(a.n-1));
+      for (let d=0;d<8;d++){
+        const ang=d*Math.PI/4, dx=Math.cos(ang), dy=Math.sin(ang); root.rotation.y=Math.atan2(dx,dy);
+        mixer.setTime(t); root.updateMatrixWorld(true);
+        sl.visible=a.sling!==false;
+        for (const m of meshes) m.material=lit.get(m); for (const m of slMeshes) m.material=m.userData.ownMat||(m.userData.ownMat=m.material);
+        R.render(scene,cam); ax.drawImage(R.domElement,(col+f)*CELL,d*CELL);
+        for (const m of meshes) m.material=flat.get(m); for (const m of slMeshes) m.material=m.userData.slingPart==="wood"?slFlat:black;
+        R.render(scene,cam); mx.drawImage(R.domElement,(col+f)*CELL,d*CELL);
+        (meta.head[d]||(meta.head[d]=[]))[col+f]=toPx(head); (meta.hand[d]||(meta.hand[d]=[]))[col+f]=toPx(hand);
+      }
+    }
+    col+=a.n;
+  }
+  root.removeFromParent();
+  // how tall the hero stands (idle, facing the camera): the game scales sprites by this
+  const bb=ax.getImageData(0,1*CELL,CELL,CELL).data; let top=CELL,bot=0; for (let y=0;y<CELL;y++) for (let xx=0;xx<CELL;xx++) if (bb[(y*CELL+xx)*4+3]>40){ top=Math.min(top,y); bot=Math.max(bot,y); }
+  meta.tall=bot-top;
+  return { png:atlas.toDataURL("image/webp",0.9), mask:matlas.toDataURL("image/png"), meta };
+};
+window.texInfo=async(texUrl)=>{ const img=new Image(); img.src=texUrl; await img.decode(); return (await prepTextures(img,[],[])).info; };
+window.ready=true;
+</script></body></html>

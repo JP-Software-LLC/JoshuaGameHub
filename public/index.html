@@ -504,7 +504,7 @@ $("yr").textContent=new Date().getFullYear();
 //  Game registry: add an entry here for each new game.
 // ------------------------------------------------------------
 // learning games (math, typing, spelling, memory) → "📚 Educational"; everything else → "🎉 Just for fun"
-const EDU=new Set(["math-race","mathsketball","marble-munch","softball-smarts","hurdle-dash","arrow-blitz","typing-cowboys","word-rush","memory-tiles","odds-evens","crossword","bumbling-stumbling-math"]);
+const EDU=new Set(["math-race","mathsketball","marble-munch","softball-smarts","hurdle-dash","arrow-blitz","typing-cowboys","word-rush","memory-tiles","odds-evens","crossword","bumbling-stumbling-math","slime-quest"]);
 const GAMES=[
   { id:"clean-getaway", demo:true, kind:"cg", cat:"Chase", title:"CLEAN GETAWAY", path:"/clean-getaway/", blurb:"One thief, four guards, one very full bank.", tags:["1–5 players","Online","Chase"], thumb:"cg" },
   { id:"math-race", demo:true, teach:true, kind:"math", cat:"Brainy", title:"MATH RACE", path:"/math-race/", blurb:"One minute. Nothing but sums. No Enter key.", tags:["Up to 40","Online","Brainy"], thumb:"math" },
@@ -517,6 +517,7 @@ const GAMES=[
   { id:"hurdle-dash", demo:true, teach:true, kind:"hurdle", cat:"Racing", title:"HURDLE DASH", path:"/hurdle-dash/", blurb:"Tap ← → to sprint. Solve a sum to clear each hurdle!", tags:["Up to 40","Online","Racing"], thumb:"hurdle" },
   { id:"arrow-blitz", demo:true, teach:true, kind:"arrows", cat:"Brainy", title:"ARROW BLITZ", path:"/arrow-blitz/", blurb:"One minute of arrow sequences. Each one gets longer!", tags:["Up to 40","Online","Brainy"], thumb:"arrows" },
   { id:"memory-tiles", demo:true, teach:true, kind:"memory", cat:"Brainy", title:"MEMORY TILES", path:"/memory-tiles/", blurb:"Remember the pictures, then stand on the right tile!", tags:["Up to 40","Online","Brainy"], thumb:"memory" },
+  { id:"slime-quest", teach:true, kind:"slime", cat:"Brainy", title:"SLIME QUEST", path:"/slime-quest/", blurb:"Explore your class world and battle cute slimes with math. No timer!", tags:["Up to 40","Online","Brainy"], thumb:"slime" },
   { id:"crossword", teach:true, kind:"crossword", cat:"Brainy", title:"VOCAB CROSSWORD", path:"/crossword/", blurb:"Everyone solves the same crossword. Teachers bring their own vocab words!", tags:["Up to 40","Online","Brainy"], thumb:"crossword" },
   { id:"odds-evens", teach:true, kind:"oddsevens", cat:"Brainy", title:"ODDS OR EVENS", path:"/odds-evens/", blurb:"Take turns at the smart board slicing the right numbers!", tags:["Up to 40","Smart board","Brainy"], thumb:"oddsevens" },
   { id:"typing-cowboys", demo:true, teach:true, kind:"typing", cat:"Brainy", title:"TYPING COWBOYS", path:"/typing-cowboys/", blurb:"Type words right to gallop your horse to the finish!", tags:["Up to 40","Online","Typing"], thumb:"typing" },
@@ -661,6 +662,24 @@ function stumbleThumb(){
   const img=new Image(); img.alt=""; img.src="/assets/thumbs/stumble.jpg"; img.decoding="async";
   img.style.cssText="width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)";
   return img;
+}
+// Slime Quest thumbnail: a grassy island with cute slimes, a kid explorer and a math card
+function slimeThumb(){
+  const slime=(x,y,r,c,d)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="3" rx="${r}" ry="${r*.28}" fill="rgba(0,0,0,.2)"/><path d="M${-r} 0 C${-r} ${-r*1.2} ${r} ${-r*1.2} ${r} 0 Q0 ${r*.28} ${-r} 0Z" fill="${c}" stroke="${d}" stroke-width="3"/><ellipse cx="${-r*.4}" cy="${-r*.68}" rx="${r*.2}" ry="${r*.1}" fill="#fff" opacity=".55"/><circle cx="${-r*.3}" cy="${-r*.42}" r="${r*.14}" fill="#fff"/><circle cx="${r*.3}" cy="${-r*.42}" r="${r*.14}" fill="#fff"/><circle cx="${-r*.3}" cy="${-r*.4}" r="${r*.07}" fill="#26303a"/><circle cx="${r*.3}" cy="${-r*.4}" r="${r*.07}" fill="#26303a"/><path d="M${-r*.12} ${-r*.22} Q0 ${-r*.1} ${r*.12} ${-r*.22}" stroke="#26303a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+  const tree=(x,y)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="18" ry="7" fill="rgba(0,0,0,.18)"/><rect x="-4" y="-22" width="8" height="22" fill="#8a5a35"/><circle cx="0" cy="-34" r="20" fill="#3f9a3c"/><circle cx="-6" cy="-40" r="14" fill="#55b852"/><circle cx="8" cy="-36" r="11" fill="#55b852"/></g>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 380">
+    <rect width="540" height="380" fill="#7fd3f0"/>
+    <path d="M270 40 L520 175 L270 330 L20 175Z" fill="#f3e1a6"/><path d="M270 56 L490 175 L270 312 L50 175Z" fill="#7fd27a"/>
+    <path d="M270 56 L490 175" stroke="#76ca72" stroke-width="0"/><path d="M160 115 L380 236" stroke="#e8cf98" stroke-width="22" stroke-linecap="round"/>
+    <ellipse cx="370" cy="130" rx="46" ry="20" fill="#5bb8ea"/>
+    ${tree(120,170)}${tree(150,205)}${tree(410,215)}${tree(330,95)}
+    ${slime(330,210,30,"#6fd46b","#3f9a3c")}${slime(215,245,20,"#ff8fc8","#cf5a98")}${slime(255,135,16,"#ffe066","#c9a72a")}${slime(440,175,18,"#b18cff","#7651c9")}
+    <g transform="translate(250,215)"><ellipse cx="0" cy="0" rx="13" ry="5" fill="rgba(0,0,0,.2)"/><rect x="-6" y="-10" width="4" height="10" fill="#3b4757"/><rect x="2" y="-10" width="4" height="10" fill="#3b4757"/><rect x="-10" y="-30" width="20" height="22" rx="8" fill="#3b7fd0"/><circle cx="0" cy="-38" r="10" fill="#e9b48e"/><circle cx="-3.5" cy="-39" r="1.6" fill="#26303a"/><circle cx="3.5" cy="-39" r="1.6" fill="#26303a"/></g>
+    <g transform="translate(440,300)"><rect x="-70" y="-46" width="140" height="84" rx="16" fill="#fffdf6" stroke="#1f6f5c" stroke-width="3"/>
+      <text x="0" y="-12" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="26" fill="#1d2b3a">7 × 6 = ?</text>
+      <text x="0" y="22" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="18" fill="#2fb36b">No timer!</text></g>
+  </svg>`;
+  const img=document.createElement("img"); img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); img.alt=""; img.style.cssText="width:100%;height:100%;object-fit:cover;display:block"; return img;
 }
 // Vocab Crossword thumbnail: a small crossword grid on paper with a pencil and a clue list
 function crosswordThumb(){
@@ -893,6 +912,7 @@ for (const g of GAMES){
   if (g.thumb==="stumble") el.querySelector(".thumb").prepend(stumbleThumb());
   if (g.thumb==="pixel") el.querySelector(".thumb").prepend(imgThumb("/assets/thumbs/pixel-quest.jpg"));
   if (g.thumb==="crossword") el.querySelector(".thumb").prepend(crosswordThumb());
+  if (g.thumb==="slime") el.querySelector(".thumb").prepend(slimeThumb());
   if (g.thumb==="oddsevens") el.querySelector(".thumb").prepend(oddsThumb());
   if (g.thumb==="typing") el.querySelector(".thumb").prepend(typingThumb());
   if (g.thumb==="cannons") el.querySelector(".thumb").prepend(cannonsThumb());

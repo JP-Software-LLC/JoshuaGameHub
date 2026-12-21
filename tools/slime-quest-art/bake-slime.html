@@ -1,0 +1,79 @@
+<!doctype html><html><body style="margin:0">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Bakes Slime Quest's slime: a glossy jelly drop modelled here in three.js, seen from the game's 2:1 isometric camera.
+//   base: the lit slime, body in grey (the game tints it with each kind's colour; bright highlights stay white)
+//   mask: red = body (tint), black = face (keep)
+//   one column per face: open, blink, dizzy, happy. The game squashes and stretches the sprite itself.
+import * as THREE from "three"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const CELL=384;
+const R=new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); R.setSize(CELL,CELL); R.outputColorSpace=THREE.SRGBColorSpace; R.setClearColor(0,0);
+R.toneMapping=THREE.NoToneMapping;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff,0x707c8c,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,1.8); sun.intensity=1.2; sun.position.set(-2,6,4); scene.add(sun);
+const H=1.25, cam=new THREE.OrthographicCamera(-H,H,H,-H,0.1,60);
+cam.position.set(10/Math.SQRT2, 10*Math.tan(Math.PI/6)+0.55, 10/Math.SQRT2); cam.lookAt(0,0.55,0); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+
+// ---- the body: a lathed drop with a soft flat base and a little curl on top
+const prof=[]; const N=40;
+for (let i=0;i<=N;i++){ const a=i/N*Math.PI/2;                                  // from the base rim up to the top
+  const r=Math.cos(a)*(1+0.08*Math.sin(a*2)), y=Math.sin(a)*0.95+0.12*(1-Math.cos(a))*Math.sin(a);
+  prof.push(new THREE.Vector2(Math.max(0.0001,r),y)); }
+prof.unshift(new THREE.Vector2(0.0001,0.02),new THREE.Vector2(0.85,0.02),new THREE.Vector2(0.97,0.06));
+const bodyGeo=new THREE.LatheGeometry(prof,64); bodyGeo.computeVertexNormals();
+const jelly=new THREE.MeshPhysicalMaterial({ color:0xb4b4b4, roughness:0.4, clearcoat:1, clearcoatRoughness:0.08, envMapIntensity:0.35 });
+const slime=new THREE.Group(); const body=new THREE.Mesh(bodyGeo,jelly); slime.add(body);
+const tip=new THREE.Mesh(new THREE.SphereGeometry(0.16,24,16),jelly); tip.position.set(0.02,0.98,0); tip.scale.set(1,1.3,1); slime.add(tip);
+slime.scale.set(1,0.9,1);
+scene.add(slime); slime.rotation.y=Math.PI/4;                                    // the face looks at the camera
+
+// ---- the face sits on the front of the dome (local +z)
+const ink=new THREE.MeshStandardMaterial({ color:0x2b3440, roughness:0.35 }), white=new THREE.MeshBasicMaterial({ color:0xffffff }),
+      blushM=new THREE.MeshBasicMaterial({ color:0xff7f9c, transparent:true, opacity:0.55 });
+const ray=new THREE.Raycaster();
+function onFace(obj,x,y,push=0.012){                                              // stick to the body surface at (x, y), facing out
+  slime.updateMatrixWorld(true); const inv=slime.matrixWorld.clone();
+  const o=new THREE.Vector3(x,y*0.9,6).applyMatrix4(inv), d=new THREE.Vector3(0,0,-1).transformDirection(inv);
+  ray.set(o,d); const h=ray.intersectObject(body)[0]; const p=slime.worldToLocal(h.point.clone());
+  const n=h.face.normal.clone(); p.addScaledVector(n,push/0.9); obj.position.copy(p); obj.lookAt(p.clone().add(n));
+  obj.scale.y=(obj.scale.y||1)/0.9; return obj; }
+const faces={};
+function eyeOpen(s){ const g=new THREE.Group();
+  const e=new THREE.Mesh(new THREE.SphereGeometry(0.16,24,16),ink); e.scale.set(0.85,1.15,0.35); g.add(e);
+  const sp=new THREE.Mesh(new THREE.CircleGeometry(0.045,16),white); sp.position.set(0.045,0.07,0.06); g.add(sp);
+  const sp2=new THREE.Mesh(new THREE.CircleGeometry(0.02,12),white); sp2.position.set(-0.03,-0.05,0.05); g.add(sp2);
+  return onFace(g,s*0.32,0.5); }
+const arc=(r,t,a0,a1)=>new THREE.Mesh(new THREE.TorusGeometry(r,t,8,24,a1-a0),ink);
+function eyeLine(s){ const m=new THREE.Mesh(new THREE.CapsuleGeometry(0.025,0.14,4,8),ink); m.rotation.z=Math.PI/2; const g=new THREE.Group(); g.add(m); return onFace(g,s*0.32,0.48); }
+function eyeHappy(s){ const g=new THREE.Group(); const m=arc(0.09,0.025,0,Math.PI); g.add(m); return onFace(g,s*0.32,0.47); }
+function eyeDizzy(s){ const g=new THREE.Group();                                  // a little spiral
+  const pts=[]; for (let i=0;i<=60;i++){ const a=i/60*Math.PI*4, r=0.02+0.1*i/60; pts.push(new THREE.Vector3(Math.cos(a)*r*s,Math.sin(a)*r,0)); }
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,0.018,6),ink)); return onFace(g,s*0.32,0.5); }
+function mouth(kind){ const g=new THREE.Group();
+  if (kind==="o"){ const m=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.022,8,20),ink); g.add(m); }
+  else { const m=arc(0.08,0.022,0,Math.PI); m.rotation.z=Math.PI; g.add(m); }
+  return onFace(g,0,0.33); }
+function blush(s){ const m=new THREE.Mesh(new THREE.CircleGeometry(0.08,20),blushM); m.scale.set(1.3,0.8,1); return onFace(m,s*0.56,0.37,0.02); }
+const FACES=[["open",s=>eyeOpen(s),"smile"],["blink",s=>eyeLine(s),"smile"],["dizzy",s=>eyeDizzy(s),"o"],["happy",s=>eyeHappy(s),"smile"]];
+for (const [id,eye,mo] of FACES){ const g=new THREE.Group(); g.add(eye(-1),eye(1),mouth(mo),blush(-1),blush(1)); g.visible=false; slime.add(g); faces[id]=g; }
+
+window.bake=async()=>{
+  const atlas=document.createElement("canvas"), matlas=document.createElement("canvas"); atlas.width=matlas.width=FACES.length*CELL; atlas.height=matlas.height=CELL;
+  const ax=atlas.getContext("2d"), mx=matlas.getContext("2d"), red=new THREE.MeshBasicMaterial({ color:0xff0000 }), black=new THREE.MeshBasicMaterial({ color:0x000000 });
+  const v=new THREE.Vector3(), px=()=>{ v.project(cam); return [Math.round((v.x+1)/2*CELL),Math.round((1-v.y)/2*CELL)]; };
+  const meta={ cell:CELL, faces:{}, origin:(v.set(0,0,0),px()) };
+  FACES.forEach(([id],i)=>{ for (const k in faces) faces[k].visible=k===id; meta.faces[id]=i;
+    body.material=tip.material=jelly; faces[id].traverse(o=>{ if (o.isMesh&&o.userData.m) o.material=o.userData.m; });
+    R.render(scene,cam); ax.drawImage(R.domElement,i*CELL,0);
+    body.material=tip.material=red; faces[id].traverse(o=>{ if (o.isMesh){ o.userData.m=o.userData.m||o.material; o.material=black; } });
+    R.render(scene,cam); mx.drawImage(R.domElement,i*CELL,0);
+    faces[id].traverse(o=>{ if (o.isMesh) o.material=o.userData.m; }); });
+  // the body's width at the base (px): the game scales by this
+  const d=ax.getImageData(0,0,CELL,CELL).data; let l=CELL,r=0,t=CELL; for (let y=0;y<CELL;y++) for (let x=0;x<CELL;x++) if (d[(y*CELL+x)*4+3]>40){ l=Math.min(l,x); r=Math.max(r,x); t=Math.min(t,y); }
+  meta.wide=r-l; meta.top=t;
+  return { png:atlas.toDataURL("image/webp",0.92), mask:matlas.toDataURL("image/png"), meta };
+};
+window.ready=true;
+</script></body></html>

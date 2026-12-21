@@ -45,6 +45,7 @@ function serve(req,res){
   else if (p==="/stumble.js") file=path.join(ROOT,"shared","stumble.js");
   else if (p==="/stumble-maps.js") file=path.join(ROOT,"shared","stumble-maps.js");
   else if (p==="/hoops.js") file=path.join(ROOT,"shared","hoops.js");
+  else if (p==="/slime.js") file=path.join(ROOT,"shared","slime.js");
   else {
     if (p.endsWith("/")) p+="index.html";
     file=path.normalize(path.join(PUBLIC,p));

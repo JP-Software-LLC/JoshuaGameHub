@@ -1,0 +1,7 @@
+{
+  "name": "slime-quest-art",
+  "private": true,
+  "description": "Bakes Slime Quest's 3D art (KayKit heroes, the slime) into sprite atlases. See README.md.",
+  "scripts": { "heroes": "node bake.js heroes", "slime": "node bake.js slime" },
+  "dependencies": { "playwright-core": "^1.65.2", "three": "^0.187.0" }
+}
