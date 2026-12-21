@@ -126,7 +126,7 @@ async function api(path,method="GET",body){
   if (!r.ok){ const e=new Error(j.error||"Something went wrong."); e.status=r.status; throw e; }
   return j;
 }
-const GAMES={ math:"Math Race", arrows:"Arrow Blitz", rush:"Rush Hour", hurdle:"Hurdle Dash", hoops:"Mathsketball", munch:"Marble Munch", softball:"Softball Smarts", crossword:"Vocab Crossword", stumble:"Bumbling Stumbling Math", bear:"Bear Attack!", memory:"Memory Tiles", typing:"Typing Cowboys", cannons:"Star Cannons", darts:"Dart Party", sky:"Sky Climb", words:"Word Rush" };
+const GAMES={ math:"Math Race", arrows:"Arrow Blitz", rush:"Rush Hour", hurdle:"Hurdle Dash", hoops:"Mathsketball", munch:"Marble Munch", softball:"Softball Smarts", crossword:"Vocab Crossword", stumble:"Bumbling Stumbling Math", bear:"Bear Attack!", duck:"Duck Attack!", memory:"Memory Tiles", typing:"Typing Cowboys", cannons:"Star Cannons", darts:"Dart Party", sky:"Sky Climb", words:"Word Rush" };
 const MODES={ add:"Addition", sub:"Subtraction", mul:"Multiplication", div:"Division", money:"Money" };
 const gameName=(g,m)=>(GAMES[g]||g)+(m&&MODES[m]?` · ${MODES[m]}`:"");
 const when=d=>new Date(d).toLocaleString(undefined,{ month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
@@ -148,6 +148,7 @@ function scoreText(g,r){
   if (g==="darts") return `${s.points??r.score} pts · ${s.pops??0} balloons`+(s.won?" · 🏆 reached the goal":"");
   if (g==="cannons") return `${s.points??r.score} pts · ${s.seconds}s`;
   if (g==="typing") return s.finished?fmtTime(s.time)+(s.extra!=null?` · ${s.extra} missed`:""):`${s.percent??0}% (didn't finish)`;
+  if (g==="duck") return s.stillOn?"🏆 last on the pad":`${s.seconds}s on the pad · ${s.rounds} rounds`;
   if (g==="bear") return s.stillOn?"🏆 last on the ice":`${s.seconds}s on the ice · ${s.rounds} rounds`;
   if (g==="memory") return s.stillIn?"🏆 last one in":`${s.rounds} rounds survived`;
   return r.score??"";

@@ -59,9 +59,9 @@ srv.stdout.on("data",async d=>{
       close([T,...kids]);
     }
     // Bear Attack! + Memory Tiles: teacher is not in the game state
-    { const { T, kids }=await room("bear");
-      const st=await T.wait(m=>m.t==="start"); if (st.teacher!==T.pid||st.players.some(p=>p.pid===T.pid)) fail("bear: teacher listed as a player");
-      const s=await T.wait(m=>m.t==="s"&&m.s.p); if (s.s.p.length!==2||s.s.p.some(q=>q[0]===T.pid)) fail("bear: teacher on the ice");
+    for (const kind of ["bear","duck"]){ const { T, kids }=await room(kind);
+      const st=await T.wait(m=>m.t==="start"); if (st.teacher!==T.pid||st.players.some(p=>p.pid===T.pid)) fail(kind+": teacher listed as a player");
+      const s=await T.wait(m=>m.t==="s"&&m.s.p); if (s.s.p.length!==2||s.s.p.some(q=>q[0]===T.pid)) fail(kind+": teacher in the game");
       close([T,...kids]); }
     { const { T, kids }=await room("sky");
       const st=await T.wait(m=>m.t==="start"); if (st.teacher!==T.pid||st.players.some(p=>p.pid===T.pid)||!st.seed) fail("sky: teacher listed as a player / no seed");
@@ -111,7 +111,7 @@ srv.stdout.on("data",async d=>{
     // public rooms refuse Teacher Mode
     { const P=client("Pub"); await P.ready; await P.wait(m=>m.t==="welcome"); P.send({ t:"quick", game:"memory" }); await P.wait(m=>m.t==="joined");
       P.send({ t:"teacher" }); await sleep(250); if (P.msgs.filter(m=>m.t==="lobby").pop().teacher) fail("public room accepted a teacher"); P.ws.close(); }
-    console.log("OK: teacher mode — math, arrows, rush, hurdle, typing, hoops, stumble, bear, cannons, darts, sky, words, memory: teacher runs it, never plays or ranks, auto-start off, students can't take over, public rooms refuse");
+    console.log("OK: teacher mode — math, arrows, rush, hurdle, typing, hoops, stumble, bear, duck, cannons, darts, sky, words, memory: teacher runs it, never plays or ranks, auto-start off, students can't take over, public rooms refuse");
     srv.kill(); setTimeout(()=>process.exit(0),200);
   } catch(e){ fail(e.message); }
 });
