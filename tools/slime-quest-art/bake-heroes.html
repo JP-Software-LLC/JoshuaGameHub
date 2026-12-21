@@ -2,10 +2,12 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 // Bakes a KayKit hero into an 8-direction sprite atlas for Slime Quest.
-//   base atlas: the lit character; clothes/skin/slingshot swatches are grey so the game can tint them
-//   mask atlas: flat colours: red = clothes (accent), green = skin, blue = slingshot
-//   json: frame layout + anchors (head, hand) per frame
-import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+//   base atlas: the lit character with NO slingshot and NO hat of its own; clothes/skin swatches are grey so the game can tint them
+//   mask atlas: flat colours: red = clothes (accent), green = skin
+//   layer atlases (same grid): each shop item (gear.js) and the hero's own hat (+ its own tint mask), worn and animated with the hero,
+//     with the parts the body hides already cut out, so the game just draws them on top of the base frame
+//   json: frame layout + anchors (head, hand), which layers exist, and per frame whether the hand is in front of the body
+import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { ITEMS } from "./gear.js";
 const CELL=112;
 const R=new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); R.setSize(CELL,CELL); R.outputColorSpace=THREE.SRGBColorSpace; R.setClearColor(0,0);
 const scene=new THREE.Scene(); const hemi=new THREE.HemisphereLight(0xffffff,0x9aa6b4,1.7); scene.add(hemi);
@@ -36,33 +38,41 @@ async function prepTextures(img, accentCells, skinCells){
   const mk=im=>{ const cc=document.createElement("canvas"); cc.width=c.width; cc.height=c.height; cc.getContext("2d").putImageData(im,0,0); const t=new THREE.CanvasTexture(cc); t.flipY=false; t.colorSpace=THREE.SRGBColorSpace; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; return t; };
   return { base:mk(base), mask:mk(mask), info };
 }
-// a simple wooden slingshot: handle, two prongs, a band. Grey wood (tinted in game); band stays red.
-function slingshot(){
-  const g=new THREE.Group(), wood=new THREE.MeshStandardMaterial({ color:0xdddddd, roughness:.8 }), band=new THREE.MeshStandardMaterial({ color:0xe5484d, roughness:.6 });
-  const cyl=(r,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,8),m);
-  const handle=cyl(.045,.32,wood); handle.position.y=.0; g.add(handle);
-  for (const s of [-1,1]){ const p=cyl(.04,.26,wood); p.position.set(s*.09,.25,0); p.rotation.z=-s*.45; g.add(p); }
-  const b=cyl(.012,.3,band); b.rotation.z=Math.PI/2; b.position.set(0,.36,-.02); g.add(b);
-  g.userData.sling=true; g.traverse(o=>{ if (o.isMesh) o.userData.slingPart=o.material===wood?"wood":"band"; });
-  return g;
-}
-window.bake=async(url,texUrl,accentCells,skinCells,anims,prefix)=>{
-  const gltf=await new GLTFLoader().loadAsync(url), root=gltf.scene; scene.add(root);
+// world-space box of a (skinned) mesh in the bind pose
+const boxOf=o=>new THREE.Box3().setFromObject(o,true);
+// place a gear model (fit space, see gear.js) at a world point, then hang it on a bone so it moves with the animation
+function wear(model,bone,pos,scale,rotY=0){ const g=new THREE.Group(); g.add(model); g.position.copy(pos); g.scale.setScalar(scale); g.rotation.y=rotY; g.updateMatrixWorld(true); bone.attach(g); return g; }
+window.bake=async(url,texUrl,accentCells,skinCells,anims,prefix,fit={})=>{
+  const gltf=await new GLTFLoader().loadAsync(url), root=gltf.scene; scene.add(root); root.updateMatrixWorld(true);
   const img=new Image(); img.src=texUrl; await img.decode();
   const tex=await prepTextures(img,accentCells,skinCells);
-  // hide every weapon/shield: keep only the hero's own body parts (and hat)
-  const meshes=[]; root.traverse(o=>{ if (o.isMesh||o.isSkinnedMesh){ if (!o.name.startsWith(prefix)||/Shield/.test(o.name)) o.visible=false; else meshes.push(o); } });
-  const lit=new Map(), flat=new Map();
-  for (const m of meshes){ const L=m.material.clone(); L.map=tex.base; L.needsUpdate=true; lit.set(m,L); flat.set(m,new THREE.MeshBasicMaterial({ map:tex.mask })); m.material=L; }
-  let hand=null, head=null; root.traverse(o=>{ if (/^handslot\.?r$/.test(o.name)) hand=o; if (o.name==="head") head=o; });
-  const sl=slingshot(); hand.add(sl); sl.scale.setScalar(1.9); sl.rotation.set(0,0,0); sl.position.set(0,.04,0);
-  const slMeshes=[]; sl.traverse(o=>{ if (o.isMesh) slMeshes.push(o); });
-  const slFlat=new THREE.MeshBasicMaterial({ color:0x0000ff }), black=new THREE.MeshBasicMaterial({ color:0x000000 });
+  // keep only the hero's own body parts; its hat/helmet becomes the "own" layer; weapons and shields go
+  const meshes=[], own=[]; root.traverse(o=>{ if (o.isMesh||o.isSkinnedMesh){
+    if (!o.name.startsWith(prefix)||/Shield/.test(o.name)) o.visible=false;
+    else if (/_(Hat|Helmet)$/.test(o.name)) own.push(o); else meshes.push(o); } });
+  const lit=new Map(), flat=new Map(), depth=new THREE.MeshBasicMaterial({ colorWrite:false });
+  for (const m of [...meshes,...own]){ const L=m.material.clone(); L.map=tex.base; L.needsUpdate=true; lit.set(m,L); flat.set(m,new THREE.MeshBasicMaterial({ map:tex.mask })); m.material=L; }
+  const bone=n=>{ let b=null; root.traverse(o=>{ if (o.name===n) b=o; }); return b; };
+  const hand=bone("handslotr")||bone("handslot.r"), head=bone("head"), chest=bone("chest");
+  // measure the head and the torso in the bind pose (before any animation), to size and place the gear
+  const headM=meshes.find(m=>/_Head/.test(m.name)), bodyM=meshes.find(m=>/_Body$/.test(m.name)), capes=meshes.filter(m=>/_Cape$/.test(m.name));
+  const hb=boxOf(headM), bb=boxOf(bodyM), hs=new THREE.Vector3(), bs=new THREE.Vector3(); hb.getSize(hs); bb.getSize(bs);
+  const headTop=new THREE.Vector3((hb.min.x+hb.max.x)/2,hb.max.y+(fit.hatY||0),(hb.min.z+hb.max.z)/2+(fit.hatZ||0));
+  const chestMid=new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.max.y-bs.x*0.5+(fit.suitY||0),(bb.min.z+bb.max.z)/2);
+  // the gear, one group per layer: { name, groups, pre: meshes that hide it }
+  const layers=[];
+  for (const [id,mk] of Object.entries(ITEMS.hat)) layers.push({ name:"hat-"+id, groups:[wear(mk(),head,headTop,hs.x*0.86*(fit.hatS||1))], pre:meshes });
+  for (const [id,mk] of Object.entries(ITEMS.suit)) layers.push({ name:"suit-"+id, groups:[wear(mk(),chest,chestMid,bs.x*1.08*(fit.suitS||1))], pre:meshes.filter(m=>!capes.includes(m)) });
+  for (const [id,mk] of Object.entries(ITEMS.sling)){ const inner=mk(); inner.position.y=-0.15; const g=new THREE.Group(); g.add(inner); hand.add(g); g.scale.setScalar(1.9); layers.push({ name:"sling-"+id, groups:[g], pre:meshes }); }
+  if (own.length) layers.push({ name:"own", groups:own, pre:meshes, isOwn:true });
+  const showLayer=L=>{ for (const l of layers) for (const g of l.groups) g.visible=l===L; };
   const mixer=new THREE.AnimationMixer(root);
-  const cols=anims.reduce((a,b)=>a+b.n,0), atlas=document.createElement("canvas"), matlas=document.createElement("canvas");
-  atlas.width=matlas.width=cols*CELL; atlas.height=matlas.height=8*CELL; const ax=atlas.getContext("2d"), mx=matlas.getContext("2d");
+  const cols=anims.reduce((a,b)=>a+b.n,0), mkAtlas=()=>{ const c=document.createElement("canvas"); c.width=cols*CELL; c.height=8*CELL; return c; };
+  const atlas=mkAtlas(), matlas=mkAtlas(), ax=atlas.getContext("2d"), mx=matlas.getContext("2d");
+  for (const l of layers){ l.cv=mkAtlas(); l.cx=l.cv.getContext("2d"); if (l.isOwn){ l.mcv=mkAtlas(); l.mx=l.mcv.getContext("2d"); } }
   const v=new THREE.Vector3(), toPx=o=>{ o.getWorldPosition(v); v.project(cam); return [Math.round((v.x+1)/2*CELL), Math.round((1-v.y)/2*CELL)]; };
-  const meta={ cell:CELL, cols, origin:(()=>{ v.set(0,0,0).project(cam); return [Math.round((v.x+1)/2*CELL),Math.round((1-v.y)/2*CELL)]; })(), anims:{}, head:[], hand:[], texInfo:tex.info };
+  const camZ=o=>{ o.getWorldPosition(v); return v.applyMatrix4(cam.matrixWorldInverse).z; };
+  const meta={ cell:CELL, cols, origin:(()=>{ v.set(0,0,0).project(cam); return [Math.round((v.x+1)/2*CELL),Math.round((1-v.y)/2*CELL)]; })(), anims:{}, head:[], hand:[], front:[], layers:layers.map(l=>l.name), texInfo:tex.info };
   let col=0;
   for (const a of anims){
     const clip=gltf.animations.find(c=>c.name===a.clip); meta.anims[a.key]={ col, n:a.n, loop:!!a.loop, fps:a.fps||10 };
@@ -72,21 +82,48 @@ window.bake=async(url,texUrl,accentCells,skinCells,anims,prefix)=>{
       for (let d=0;d<8;d++){
         const ang=d*Math.PI/4, dx=Math.cos(ang), dy=Math.sin(ang); root.rotation.y=Math.atan2(dx,dy);
         mixer.setTime(t); root.updateMatrixWorld(true);
-        sl.visible=a.sling!==false;
-        for (const m of meshes) m.material=lit.get(m); for (const m of slMeshes) m.material=m.userData.ownMat||(m.userData.ownMat=m.material);
-        R.render(scene,cam); ax.drawImage(R.domElement,(col+f)*CELL,d*CELL);
-        for (const m of meshes) m.material=flat.get(m); for (const m of slMeshes) m.material=m.userData.slingPart==="wood"?slFlat:black;
-        R.render(scene,cam); mx.drawImage(R.domElement,(col+f)*CELL,d*CELL);
+        const X=(col+f)*CELL, Y=d*CELL;
+        // base + mask: the body alone
+        showLayer(null); for (const m of own) m.visible=false;
+        for (const m of meshes){ m.material=lit.get(m); m.renderOrder=0; } R.render(scene,cam); ax.drawImage(R.domElement,X,Y);
+        for (const m of meshes) m.material=flat.get(m); R.render(scene,cam); mx.drawImage(R.domElement,X,Y);
+        // each layer: the body writes depth only (drawn first), then the item in colour
+        for (const l of layers){
+          showLayer(l); for (const m of own) { m.visible=!!l.isOwn; m.material=lit.get(m); }
+          for (const m of meshes){ const p=l.pre.includes(m); m.visible=p; m.material=depth; m.renderOrder=-1; }
+          R.render(scene,cam); l.cx.drawImage(R.domElement,X,Y);
+          if (l.isOwn){ for (const m of own) m.material=flat.get(m); R.render(scene,cam); l.mx.drawImage(R.domElement,X,Y); for (const m of own) m.material=lit.get(m); }
+          for (const m of meshes){ m.visible=true; m.renderOrder=0; }
+        }
         (meta.head[d]||(meta.head[d]=[]))[col+f]=toPx(head); (meta.hand[d]||(meta.hand[d]=[]))[col+f]=toPx(hand);
+        (meta.front[d]||(meta.front[d]=[]))[col+f]=camZ(hand)>camZ(chest)?1:0;     // camera looks down -z: bigger z = nearer
       }
     }
     col+=a.n;
   }
   root.removeFromParent();
   // how tall the hero stands (idle, facing the camera): the game scales sprites by this
-  const bb=ax.getImageData(0,1*CELL,CELL,CELL).data; let top=CELL,bot=0; for (let y=0;y<CELL;y++) for (let xx=0;xx<CELL;xx++) if (bb[(y*CELL+xx)*4+3]>40){ top=Math.min(top,y); bot=Math.max(bot,y); }
+  const bbx=ax.getImageData(0,1*CELL,CELL,CELL).data; let top=CELL,bot=0; for (let y=0;y<CELL;y++) for (let xx=0;xx<CELL;xx++) if (bbx[(y*CELL+xx)*4+3]>40){ top=Math.min(top,y); bot=Math.max(bot,y); }
   meta.tall=bot-top;
-  return { png:atlas.toDataURL("image/webp",0.9), mask:matlas.toDataURL("image/png"), meta };
+  const layerOut={}; for (const l of layers){ layerOut[l.name]=l.cv.toDataURL("image/webp",l.isOwn?0.9:0.8); if (l.mcv) layerOut[l.name+"-mask"]=l.mcv.toDataURL("image/png"); }
+  return { png:atlas.toDataURL("image/webp",0.9), mask:matlas.toDataURL("image/png"), meta, layers:layerOut };
+};
+// shop pictures: each item on its own, lit and turned a little, one 160px cell each (cells in ITEMS order)
+window.icons=async()=>{
+  const C=160, list=[]; for (const [slot,o] of Object.entries(ITEMS)) for (const id of Object.keys(o)) list.push([slot,id]);
+  const r2=new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true }); r2.setSize(C,C); r2.outputColorSpace=THREE.SRGBColorSpace; r2.setClearColor(0,0);
+  const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x9aa6b4,1.6)); const l=new THREE.DirectionalLight(0xffffff,2.2); l.position.set(2,5,4); sc.add(l);
+  const cv=document.createElement("canvas"); cv.width=C*list.length; cv.height=C; const x=cv.getContext("2d");
+  list.forEach(([slot,id],i)=>{
+    const g=ITEMS[slot][id](); const wrap=new THREE.Group(); wrap.add(g);
+    const turn={ sling:[0.45,-0.75,-0.25], hat:[0.32,-0.6,0], suit:[0.22,-0.45,0], "suit:turtle":[0.22,Math.PI-0.6,0], "suit:cushion":[0.2,-0.3,0] };
+    wrap.rotation.set(...(turn[slot+":"+id]||turn[slot]));
+    sc.add(wrap); wrap.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(wrap), c=b.getCenter(new THREE.Vector3()), s=b.getSize(new THREE.Vector3()), h=Math.max(s.x,s.y)*0.6;
+    const cm=new THREE.OrthographicCamera(-h,h,h,-h,0.1,50); cm.position.set(c.x,c.y,c.z+10); cm.lookAt(c); cm.updateProjectionMatrix();
+    r2.render(sc,cm); x.drawImage(r2.domElement,i*C,0); wrap.removeFromParent();
+  });
+  return { png:cv.toDataURL("image/webp",0.92), meta:{ cell:C, items:list.map(([s,i])=>s+":"+i) } };
 };
 window.texInfo=async(texUrl)=>{ const img=new Image(); img.src=texUrl; await img.decode(); return (await prepTextures(img,[],[])).info; };
 window.ready=true;
