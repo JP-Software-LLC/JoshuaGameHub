@@ -18,7 +18,7 @@ function client(name){
 }
 // game id → the message that puts a player into a running game
 const KINDS={ cg:"start", math:"round", arrows:"round", rush:"go", hurdle:"go", hoops:"go", softball:"go", crossword:"go", stumble:"go", typing:"go", munch:"start",
-  bear:"start", memory:"start", cannons:"start", darts:"start", sky:"start", words:"start" };
+  bear:"start", duck:"start", memory:"start", cannons:"start", darts:"start", sky:"start", words:"start" };
 srv.stdout.on("data",async d=>{
   if (!/listening/.test(d)) return;
   const done=[];

@@ -8,6 +8,7 @@ fs.cpSync(path.join(root,"public"),out,{ recursive:true });
 fs.copyFileSync(path.join(root,"shared","sim.js"),path.join(out,"sim.js")); // pages load it as /sim.js or ../sim.js
 fs.copyFileSync(path.join(root,"shared","rush.js"),path.join(out,"rush.js"));
 fs.copyFileSync(path.join(root,"shared","bear.js"),path.join(out,"bear.js"));
+fs.copyFileSync(path.join(root,"shared","duck.js"),path.join(out,"duck.js"));
 fs.copyFileSync(path.join(root,"shared","munch.js"),path.join(out,"munch.js"));
 fs.copyFileSync(path.join(root,"shared","softball.js"),path.join(out,"softball.js"));
 fs.copyFileSync(path.join(root,"shared","crossword.js"),path.join(out,"crossword.js"));

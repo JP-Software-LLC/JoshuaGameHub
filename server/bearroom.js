@@ -12,7 +12,7 @@ const COUNTDOWN_MS=env("BEAR_COUNTDOWN_MS",3000);
 
 class BearRoom extends RoomBase {
   constructor(code, isPublic, bus, instanceId, onClose){
-    super(code, isPublic, bus, instanceId, onClose, "bear", MAX_PLAYERS);
+    super(code, isPublic, bus, instanceId, onClose, new.target.KIND, MAX_PLAYERS);
     this.players=new Map();   // pid -> {pid,cid,name,token,connected,color}
     this.nextPid=1; this.host=0; this.autoAt=0; this.game=null; this.timer=null;
   }
@@ -25,7 +25,7 @@ class BearRoom extends RoomBase {
   roster(){ return [...this.players.values()].map(p=>({ pid:p.pid, name:p.name, color:p.color, connected:p.connected })); }
 
   lobby(){
-    return this.send({ t:"lobby", game:"bear", code:this.code, pub:this.isPublic, state:this.state, max:MAX_PLAYERS,
+    return this.send({ t:"lobby", game:this.constructor.KIND, code:this.code, pub:this.isPublic, state:this.state, max:MAX_PLAYERS,
       host:this.host, teacher:this.teacher, autoIn:this.autoAt?Math.max(0,this.autoAt-Date.now()):0, players:this.roster() });
   }
   handle(msg){
@@ -64,7 +64,7 @@ class BearRoom extends RoomBase {
     }
     if (!this.host || !this.players.get(this.host)?.connected) this.host=p.pid;
     this.emptySince=0; this.saveSession(token);
-    this.send({ t:"joined", code:this.code, game:"bear", pid:p.pid },cid);
+    this.send({ t:"joined", code:this.code, game:this.constructor.KIND, pid:p.pid },cid);
     this.register(); this.lobby(); this.scheduleAuto();
     if (this.teacher && p.pid!==this.teacher) this.askIdentity(p);
     if (this.state==="playing" && this.game && !p.wait) this.send({ t:"start", players:this.roster().filter(q=>q.pid!==this.teacher), teacher:this.teacher, in:0 },cid);   // rejoin mid-game
@@ -81,7 +81,7 @@ class BearRoom extends RoomBase {
     clearTimeout(this.autoTimer); this.autoAt=0;
     for (const q of this.players.values()) q.wait=false;
     this.state="playing"; this.register(); this.lobby();
-    this.game=new BEAR.Game([...this.players.values()].filter(p=>p.pid!==this.teacher).map(p=>({ id:p.pid, name:p.name })));
+    this.game=new this.constructor.Game([...this.players.values()].filter(p=>p.pid!==this.teacher).map(p=>({ id:p.pid, name:p.name })));
     this.send({ t:"start", players:this.roster().filter(p=>p.pid!==this.teacher), teacher:this.teacher, in:COUNTDOWN_MS });
     this.send({ t:"s", s:this.game.snapshot(), e:[] });                         // show the spawn during the countdown
     this.goTimer=setTimeout(()=>{ this.timer=setInterval(()=>this.tick(),TICK_MS); },COUNTDOWN_MS);
@@ -104,4 +104,5 @@ class BearRoom extends RoomBase {
     this.register(); this.lobby(); this.scheduleAuto();
   }
 }
+BearRoom.KIND="bear"; BearRoom.Game=BEAR.Game;          // Duck Attack! (duckroom.js) swaps these
 module.exports={ BearRoom, MAX_PLAYERS };

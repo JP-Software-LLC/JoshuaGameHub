@@ -197,9 +197,9 @@ function resultsButton(m){
 }
 
 // ---------- teacher lobby screen: code · how to play · options · Start countdown · Close / Move
-const KIND_PATH={ math:"math-race", arrows:"arrow-blitz", hurdle:"hurdle-dash", rush:"rush-hour", bear:"bear-attack", memory:"memory-tiles", typing:"typing-cowboys", cannons:"star-cannons", darts:"dart-party", sky:"sky-climb", words:"word-rush", hoops:"mathsketball", munch:"marble-munch", softball:"softball-smarts", crossword:"crossword", stumble:"bumbling-stumbling-math", slime:"slime-quest" };
+const KIND_PATH={ math:"math-race", arrows:"arrow-blitz", hurdle:"hurdle-dash", rush:"rush-hour", bear:"bear-attack", duck:"duck-attack", memory:"memory-tiles", typing:"typing-cowboys", cannons:"star-cannons", darts:"dart-party", sky:"sky-climb", words:"word-rush", hoops:"mathsketball", munch:"marble-munch", softball:"softball-smarts", crossword:"crossword", stumble:"bumbling-stumbling-math", slime:"slime-quest" };
 const CATS=[["🧮 Math",[["math","Math Race"],["munch","Marble Munch"],["softball","Softball Smarts"],["hoops","Mathsketball"],["hurdle","Hurdle Dash"],["slime","Slime Quest"],["stumble","Bumbling Stumbling Math"]]],["🔤 Vocabulary",[["words","Word Rush"],["crossword","Vocab Crossword"]]],["⌨️ Typing",[["typing","Typing Cowboys"],["arrows","Arrow Blitz"]]],
-  ["🎉 Just for fun",[["memory","Memory Tiles"],["cannons","Star Cannons"],["darts","Dart Party"],["sky","Sky Climb"],["rush","Rush Hour"],["bear","Bear Attack!"]]]];
+  ["🎉 Just for fun",[["memory","Memory Tiles"],["cannons","Star Cannons"],["darts","Dart Party"],["sky","Sky Climb"],["rush","Rush Hour"],["bear","Bear Attack!"],["duck","Duck Attack!"]]]];
 const OPT_SEL=["#lMap","#lMode","#ckDigits","#custom","#lWords","#lQpv","#lLimit"];   // game option blocks moved onto this screen, in this order (Bumbling Stumbling Math map, Math Race / Bumbling Stumbling Math question type, digits, Word Rush word list, Stumble questions per veil + time limit)
 let tlOn=false;
 // the game's menu card becomes the teacher lobby: its title + tips stay, its buttons/name box hide, our block is added
@@ -333,6 +333,7 @@ const HOW={
   "hurdle-dash":"Tap ← → (or the big buttons) to run. At each hurdle, answer the sum to jump over it!",
   "rush-hour":"Steer your car with ← → (or tap left and right). Dodge the traffic and drive over the glowing boost strips!",
   "bear-attack":"Move with the arrow keys (or the joystick). When a red path shows up, get out of it before the bear charges!",
+  "duck-attack":"Move with the arrow keys (or the joystick). When red paths show up, get off them before the ducks charge! Every round one more duck joins.",
   "memory-tiles":"Look at the pictures, then they hide. Walk onto the tile that matches the picture at the top!",
   "typing-cowboys":"Type the word you see and press Space. Every right word makes your horse gallop!",
   "star-cannons":"Move your cannon with ← →. It fires by itself. Laser the asteroids and don't get squashed!",

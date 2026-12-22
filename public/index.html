@@ -510,6 +510,7 @@ const GAMES=[
   { id:"math-race", demo:true, teach:true, kind:"math", cat:"Brainy", title:"MATH RACE", path:"/math-race/", blurb:"One minute. Nothing but sums. No Enter key.", tags:["Up to 40","Online","Brainy"], thumb:"math" },
   { id:"rush-hour", demo:true, teach:true, kind:"rush", cat:"Racing", title:"RUSH HOUR", path:"/rush-hour/", blurb:"Weave through traffic. Hit the boost strips!", tags:["Up to 40","Online","Racing"], thumb:"rush" },
   { id:"bear-attack", demo:true, teach:true, kind:"bear", cat:"Party", title:"BEAR ATTACK!", path:"/bear-attack/", blurb:"Slippery ice, one grumpy bear. Last one on the ice wins!", tags:["Up to 40","Online","Party"], thumb:"bear" },
+  { id:"duck-attack", demo:true, teach:true, kind:"duck", cat:"Party", title:"DUCK ATTACK!", path:"/duck-attack/", blurb:"Giant ducks charge your lily pad, one more every round. Don't get booted into the pond!", tags:["Up to 40","Online","Party"], badge:"NEW", thumb:"duck" },
   { id:"mathsketball", demo:true, teach:true, kind:"hoops", cat:"Brainy", title:"MATHSKETBALL", path:"/mathsketball/", blurb:"Answer 3 sums, then shoot 3 hoops. First to 10 baskets!", tags:["Up to 40","Online","Brainy"], thumb:"hoops" },
   { id:"marble-munch", demo:true, teach:true, kind:"munch", cat:"Brainy", title:"MARBLE MUNCH", path:"/marble-munch/", blurb:"Mash Space to chomp marbles. Answer fast to keep them!", tags:["Up to 40","Online","Brainy"], thumb:"munch" },
   { id:"softball-smarts", demo:true, teach:true, kind:"softball", cat:"Brainy", title:"SOFTBALL SMARTS", path:"/softball-smarts/", blurb:"The pitch comes in slow motion. Answer before it reaches you!", tags:["Up to 40","Online","Brainy"], thumb:"softball" },
@@ -890,6 +891,29 @@ function bearThumb(){
   img.style.cssText="width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)";
   return img;
 }
+// Duck Attack! thumbnail: lily pad, two charging ducks, red paths, one player booted into the air
+function duckThumb(){
+  const sk=(x,y,c)=>`<g transform="translate(${x},${y})"><circle r="15" fill="${c}"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".45"/><circle cx="-4" cy="-1" r="4" fill="#fff"/><circle cx="5" cy="-1" r="4" fill="#fff"/><circle cx="-3" cy="-1" r="2" fill="#12403a"/><circle cx="6" cy="-1" r="2" fill="#12403a"/></g>`;
+  const duck=(x,y,a,b,w,h)=>`<g transform="translate(${x},${y}) rotate(${a})"><ellipse cx="4" cy="8" rx="40" ry="42" fill="#0b3b33" opacity=".25"/><path d="M-12 30 Q0 66 12 30z" fill="${w}"/><ellipse cy="8" rx="32" ry="36" fill="${b}"/><ellipse cx="-38" cy="8" rx="13" ry="25" transform="rotate(35 -38 8)" fill="${w}"/><ellipse cx="38" cy="8" rx="13" ry="25" transform="rotate(-35 38 8)" fill="${w}"/><path d="M-10 -36 Q-13 -58 0 -58 Q13 -58 10 -36z" fill="#f28c1b"/><circle cy="-23" r="21" fill="${h}"/><circle cx="-9" cy="-30" r="6" fill="#fff"/><circle cx="9" cy="-30" r="6" fill="#fff"/><circle cx="-9" cy="-32" r="3" fill="#b91c1c"/><circle cx="9" cy="-32" r="3" fill="#b91c1c"/><path d="M-17 -39 L-4 -35 M17 -39 L4 -35" stroke="#1d2b2a" stroke-width="3" stroke-linecap="round"/></g>`;
+  const veins=Array.from({length:14},(_,i)=>`<path d="M0 0 V-160" transform="rotate(${i*360/14})"/>`).join("");
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 380">
+    <defs><radialGradient id="p" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#a6e27a"/><stop offset="1" stop-color="#57ac45"/></radialGradient></defs>
+    <rect width="540" height="380" fill="#23899a"/>
+    <g stroke="rgba(255,255,255,.12)" stroke-width="2" fill="none"><path d="M0 40 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0"/><path d="M0 330 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0"/></g>
+    <circle cx="50" cy="300" r="26" fill="#5fb04c"/><circle cx="50" cy="300" r="9" fill="#ff9ecb"/><circle cx="500" cy="60" r="22" fill="#5fb04c"/>
+    <circle cx="272" cy="192" r="172" fill="#0b3b33" opacity=".35"/><circle cx="270" cy="182" r="168" fill="url(#p)"/>
+    <g transform="translate(270,182)" stroke="#def7b4" stroke-width="4" opacity=".55">${veins}</g>
+    <circle cx="270" cy="182" r="169" fill="none" stroke="#3f9140" stroke-width="10"/><circle cx="270" cy="181" r="170" fill="none" stroke="#b7ec8b" stroke-width="3"/>
+    <g fill="#ef4444" opacity=".55"><rect x="150" y="136" width="330" height="66" rx="33" transform="rotate(12 150 169)"/><rect x="60" y="237" width="330" height="66" rx="33" transform="rotate(-38 390 270)"/></g>
+    ${duck(196,172,102,"#ffd23f","#f2b01e","#ffe07a")}${duck(352,300,-52,"#ffffff","#dfe7ea","#ffffff")}
+    ${sk(290,66,"#8b5cf6")}${sk(180,282,"#22b8cf")}${sk(385,130,"#ff8a3d")}
+    <g transform="translate(455,96) rotate(40) scale(1.5)">${sk(0,0,"#ff5d73")}</g><path d="M340 190 Q400 110 436 104" stroke="#fff" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round" fill="none"/>
+    <text x="270" y="364" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial Black, sans-serif" font-weight="800" font-size="42" fill="#fff" stroke="#92400e" stroke-width="7" paint-order="stroke">DUCK ATTACK!</text>
+  </svg>`;
+  const img=new Image(); img.alt=""; img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  img.style.cssText="width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)";
+  return img;
+}
 const lib=$("lib");
 for (const g of GAMES){
   const el=document.createElement(g.soon?"div":"a");
@@ -902,6 +926,7 @@ for (const g of GAMES){
   if (g.thumb==="cg") el.querySelector(".thumb").prepend(thumbCanvas());
   if (g.thumb==="math") el.querySelector(".thumb").prepend(mathThumb());
   if (g.thumb==="rush") el.querySelector(".thumb").prepend(rushThumb());
+  if (g.thumb==="duck") el.querySelector(".thumb").prepend(duckThumb());
   if (g.thumb==="bear") el.querySelector(".thumb").prepend(bearThumb());
   if (g.thumb==="hurdle") el.querySelector(".thumb").prepend(hurdleThumb());
   if (g.thumb==="hoops") el.querySelector(".thumb").prepend(hoopsThumb());

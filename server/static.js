@@ -32,6 +32,7 @@ function serve(req,res){
   if (p==="/sim.js") file=path.join(ROOT,"shared","sim.js");
   else if (p==="/rush.js") file=path.join(ROOT,"shared","rush.js");
   else if (p==="/bear.js") file=path.join(ROOT,"shared","bear.js");
+  else if (p==="/duck.js") file=path.join(ROOT,"shared","duck.js");
   else if (p==="/munch.js") file=path.join(ROOT,"shared","munch.js");
   else if (p==="/softball.js") file=path.join(ROOT,"shared","softball.js");
   else if (p==="/crossword.js") file=path.join(ROOT,"shared","crossword.js");

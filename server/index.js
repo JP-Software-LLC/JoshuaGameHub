@@ -4,7 +4,7 @@
 // Client → server:  hello{name,token?} quick{game} create{game} join{code} leave{}
 //   Clean Getaway:   ready{v} input{d}        Math Race: start{} score{round,n}
 //   Rush Hour:       start{} pos{d,x} (~10/s) finish{time}
-//   Bear Attack!:    start{} in{x,y} (stick direction, on change)
+//   Bear/Duck Attack!: start{} in{x,y} (stick direction, on change)
 //   Math Race extras: mode{mode} (host, lobby) · teacher{} (private host becomes a non-playing teacher)
 //   Memory Tiles:    start{} tile{dx,dy} (server replies me{x,y} only to you)
 //   Arrow Blitz:     start{} score{round:1,n}   (Math Race room, one round)
@@ -28,6 +28,7 @@ const { Room }=require("./room");
 const { MathRoom }=require("./mathroom");
 const { RushRoom }=require("./rushroom");
 const { BearRoom }=require("./bearroom");
+const { DuckRoom }=require("./duckroom");
 const { HurdleRoom }=require("./hurdleroom");
 const { ArrowRoom }=require("./arrowroom");
 const { MemoryRoom }=require("./memoryroom");
@@ -43,7 +44,7 @@ const { SkyRoom }=require("./skyroom");
 const { WordRoom }=require("./wordroom");
 const { SlimeRoom }=require("./slimeroom");
 const { K }=require("./roombase");
-const KINDS={ cg:Room, math:MathRoom, rush:RushRoom, bear:BearRoom, hurdle:HurdleRoom, arrows:ArrowRoom, memory:MemoryRoom, typing:TypingRoom, cannons:CannonRoom, darts:DartRoom, sky:SkyRoom, words:WordRoom, hoops:HoopsRoom, munch:MunchRoom, softball:SoftballRoom, crossword:CrosswordRoom, stumble:StumbleRoom, slime:SlimeRoom };          // game id -> room class
+const KINDS={ cg:Room, math:MathRoom, rush:RushRoom, bear:BearRoom, duck:DuckRoom, hurdle:HurdleRoom, arrows:ArrowRoom, memory:MemoryRoom, typing:TypingRoom, cannons:CannonRoom, darts:DartRoom, sky:SkyRoom, words:WordRoom, hoops:HoopsRoom, munch:MunchRoom, softball:SoftballRoom, crossword:CrosswordRoom, stumble:StumbleRoom, slime:SlimeRoom };          // game id -> room class
 const { serveStatic }=require("./static");
 
 const PORT=process.env.PORT||8080;
