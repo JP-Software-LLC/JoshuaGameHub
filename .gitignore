@@ -6,3 +6,4 @@ PrivateChatResources/
 
 # raw art downloads (only the sprites we use are copied into public/)
 assets-src/
+__pycache__/

@@ -1,0 +1,2 @@
+/* Our own icons as a font (made by tools/icons/build.py). Every font stack on the site starts with "JGH Icons". */
+@font-face{font-family:"JGH Icons";src:url("/assets/icons.woff2?v=e4442a81") format("woff2");font-display:block;font-weight:1 1000;unicode-range:U+F100-F1FF}

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Teachers · JGH Admin</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
@@ -36,10 +37,10 @@ function draw(){
   $("tb").innerHTML=list.length?list.map(t=>`<tr>
     <td class="who"><b>${esc(t.display_name||"(no name yet)")}</b><span>${esc(t.email)}${t.google?" · Google":""}</span></td>
     <td class="left" style="min-width:140px">${esc(t.school||"—")}</td>
-    <td><span class="lv">Lv ${Castle.level(t.bricks).level}</span> <span class="zero">🧱 ${n(t.bricks)}</span></td>
+    <td><span class="lv">Lv ${Castle.level(t.bricks).level}</span> <span class="zero">\uF105 ${n(t.bricks)}</span></td>
     <td>${z(t.classes)}${t.shared?` <span class="zero">+${t.shared} shared</span>`:""}</td><td>${z(t.students)}</td><td>${z(t.games)}</td>
     <td>${t.last_game?ago(t.last_game):`<span class="zero">—</span>`}</td><td>${ago(t.created_at)}</td><td>${ago(t.last_login_at)}</td>
-    <td class="left">${t.locked?`<span class="tag" style="background:rgba(255,107,107,.15);color:var(--acc2)">🔒 locked</span> `:""}${t.must_change?`<span class="zero">temp password</span>`:t.has_password?`✅ password${t.has_recovery?"":" <span class='zero'>(no question)</span>"}`:t.google?"Google":`<span class="zero">⚠️ no password yet</span>`}</td>
+    <td class="left">${t.locked?`<span class="tag" style="background:rgba(255,107,107,.15);color:var(--acc2)">\uF121 locked</span> `:""}${t.must_change?`<span class="zero">temp password</span>`:t.has_password?`\uF11C password${t.has_recovery?"":" <span class='zero'>(no question)</span>"}`:t.google?"Google":`<span class="zero">\uF13D no password yet</span>`}</td>
     <td><div class="row" style="flex-wrap:nowrap"><button class="btn" data-id="${t.id}">View as</button><button class="btn ghost" data-m="${t.id}">Manage</button></div></td></tr>`).join("")
     :`<tr><td colspan="11">${TEACHERS.length?"No teacher matches that search.":"No teachers have signed up yet."}</td></tr>`;
   $("tb").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>viewAs(b.dataset.id,b));
@@ -61,7 +62,7 @@ function manage(t){
     <label for="mSchool">School</label><select id="mSchool" style="width:100%"><option value="">— none —</option>${sc.map(s=>`<option value="${esc(s.id)}" ${s.id===t.school_id?"selected":""}>${esc(s.name)}, ${esc(s.state)}</option>`).join("")}</select>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="mSave">Save changes</button></div>
     <label>Sign-in safety</label>
-    <p class="zero" style="margin:0 0 8px">${t.locked?"🔒 Locked after too many wrong passwords. ":""}${t.must_change?"Has a temporary password. ":t.has_password?"Has a password. ":"No password yet. "}${t.has_recovery?"Recovery question set.":"No recovery question."}</p>
+    <p class="zero" style="margin:0 0 8px">${t.locked?"\uF121 Locked after too many wrong passwords. ":""}${t.must_change?"Has a temporary password. ":t.has_password?"Has a password. ":"No password yet. "}${t.has_recovery?"Recovery question set.":"No recovery question."}</p>
     <div class="row">${t.locked?`<button class="btn ghost" id="mUnlock">Unlock</button>`:""}<button class="btn ghost" id="mTemp">Make a temporary password</button><button class="btn ghost" id="mOut">Sign out everywhere</button></div>
     <div id="mTempOut"></div>
     <label style="color:var(--acc2)">Delete account</label>
@@ -78,7 +79,7 @@ function manage(t){
   $("mTemp").onclick=()=>run($("mTemp"),async()=>{
     if ($("mTemp").dataset.sure!=="1"){ $("mTemp").dataset.sure="1"; $("mTemp").textContent="Sure? Their current password stops working"; return; }
     const r=await api(`/api/admin/teachers/${t.id}/temp-password`,"POST",{});
-    $("mTempOut").innerHTML=`<p style="margin:10px 0 0">Temporary password (shown once, give it to the teacher privately): <b style="font-family:ui-monospace,monospace;font-size:18px;user-select:all">${esc(r.password)}</b><br><span class="zero">They'll have to choose a new one when they sign in.</span></p>`;
+    $("mTempOut").innerHTML=`<p style="margin:10px 0 0">Temporary password (shown once, give it to the teacher privately): <b style="font-family:JGH Icons,ui-monospace,monospace;font-size:18px;user-select:all">${esc(r.password)}</b><br><span class="zero">They'll have to choose a new one when they sign in.</span></p>`;
     $("mTemp").textContent="Temporary password made ✓"; });
   $("mDelConf").oninput=()=>{ $("mDel").disabled=$("mDelConf").value.trim().toLowerCase()!==t.email.toLowerCase(); };
   $("mDel").onclick=()=>run($("mDel"),async()=>{ await api(`/api/admin/teachers/${t.id}`,"DELETE"); d.close(); load(); });

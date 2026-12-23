@@ -108,7 +108,7 @@ class RushRoom extends RoomBase {
   liveRows(){
     return this.racers().map(p=>({ pid:p.pid, name:p.name, fin:p.fin, d:p.d }))
       .sort((a,b)=>(a.fin==null)-(b.fin==null) || (a.fin!=null?a.fin-b.fin:b.d-a.d))
-      .map(r=>({ pid:r.pid, name:r.name, v:r.fin!=null?`🏁 ${Math.round(r.fin)}s`:`${Math.round(100*r.d/this.dist)}%` }));
+      .map(r=>({ pid:r.pid, name:r.name, v:r.fin!=null?`\uF116 ${Math.round(r.fin)}s`:`${Math.round(100*r.d/this.dist)}%` }));
   }
   goMsg(){ return { t:"go", seed:this.seed, dist:this.dist, digits:this.digits, mode:this.mode, teacher:this.teacher, players:this.roster().filter(p=>p.pid!==this.teacher) }; }
   startRace(){

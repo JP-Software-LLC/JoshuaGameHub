@@ -15,7 +15,7 @@ async function api(path,opts={}){
 
 // ---------- styles (self-contained, works on every game's theme)
 const css=`
-.ck-ov{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,22,.72);backdrop-filter:blur(4px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.ck-ov{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,22,.72);backdrop-filter:blur(4px);font-family:JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif}
 .ck-card{width:min(440px,100%);background:#fff;color:#16202e;border-radius:20px;padding:22px 22px 18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);animation:ckpop .3s cubic-bezier(.2,1.4,.4,1)}
 @keyframes ckpop{from{transform:scale(.92);opacity:0}}
 .ck-card h3{margin:0 0 4px;font-size:22px}
@@ -34,20 +34,20 @@ const css=`
 .ck-cls:hover{border-color:#3b82f6}
 .ck-cls small{color:#5a6676;font-weight:500}
 .ck-res{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:12px;background:#fff;color:#16202e;border-radius:16px;padding:12px 12px 12px 18px;
-  box-shadow:0 18px 40px -10px rgba(0,0,0,.55);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;animation:ckpop .35s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 24px)}
+  box-shadow:0 18px 40px -10px rgba(0,0,0,.55);font-family:JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif;animation:ckpop .35s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 24px)}
 .ck-res b{display:block;font-size:15px}
 .ck-res span{font-size:13px;color:#5a6676}
 .ck-res a{text-decoration:none;white-space:nowrap}
 .ck-x{background:none;border:0;font-size:18px;color:#8a95a5;cursor:pointer;padding:4px}
 .ck-banner{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9997;display:flex;align-items:center;gap:14px;padding:14px 24px;border-radius:20px;
-  background:#fff;color:#16202e;box-shadow:0 20px 50px -12px rgba(0,0,0,.6);font:700 20px system-ui,-apple-system,"Segoe UI",sans-serif;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
+  background:#fff;color:#16202e;box-shadow:0 20px 50px -12px rgba(0,0,0,.6);font:700 20px JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
 .ck-banner b{font-size:40px;line-height:1;color:#e5484d;min-width:1.2ch}
 .ck-banner small{display:block;font-size:14px;font-weight:600;color:#5a6676}
 .ck-banner.ok{background:#e9fbef;top:auto;bottom:16px}
 .ck-board{position:fixed;right:12px;top:66px;z-index:9996;width:min(270px,40vw);background:rgba(13,16,24,.9);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:16px;
-  padding:12px 14px;font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
-.ck-board .cd{font:800 13px system-ui,sans-serif;color:#aab4c4;letter-spacing:.5px;text-transform:uppercase}
-.ck-board .cd b{display:block;font:800 40px/1.05 ui-monospace,"JetBrains Mono",monospace;letter-spacing:6px;color:#f2c94c}
+  padding:12px 14px;font:600 15px JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
+.ck-board .cd{font:800 13px JGH Icons,system-ui,sans-serif;color:#aab4c4;letter-spacing:.5px;text-transform:uppercase}
+.ck-board .cd b{display:block;font:800 40px/1.05 JGH Icons,ui-monospace,"JetBrains Mono",monospace;letter-spacing:6px;color:#f2c94c}
 .ck-board .cd span{display:block;font-size:11px;text-transform:none;letter-spacing:0;color:#8f98a8;margin-top:2px}
 .ck-board ol{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:4px}
 .ck-board li{display:flex;justify-content:space-between;gap:10px}
@@ -56,11 +56,11 @@ const css=`
 .ck-board .more{color:#8f98a8;font-size:13px;font-weight:500}
 .ck-board .hide{all:unset;cursor:pointer;float:right;color:#8f98a8;font-size:12px}
 .ck-board.min ol,.ck-board.min .cd span{display:none}
-.ck-me{position:fixed;left:12px;bottom:12px;z-index:9996;background:rgba(13,16,24,.88);color:#fff;border-radius:14px;padding:8px 14px;font:700 15px system-ui,-apple-system,"Segoe UI",sans-serif;
+.ck-me{position:fixed;left:12px;bottom:12px;z-index:9996;background:rgba(13,16,24,.88);color:#fff;border-radius:14px;padding:8px 14px;font:700 15px JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif;
   border:1px solid rgba(255,255,255,.18);pointer-events:none}
 .ck-me span{color:#f2c94c}
 .ck-sm{position:fixed;inset:var(--jgh-h,58px) 0 0 0;z-index:2147482000;overflow:auto;display:flex;align-items:safe center;justify-content:center;padding:18px;
-  background:radial-gradient(900px 500px at 50% 0%,#24325a,#0b0f1a 70%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+  background:radial-gradient(900px 500px at 50% 0%,#24325a,#0b0f1a 70%);font-family:JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
 .ck-sm[hidden]{display:none}
 .ck-who{margin:0;text-align:center;font-weight:700;opacity:.85}.ck-who a{color:inherit;text-decoration:underline}
 .ck-sm .in{width:min(640px,100%);display:flex;flex-direction:column;gap:16px}
@@ -72,27 +72,27 @@ const css=`
 .ck-sm .big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .ck-sm .join{background:#58c27d;color:#08240f;flex:0 0 auto}
 .ck-sm .make{background:#5aa9e6;color:#061a2b}
-.ck-sm .code{flex:1;min-width:0;border:4px solid #58c27d;border-radius:18px;background:#fff;color:#16202e;font:800 34px ui-monospace,"JetBrains Mono",monospace;letter-spacing:10px;text-align:center;text-transform:uppercase;padding:10px;outline:none}
+.ck-sm .code{flex:1;min-width:0;border:4px solid #58c27d;border-radius:18px;background:#fff;color:#16202e;font:800 34px JGH Icons,ui-monospace,"JetBrains Mono",monospace;letter-spacing:10px;text-align:center;text-transform:uppercase;padding:10px;outline:none}
 .ck-sm .code::placeholder{color:#c3cad6;letter-spacing:6px}
 .ck-sm .quick{all:unset;cursor:pointer;align-self:center;color:#cfd7e6;font-size:16px;font-weight:700;padding:10px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.2)}
 .ck-sm .quick:hover{border-color:rgba(255,255,255,.5)}
 .ck-sm .err{color:#ffb3b3;font-weight:700;min-height:1.3em;margin:0;text-align:center;font-size:17px}
 @media (max-width:560px){ .ck-sm .jr{flex-direction:column} .ck-sm .big{font-size:22px} }
-.ck-dig{display:flex;flex-direction:column;gap:6px;margin:4px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.ck-dig{display:flex;flex-direction:column;gap:6px;margin:4px 0;font-family:JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif}
 .ck-dig>span{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.75}
 .ck-dig>div{display:flex;gap:6px;flex-wrap:wrap}
 .ck-dig button{appearance:none;border:2px solid rgba(127,140,160,.45);background:rgba(127,140,160,.12);color:inherit;border-radius:10px;padding:8px 12px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
 .ck-dig button.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
 .ck-dig button:disabled{cursor:default;opacity:.6}.ck-dig button.on:disabled{opacity:1}
-.ck-full{position:fixed;inset:0;z-index:9999;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#0b0d12;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.ck-full{position:fixed;inset:0;z-index:9999;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#0b0d12;color:#fff;font-family:JGH Icons,system-ui,-apple-system,"Segoe UI",sans-serif}
 .ck-full .ck-in{width:min(680px,100%);display:flex;flex-direction:column}
 .ck-full h3{margin:0 0 4vh;text-align:center;font-size:clamp(30px,5.4vw,52px);line-height:1.15}
 .ck-full p{margin:0 0 4vh;text-align:center;font-size:clamp(22px,3.6vw,32px);color:#c9d3e3}
 .ck-full label{font-weight:800;font-size:clamp(22px,3.6vw,32px);margin:0 0 10px}
-.ck-full input{font:700 clamp(24px,4.4vw,38px) system-ui,sans-serif;padding:18px 20px;border-radius:20px;border:4px solid #2b3550;background:#fff;color:#10131b;outline:none;margin-bottom:28px;width:100%;min-width:0}
+.ck-full input{font:700 clamp(24px,4.4vw,38px) JGH Icons,system-ui,sans-serif;padding:18px 20px;border-radius:20px;border:4px solid #2b3550;background:#fff;color:#10131b;outline:none;margin-bottom:28px;width:100%;min-width:0}
 .ck-full input:focus{border-color:#58c27d;box-shadow:0 0 0 8px rgba(88,194,125,.25)}
 .ck-full input::placeholder{color:#c3c9d3}
-.ck-full .ck-go{appearance:none;border:0;cursor:pointer;border-radius:20px;background:#58c27d;color:#08240f;font:800 clamp(28px,4.6vw,40px) system-ui,sans-serif;padding:22px;box-shadow:0 5px 0 #2f7d4a;width:100%}
+.ck-full .ck-go{appearance:none;border:0;cursor:pointer;border-radius:20px;background:#58c27d;color:#08240f;font:800 clamp(28px,4.6vw,40px) JGH Icons,system-ui,sans-serif;padding:22px;box-shadow:0 5px 0 #2f7d4a;width:100%}
 .ck-full .ck-go:disabled{opacity:.6}
 .ck-full .ck-alt{appearance:none;border:0;background:none;color:#aab6cf;font-size:22px;margin-top:22px;cursor:pointer;text-decoration:underline}
 .ck-full .ck-err{text-align:center;font-weight:700;color:#ffb3b3;font-size:clamp(18px,2.6vw,24px);min-height:1.4em;margin:0 0 12px}
@@ -124,7 +124,7 @@ body.ck-teach .ck-hid{display:none!important}
 .ck-tl .tlm button{display:block;width:100%;text-align:left;appearance:none;cursor:pointer;border-radius:10px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font-weight:600;font-size:14px;padding:8px 10px;margin-bottom:6px}
 .ck-tl .tlm button:hover{border-color:#2fa65a}
 @media (max-width:520px){ .ck-tl .tlr{grid-template-columns:1fr} }
-.ck-toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9998;background:#16202e;color:#fff;border-radius:999px;padding:8px 16px;font:600 14px system-ui,sans-serif;animation:ckpop .3s}`;
+.ck-toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9998;background:#16202e;color:#fff;border-radius:999px;padding:8px 16px;font:600 14px JGH Icons,system-ui,sans-serif;animation:ckpop .3s}`;
 const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
 function overlay(html){ close(); const o=document.createElement("div"); o.className="ck-ov"; o.id="ckOv"; o.innerHTML=`<div class="ck-card">${html}</div>`; document.body.appendChild(o); return o; }
 function close(){ const o=document.getElementById("ckOv"); if (o) o.remove(); }
@@ -140,7 +140,7 @@ function askStudent(known,error){
   const mine=profile();
   if (mine && !error && (MODE==="student" || (known && known.first===mine.first && known.last===mine.last))) return send(mine);   // signed in on the student hub: no questions
   if (mine && !error){
-    const o=full(`<h3>Is this you? 👋</h3><p><b>${esc(mine.first)}${mine.last?" "+esc(mine.last)+".":""}</b><br>playing as <b>${esc(mine.nick)}</b></p>
+    const o=full(`<h3>Is this you? \uF131</h3><p><b>${esc(mine.first)}${mine.last?" "+esc(mine.last)+".":""}</b><br>playing as <b>${esc(mine.nick)}</b></p>
       <button class="ck-go" id="ckYes">Yes, that's me</button><button class="ck-alt" id="ckNo">No, sign in</button>`);
     o.querySelector("#ckYes").onclick=()=>send(mine);
     o.querySelector("#ckNo").onclick=()=>{ store.set("jgh_student",null); askStudent(null); };
@@ -174,7 +174,7 @@ async function beginTeacher(go){
   let classes;
   try{ classes=(await api("/api/classes")).classes; }
   catch(e){ if (e.status===401) store.set("jgh_auth",null); return go(); }
-  const o=overlay(`<h3>🍎 Which class is playing?</h3><p>Results will save to this class automatically.</p>
+  const o=overlay(`<h3>\uF100 Which class is playing?</h3><p>Results will save to this class automatically.</p>
     <div class="ck-list">${classes.map(c=>`<div class="ck-cls" data-id="${c.id}">${esc(c.name)}<small>${c.students} students${c.role==="coteacher"?" · co-teacher":""}</small></div>`).join("")||`<p>You don't have a class yet. Make one:</p>`}</div>
     <div class="ck-row"><div class="ck-f" style="margin:0"><input id="ckNew" maxlength="60" placeholder="New class name (e.g. 5B Maths)"></div><button class="ck-btn alt" id="ckAdd">Add</button></div>
     <p style="margin:12px 0 0;text-align:center"><a href="#" id="ckSkip" style="color:#5a6676;font-size:14px">Play without saving results</a></p>`);
@@ -190,7 +190,7 @@ function resultsButton(m){
   document.querySelectorAll(".ck-res").forEach(x=>x.remove());
   const href=m.sessionId?`/teacher/#session/${m.sessionId}`:`/teacher/?claim=${encodeURIComponent(m.claim)}`;
   const d=document.createElement("div"); d.className="ck-res";
-  d.innerHTML=`<div><b>📊 Class results are ready</b><span>${m.sessionId?`Saved to your class.${m.bricks?` 🧱 +${Number(m.bricks).toLocaleString()} bricks for your castle!`:""}${m.won?` 🏆 You won ${esc(m.won)}!`:""}`:"Create a free teacher account to keep them (and earn castle bricks)."}</span></div>
+  d.innerHTML=`<div><b>\uF10C Class results are ready</b><span>${m.sessionId?`Saved to your class.${m.bricks?` \uF105 +${Number(m.bricks).toLocaleString()} bricks for your castle!`:""}${m.won?` \uF101 You won ${esc(m.won)}!`:""}`:"Create a free teacher account to keep them (and earn castle bricks)."}</span></div>
     <a class="ck-btn" href="${href}" target="_blank" rel="noopener">See class results</a><button class="ck-x" aria-label="Close">✕</button>`;
   d.querySelector(".ck-x").onclick=()=>d.remove();
   document.body.appendChild(d);
@@ -198,8 +198,8 @@ function resultsButton(m){
 
 // ---------- teacher lobby screen: code · how to play · options · Start countdown · Close / Move
 const KIND_PATH={ math:"math-race", arrows:"arrow-blitz", hurdle:"hurdle-dash", rush:"rush-hour", bear:"bear-attack", duck:"duck-attack", memory:"memory-tiles", typing:"typing-cowboys", cannons:"star-cannons", darts:"dart-party", sky:"sky-climb", words:"word-rush", hoops:"mathsketball", munch:"marble-munch", softball:"softball-smarts", crossword:"crossword", stumble:"bumbling-stumbling-math", slime:"slime-quest" };
-const CATS=[["🧮 Math",[["math","Math Race"],["munch","Marble Munch"],["softball","Softball Smarts"],["hoops","Mathsketball"],["hurdle","Hurdle Dash"],["slime","Slime Quest"],["stumble","Bumbling Stumbling Math"]]],["🔤 Vocabulary",[["words","Word Rush"],["crossword","Vocab Crossword"]]],["⌨️ Typing",[["typing","Typing Cowboys"],["arrows","Arrow Blitz"]]],
-  ["🎉 Just for fun",[["memory","Memory Tiles"],["cannons","Star Cannons"],["darts","Dart Party"],["sky","Sky Climb"],["rush","Rush Hour"],["bear","Bear Attack!"],["duck","Duck Attack!"]]]];
+const CATS=[["\uF10F Math",[["math","Math Race"],["munch","Marble Munch"],["softball","Softball Smarts"],["hoops","Mathsketball"],["hurdle","Hurdle Dash"],["slime","Slime Quest"],["stumble","Bumbling Stumbling Math"]]],["\uF11D Vocabulary",[["words","Word Rush"],["crossword","Vocab Crossword"]]],["\uF123 Typing",[["typing","Typing Cowboys"],["arrows","Arrow Blitz"]]],
+  ["\uF104 Just for fun",[["memory","Memory Tiles"],["cannons","Star Cannons"],["darts","Dart Party"],["sky","Sky Climb"],["rush","Rush Hour"],["bear","Bear Attack!"],["duck","Duck Attack!"]]]];
 const OPT_SEL=["#lMap","#lMode","#ckDigits","#custom","#lWords","#lQpv","#lLimit"];   // game option blocks moved onto this screen, in this order (Bumbling Stumbling Math map, Math Race / Bumbling Stumbling Math question type, digits, Word Rush word list, Stumble questions per veil + time limit)
 let tlOn=false;
 // the game's menu card becomes the teacher lobby: its title + tips stay, its buttons/name box hide, our block is added
@@ -248,7 +248,7 @@ function teacherLobby(L){
   o.querySelector("#ckTLOpt").hidden=!opts.children.length;
   o.querySelector("#ckTLCode").textContent=L.code||"----";
   const kids=(L.players||[]).filter(p=>p.pid!==L.teacher);
-  o.querySelector("#ckTLWho").innerHTML=kids.length?`<b>${kids.length} joined</b><br>${kids.map(p=>`<i>${p.pending||!p.name?"⏳ Joining…":esc(p.name)}<button type="button" class="tlx" data-pid="${p.pid}" title="Remove ${esc(p.name||"this player")}" aria-label="Remove ${esc(p.name||"this player")}">✕</button></i>`).join("")}<br><small>Tap ✕ to remove a player (a rude name, someone not in your class). They can't rejoin this game.</small>`:"Waiting for students to join…";
+  o.querySelector("#ckTLWho").innerHTML=kids.length?`<b>${kids.length} joined</b><br>${kids.map(p=>`<i>${p.pending||!p.name?"\uF12A Joining…":esc(p.name)}<button type="button" class="tlx" data-pid="${p.pid}" title="Remove ${esc(p.name||"this player")}" aria-label="Remove ${esc(p.name||"this player")}">✕</button></i>`).join("")}<br><small>Tap ✕ to remove a player (a rude name, someone not in your class). They can't rejoin this game.</small>`:"Waiting for students to join…";
   const go=o.querySelector("#ckTLGo");
   if (L.closeIn>0){ const s=Math.max(0,Math.ceil((L.closeIn-(performance.now()-L.at))/1000)); go.innerHTML=`Starting in ${s}…<small>Press again to start right now</small>`; }
   else go.textContent="Start countdown";
@@ -287,7 +287,7 @@ function onLobby(L){
     tick(); cdTimer=setInterval(tick,200); return;
   }
   if (student && L.state==="lobby"){ const mine=(L.players||[]).find(p=>p.pid===me.pid);
-    if (mine && !mine.pending) el("ckCount","ck-banner ok").innerHTML=`<div>✅ You're in, ${esc(mine.name)}!<small>Waiting for your teacher to press Start.</small></div>`; }
+    if (mine && !mine.pending) el("ckCount","ck-banner ok").innerHTML=`<div>\uF11C You're in, ${esc(mine.name)}!<small>Waiting for your teacher to press Start.</small></div>`; }
   if (L.state==="playing" && !L.teacher && !L.pub && L.code) el("ckCode","ck-me").innerHTML=`Room <span>${esc(L.code)}</span> · friends can join`;
   if (L.state==="playing" && iTeach && !document.getElementById("ckBoard")) onBoard({ code:L.code, rows:[] });
   digitPicker(L);

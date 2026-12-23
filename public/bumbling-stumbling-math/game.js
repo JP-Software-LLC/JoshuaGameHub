@@ -102,7 +102,7 @@ function raceSecs(){ return Math.max(0,(performance.now()-G.startAt)/1000); }
 function onWorldEvent(e,pid,st){
   if (pid===G.me){
     if (e==="veil"){ openQuiz(st&&st.quiz!=null?st.quiz:0); }
-    else if (e==="flag"){ toast("🚩 Checkpoint"); }
+    else if (e==="flag"){ toast("\uF154 Checkpoint"); }
     else if (e==="checkpoint"){ flash("CHECKPOINT!"); }
     else if (e==="fall"){ flash("WHOOPS!"); if (navigator.vibrate) navigator.vibrate(60); }
     else if (e==="hit"){ flash(HIT_WORDS[(G.hitN=(G.hitN||0)+1)%HIT_WORDS.length],"hit"); if (navigator.vibrate) navigator.vibrate(40); }
@@ -111,7 +111,7 @@ function onWorldEvent(e,pid,st){
     else if (e==="finish") onFinish();
     return;
   }
-  if (G.mode==="solo" && e==="finish" && !G.botFin.has(pid)){ G.botFin.set(pid,raceSecs()); if (!DEMO) toast(`🏁 ${G.players.get(pid)?.name} finished!`); }
+  if (G.mode==="solo" && e==="finish" && !G.botFin.has(pid)){ G.botFin.set(pid,raceSecs()); if (!DEMO) toast(`\uF116 ${G.players.get(pid)?.name} finished!`); }
 }
 
 // ============================================================
@@ -130,7 +130,7 @@ function openQuiz(k){
   Object.assign(Q,{ on:true, k, got:0, need:G.qpv });
   for (const h of ["u","d","l","r","j"]) held.delete(h);
   const qc=$("qc"); qc.className="qc"; void qc.offsetWidth;           // replay the pop-in
-  $("qVeil").textContent=`🔷 MATH VEIL ${k+1}`;
+  $("qVeil").textContent=`\uF112 MATH VEIL ${k+1}`;
   $("quiz").classList.add("on");
   newQuestion();
 }
@@ -214,12 +214,12 @@ function hud(now){
   const all=standings();
   const left=G.limitEnd?Math.max(0,(G.limitEnd-now)/1000):null;
   const rt=G.finishT!=null?G.finishT:Math.max(0,(now-G.startAt)/1000);
-  $("clock").innerHTML=fmt(rt)+(left!=null?`<small>⏱ ${fmtS(left)} left</small>`:"");
+  $("clock").innerHTML=fmt(rt)+(left!=null?`<small>\uF108 ${fmtS(left)} left</small>`:"");
   if (G.teacher){ teacherBoard(all,now,left); return; }
   const place=all.findIndex(a=>a.pid===G.me)+1, suf=(place%100>10&&place%100<14)?"th":["th","st","nd","rd"][place%10]||"th";
   $("place").innerHTML=`${place}<sup style="font-size:.45em">${suf}</sup><small>/ ${all.length}</small>`;
-  const f=WORLD.me?WORLD.me.st.falls:0; $("fallsN").textContent=`💥 ${f} fall${f===1?"":"s"}`;
-  const nv=(G.map.veils||[]).length; $("veilsN").textContent=nv?`🔷 ${G.veils.size} / ${nv}`:""; $("veilsN").style.display=nv?"":"none";
+  const f=WORLD.me?WORLD.me.st.falls:0; $("fallsN").textContent=`\uF103 ${f} fall${f===1?"":"s"}`;
+  const nv=(G.map.veils||[]).length; $("veilsN").textContent=nv?`\uF112 ${G.veils.size} / ${nv}`:""; $("veilsN").style.display=nv?"":"none";
   $("dots").innerHTML=all.map(a=>{ const pl=G.players.get(a.pid); return `<i class="dot ${a.pid===G.me?"me":""}" style="left:calc((100% - 22px) * ${Math.max(0,Math.min(1,a.d/G.dist)).toFixed(4)});background:${pcol(pl?.color??0)}"></i>`; }).join("");
 }
 
@@ -256,7 +256,7 @@ function onFinish(){
   const falls=WORLD.me.st.falls;
   if (G.mode==="online") Net.send({ t:"finish", time:Math.round(G.finishT*100)/100, extra:falls });
   $("dTime").textContent=fmt(G.finishT);
-  $("dNote").textContent=`💥 ${falls} fall${falls===1?"":"s"} · ✅ ${G.right} right answer${G.right===1?"":"s"} · `+(G.mode==="solo"?"nice running!":"waiting for the others…");
+  $("dNote").textContent=`\uF103 ${falls} fall${falls===1?"":"s"} · \uF11C ${G.right} right answer${G.right===1?"":"s"} · `+(G.mode==="solo"?"nice running!":"waiting for the others…");
   $("done").classList.add("on"); flash("FINISH!"); confetti();
   if (G.mode==="solo") setTimeout(soloResults,2600);
 }
@@ -290,9 +290,9 @@ function showResults(rank){
   G.resultShown=true; endTeacher(); closeQuiz();
   if (!rank.length){ show(G.mode==="solo"?"menu":"lobby"); return; }
   const w=rank[0], n=topCount(rank.length), best=w.time;
-  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">🏆</div><div class="t">${w.pid===G.me?"You won the race!":"Race champion!"}</div><h2>${esc(w.name)}</h2>`+(G.map&&G.map.name?`<div class="mp">🗺️ ${esc(G.map.name)}</div>`:"");
+  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">\uF101</div><div class="t">${w.pid===G.me?"You won the race!":"Race champion!"}</div><h2>${esc(w.name)}</h2>`+(G.map&&G.map.name?`<div class="mp">\uF132 ${esc(G.map.name)}</div>`:"");
   const line=(e,i)=>`<div class="line ${i===0?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${i+1}</span><i style="background:${pcol(e.color)}">${e.color+1}</i>
-    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl">${e.extra!=null?`💥 ${e.extra} fall${e.extra===1?"":"s"}`:""}</span><span class="tm">${e.time!=null?fmt(e.time):Math.round(100*Math.max(0,e.d||0)/G.dist)+"%"}</span></div>`;
+    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl">${e.extra!=null?`\uF103 ${e.extra} fall${e.extra===1?"":"s"}`:""}</span><span class="tm">${e.time!=null?fmt(e.time):Math.round(100*Math.max(0,e.d||0)/G.dist)+"%"}</span></div>`;
   $("rBoard").innerHTML=rank.slice(0,n).map(line).join("");
   const mi=rank.findIndex(e=>e.pid===G.me);
   $("rYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].time!=null?fmt(rank[mi].time)+" (+"+(rank[mi].time-best).toFixed(1)+"s)":"didn't finish"}</span>`:"";
@@ -346,7 +346,7 @@ function onNet(m){
       break; }
     case "addp": if (m.p){ G.players.set(m.p.pid,m.p); if (WORLD) WORLD.setPlayer(m.p); } break;   // a classmate joined mid-race
     case "ps": if (G.mode==="online" && WORLD && WORLD.mode==="race") WORLD.pushSnap(m.p); break;
-    case "fin": if (m.pid!==Net.pid){ G.finished.set(m.pid,m.time); const pl=G.players.get(m.pid); if (pl && screen==="race" && !G.teacher) toast(`🏁 ${pl.name} finished!`); } break;
+    case "fin": if (m.pid!==Net.pid){ G.finished.set(m.pid,m.time); const pl=G.players.get(m.pid); if (pl && screen==="race" && !G.teacher) toast(`\uF116 ${pl.name} finished!`); } break;
     case "results": if (G.mode==="online") showResults(m.rank); break;
     case "error": Net.code=null; show("menu"); err(m.msg||"Something went wrong."); break;
   }
@@ -426,24 +426,24 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   $("lCount").textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play. The race ends when 60% of the class has finished (or at the time limit).":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play. The race ends when 60% of the class has finished (or at the time limit).":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 $("bTeacher").onclick=()=>(window.ClassKit?ClassKit.beginTeacher:(go=>go()))(()=>{ Net.wantTeacher=true; goOnline({ t:"create", game:"stumble" }); });
 function teacherBoard(all,now,left){
   const tb=$("tBoard");
   if (!tb.dataset.init){ tb.dataset.init=1;       // built once so the End button never re-renders under the mouse
-    tb.innerHTML=`<h3>🍎 CLASS VIEW · LIVE</h3><div class="tt" id="tbT"></div><ol id="tbList"></ol><div class="more" id="tbMore"></div><button class="btn" type="button" id="bEnd">End game</button>`;
+    tb.innerHTML=`<h3>\uF100 CLASS VIEW · LIVE</h3><div class="tt" id="tbT"></div><ol id="tbList"></ol><div class="more" id="tbMore"></div><button class="btn" type="button" id="bEnd">End game</button>`;
     $("bEnd").onclick=()=>{ if (confirm("End the race now? Everyone gets their results.")) Net.send({ t:"end" }); }; }
   const pre=now<G.startAt, n=topCount(all.length), done=all.filter(a=>a.fin).length, need=Math.ceil(T.endFrac*all.length);
   const rest=all.length-Math.min(n,all.length);
-  $("tbT").innerHTML=`${pre?"Get ready… "+Math.ceil((G.startAt-now)/1000):fmt(Math.max(0,(now-G.startAt)/1000))}<small>${done} of ${all.length} finished${all.length?` · ends at ${need}`:""}${left!=null?` · ⏱ ${fmtS(left)} left`:""}</small>`;
+  $("tbT").innerHTML=`${pre?"Get ready… "+Math.ceil((G.startAt-now)/1000):fmt(Math.max(0,(now-G.startAt)/1000))}<small>${done} of ${all.length} finished${all.length?` · ends at ${need}`:""}${left!=null?` · \uF108 ${fmtS(left)} left`:""}</small>`;
   $("tbList").innerHTML=all.slice(0,n).map((a,i)=>{ const p=G.players.get(a.pid); return `<li><span style="color:var(--ink2)">${i+1}</span><span class="n"><i style="background:${pcol(p?.color??0)}"></i>${esc(p?.name||"…")}</span><span class="v">${a.fin&&a.ft!=null?fmt(a.ft).replace(/\.\d$/,""):veilTag(a)+Math.round(100*Math.max(0,a.d)/G.dist)+"%"}</span></li>`; }).join("");
   $("tbMore").textContent=rest>0?`+ ${rest} more running`:""; $("tbMore").style.display=rest>0?"":"none";
 }
-// veils behind a racer (from their distance) for the teacher board: "🔷3 · 41%"
-function veilTag(a){ const v=G.map.veils||[]; if (!v.length) return ""; return `<b class="vt">🔷${v.filter(d=>a.d>d+0.3).length}</b> `; }
+// veils behind a racer (from their distance) for the teacher board: "gem3 · 41%"
+function veilTag(a){ const v=G.map.veils||[]; if (!v.length) return ""; return `<b class="vt">\uF112${v.filter(d=>a.d>d+0.3).length}</b> `; }
 function endTeacher(){ $("tBoard").classList.remove("on"); }
 
 function exitGame(){

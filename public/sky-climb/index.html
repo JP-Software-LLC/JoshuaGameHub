@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Sky Climb · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#4aa8e8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{ --ink:#1f2a44; --ink2:#5b6987; --sky:#4aa8e8; --sun:#ffc93c; --pink:#ff6f91; --pink2:#c2456a; --teal:#18b8a8; --teal2:#0c7d72; --f:"Baloo 2",system-ui,sans-serif; }
+  :root{ --ink:#1f2a44; --ink2:#5b6987; --sky:#4aa8e8; --sun:#ffc93c; --pink:#ff6f91; --pink2:#c2456a; --teal:#18b8a8; --teal2:#0c7d72; --f:JGH Icons,"Baloo 2",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
   button,input{font-family:inherit}
@@ -98,10 +99,10 @@
   <div class="hbox" id="clock">0:00</div>
   <div id="prog"><div class="flag"></div><div id="dots"></div></div>
   <div id="msg"></div>
-  <div id="done"><h2>You made it! 🎉</h2><p id="dNote">Waiting for everyone to reach the top…</p></div>
+  <div id="done"><h2>You made it! &#xF104;</h2><p id="dNote">Waiting for everyone to reach the top…</p></div>
   <div id="hint">Space or ↑ to flap · ← → to steer · bump friends from below to boost them up!</div>
-  <button class="tb" id="tL" type="button" aria-label="Steer left">◀</button>
-  <button class="tb" id="tR" type="button" aria-label="Steer right">▶</button>
+  <button class="tb" id="tL" type="button" aria-label="Steer left">&#xF169;</button>
+  <button class="tb" id="tR" type="button" aria-label="Steer right">&#xF168;</button>
   <button class="tb" id="tF" type="button">FLAP</button>
 </div>
 
@@ -109,14 +110,14 @@
 <section class="screen on" id="menu"><div class="card">
   <h1 class="logo">SKY <span>CLIMB</span><small>FLAP · BUMP · REACH THE TOP</small></h1>
   <div class="how">
-    <div><b>🪽</b>Space to flap, ← → to steer. Find the gaps in the stone floors</div>
-    <div><b>🐝</b>Dodge the buzzers and floating stones on the way up</div>
-    <div><b>🤸</b>Bump a friend from below to push them up. Land on them and they drop!</div>
+    <div><b>&#xF12F;</b>Space to flap, ← → to steer. Find the gaps in the stone floors</div>
+    <div><b>&#xF15A;</b>Dodge the buzzers and floating stones on the way up</div>
+    <div><b>&#xF12C;</b>Bump a friend from below to push them up. Land on them and they drop!</div>
   </div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Play online</button><button class="btn pink" id="bPrivate">Private game</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a game for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a game for your class</button>
   <button class="btn alt" id="bSolo">Solo vs bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -223,7 +224,7 @@ function drawWorld(t,now){
   if (yMin<2){ cx.fillStyle="#6cc552"; cx.fillRect(0,sy(0),W,H); cx.fillStyle="#4fa83a"; cx.fillRect(0,sy(0),W,6); }
   // finish line
   if (T.goal>yMin && T.goal<yMax){ const y=sy(T.goal); for (let x=0,i=0;x<W;x+=14,i++){ cx.fillStyle=i%2?"#111":"#fff"; cx.fillRect(x,y-7,14,7); cx.fillStyle=i%2?"#fff":"#111"; cx.fillRect(x,y,14,7); }
-    cx.font="800 28px 'Baloo 2'"; cx.textAlign="center"; cx.fillStyle="#fff"; cx.strokeStyle="#1f2a44"; cx.lineWidth=5; cx.strokeText("FINISH",W/2,y-14); cx.fillText("FINISH",W/2,y-14); }
+    cx.font="800 28px JGH Icons,'Baloo 2'"; cx.textAlign="center"; cx.fillStyle="#fff"; cx.strokeStyle="#1f2a44"; cx.lineWidth=5; cx.strokeText("FINISH",W/2,y-14); cx.fillText("FINISH",W/2,y-14); }
   // ledges (draw the wrap copy too so moving ledges slide off one side onto the other)
   for (const l of G.L.ledges){ if (l.y<yMin||l.y>yMax) continue; const lx=ledgeX(l,t);
     for (const o of [-T.W,0,T.W]){ const x=sx(lx+o), y=sy(l.y), w=l.w*S; if (x>W||x+w<0) continue;
@@ -251,8 +252,8 @@ function drawFlyer(id,x,y,vx,stun,me,now,flapAt,ground){
     const f=Math.sign(vx)||1; cx.fillStyle="#fff"; cx.beginPath(); cx.arc(X+f*R*0.35,Y-R*0.2,R*0.3,0,7); cx.fill();
     cx.fillStyle="#1f2a44"; cx.beginPath(); cx.arc(X+f*R*0.45,Y-R*0.2,R*0.14,0,7); cx.fill();
     cx.fillStyle="#ff9f1c"; cx.beginPath(); cx.moveTo(X+f*R*0.8,Y); cx.lineTo(X+f*R*1.25,Y+R*0.15); cx.lineTo(X+f*R*0.8,Y+R*0.3); cx.fill();
-    if (stun){ cx.font=`${R}px system-ui`; cx.textAlign="center"; cx.fillText("💫",X,Y-R*1.2); }
-    if (me){ cx.font="800 13px 'Baloo 2'"; cx.textAlign="center"; cx.textBaseline="bottom"; cx.fillStyle="#fff"; cx.strokeStyle="#1f2a44"; cx.lineWidth=3; cx.strokeText("YOU",X,Y-R-(stun?R:4)); cx.fillText("YOU",X,Y-R-(stun?R:4)); cx.textBaseline="alphabetic"; }
+    if (stun){ cx.font=`${R}px JGH Icons,system-ui`; cx.textAlign="center"; cx.fillText("\uF120",X,Y-R*1.2); }
+    if (me){ cx.font="800 13px JGH Icons,'Baloo 2'"; cx.textAlign="center"; cx.textBaseline="bottom"; cx.fillStyle="#fff"; cx.strokeStyle="#1f2a44"; cx.lineWidth=3; cx.strokeText("YOU",X,Y-R-(stun?R:4)); cx.fillText("YOU",X,Y-R-(stun?R:4)); cx.textBaseline="alphabetic"; }
     cx.globalAlpha=1; }
 }
 
@@ -307,7 +308,7 @@ function frame(now){
     if (G.mine && !G.teacherView) drawFlyer(G.me,G.mine.x,G.mine.y,G.mine.vx||1,G.mine.stun>0,true,now,G.flapAnim,G.mine.ground);
     for (const f of G.fx){ f.life-=dt; f.x+=f.vx*dt; f.y+=f.vy*dt; cx.globalAlpha=Math.max(0,f.life*2); cx.fillStyle=f.col; cx.fillRect(sx(f.x)-3,sy(f.y)-3,6,6); }
     G.fx=G.fx.filter(f=>f.life>0);
-    for (const x of G.texts){ x.life-=dt; x.y+=dt*3; cx.globalAlpha=Math.min(1,x.life*1.5); cx.font="800 20px 'Baloo 2'"; cx.textAlign="center"; cx.lineWidth=4; cx.strokeStyle="#1f2a44"; cx.strokeText(x.t,sx(x.x),sy(x.y)); cx.fillStyle=x.col; cx.fillText(x.t,sx(x.x),sy(x.y)); }
+    for (const x of G.texts){ x.life-=dt; x.y+=dt*3; cx.globalAlpha=Math.min(1,x.life*1.5); cx.font="800 20px JGH Icons,'Baloo 2'"; cx.textAlign="center"; cx.lineWidth=4; cx.strokeStyle="#1f2a44"; cx.strokeText(x.t,sx(x.x),sy(x.y)); cx.fillStyle=x.col; cx.fillText(x.t,sx(x.x),sy(x.y)); }
     G.texts=G.texts.filter(x=>x.life>0); cx.globalAlpha=1;
     hud(rows,t);
   } else { G.camY=0; drawSky(now); if (G.L) drawWorld(now/1000,now); else { cx.fillStyle="#6cc552"; cx.fillRect(0,sy(0),W,H); } }
@@ -370,7 +371,7 @@ const topCount=n=>Math.min(n,Math.max(3,Math.ceil(n*0.15)));
 function showResults(rank){
   G.resultShown=true;
   const w=rank[0], n=topCount(rank.length);
-  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">🏆</div><div class="t">${w.pid===G.me?"You reached the top first!":"First to the top!"}</div><h2>${esc(w.name)}</h2>`;
+  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">\uF101</div><div class="t">${w.pid===G.me?"You reached the top first!":"First to the top!"}</div><h2>${esc(w.name)}</h2>`;
   const line=(e,i)=>`<div class="line ${i===0?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${i+1}</span><i style="background:${pcol(e.color)}">${e.color+1}</i>
     <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl"></span><span class="tm">${e.time!=null?fmt1(e.time):(e.percent??0)+"%"}</span></div>`;
   $("rBoard").innerHTML=rank.slice(0,n).map(line).join("");
@@ -449,9 +450,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   $("lCount").textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in, then put the game on the big screen.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in, then put the game on the big screen.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function goOnline(msg){ err(""); myName(); Net.open(); Net.send(msg); }
 $("bPublic").onclick=()=>goOnline({ t:"quick", game:GAME });

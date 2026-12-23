@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Slime Quest · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#1f6f5c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +12,7 @@
 <style>
   :root{--ink:#1d2b3a;--ink2:#4d5d70;--sea:#1f6f5c;--leaf:#4cbb6c;--sun:#ffd447;--pop:#ff7eb6;--good:#2fb36b;--bad:#e5484d;--card:#fffdf6}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#8fcbe0;font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#8fcbe0;font-family:JGH Icons,"Baloo 2",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
   canvas#cv{position:fixed;inset:var(--jgh-h,0px) 0 0 0;width:100%;height:calc(100% - var(--jgh-h,0px));display:block}
   .screen{position:fixed;inset:var(--jgh-h,0px) 0 0 0;display:none;place-items:center;padding:20px;overflow:auto;background:radial-gradient(circle at 50% 30%,#bff0d4,#5cc6a0 60%,#2f8f78)}
   .screen.on{display:grid}
@@ -184,29 +185,29 @@
       <div class="bar" id="xpBar"><i></i><span></span></div>
       <div class="bar" id="defBar"><i></i><span></span></div>
     </div>
-    <div id="coins">🪙 0</div>
+    <div id="coins">&#xF10B; 0</div>
   </div>
-  <button class="btn alt" id="bLook" type="button">🎨 My character</button>
+  <button class="btn alt" id="bLook" type="button">&#xF147; My character</button>
   <div id="tpanel"></div>
   <div id="shop" class="modal" role="dialog" aria-modal="true" aria-label="Slime Shop"><div class="mcard wide">
-    <div class="mhead"><h2>🛒 Slime Shop</h2><span class="gold" id="shopGold"></span><button class="mx" id="shopX" type="button" aria-label="Close the shop">✕</button></div>
+    <div class="mhead"><h2>&#xF127; Slime Shop</h2><span class="gold" id="shopGold"></span><button class="mx" id="shopX" type="button" aria-label="Close the shop">✕</button></div>
     <div class="shopbody">
       <div class="mirror"><canvas id="mirCv" width="440" height="480" aria-hidden="true"></canvas><div id="mirTx" aria-live="polite"></div></div>
       <div class="shopside"><div class="tabs" id="shopTabs" role="tablist"></div><div class="slist" id="shopList"></div></div>
     </div>
   </div></div>
   <div id="prac" class="modal" role="dialog" aria-modal="true" aria-label="Practice range"><div class="qcard" id="pcard">
-    <div class="qtitle">🎯 Practice Range <span id="pStars"></span></div>
+    <div class="qtitle">&#xF113; Practice Range <span id="pStars"></span></div>
     <div class="qsub" id="pSub"></div>
     <div class="qbody"><div class="prob" id="pProb"></div><div class="pad" id="pPad"></div></div>
     <div id="pMsg" aria-live="polite"></div>
     <div class="row"><button class="btn" id="pCont" type="button">Next (Enter)</button><button class="btn alt" id="pDone" type="button">Done</button></div>
   </div></div>
   <div id="tmath" class="modal" role="dialog" aria-modal="true" aria-label="Math steps"><div class="mcard">
-    <div class="mhead"><h2>⚙️ Math steps</h2><button class="mx" id="tmX" type="button" aria-label="Close">✕</button></div><div id="tmBody"></div>
+    <div class="mhead"><h2>&#xF138; Math steps</h2><button class="mx" id="tmX" type="button" aria-label="Close">✕</button></div><div id="tmBody"></div>
   </div></div>
   <div id="tstats" class="modal" role="dialog" aria-modal="true" aria-label="Question stats"><div class="mcard wide">
-    <div class="mhead"><h2>📊 Question stats</h2><button class="mx" id="tsX" type="button" aria-label="Close">✕</button></div><div id="tsBody"><p class="snote">Loading…</p></div>
+    <div class="mhead"><h2>&#xF10C; Question stats</h2><button class="mx" id="tsX" type="button" aria-label="Close">✕</button></div><div id="tsBody"><p class="snote">Loading…</p></div>
   </div></div>
   <div id="toast" role="status"></div>
   <div id="hint">Walk with the arrow keys or WASD (or tap where to go). Find a slime!</div>
@@ -220,9 +221,9 @@
 <div id="battle" aria-label="Slime battle">
   <canvas id="bcv"></canvas>
   <div id="bBanner" aria-live="polite"></div>
-  <button class="btn alt" id="bRun" type="button">🏃 Leave battle</button>
+  <button class="btn alt" id="bRun" type="button">&#xF109; Leave battle</button>
   <div id="qpop" role="dialog" aria-modal="true" aria-label="Math question"><div class="qcard" id="qcard">
-    <div class="qtitle">🎯 Solve it to fire your slingshot!</div>
+    <div class="qtitle">&#xF113; Solve it to fire your slingshot!</div>
     <div class="qsub">No timer. Take your time.</div>
     <div class="qbody"><div class="prob" id="prob"></div><div class="pad" id="pad"></div></div>
     <div id="qMsg" aria-live="polite"></div>
@@ -242,7 +243,7 @@
       <div class="lbl">Skin</div><div class="mkrow" id="mkSkin"></div>
     </div>
   </div>
-  <div class="row"><button class="btn alt" id="mkRand" type="button">🎲 Surprise me</button><button class="btn" id="mkSave" type="button">Let's go!</button></div>
+  <div class="row"><button class="btn alt" id="mkRand" type="button">&#xF142; Surprise me</button><button class="btn" id="mkSave" type="button">Let's go!</button></div>
 </div></div>
 
 <!-- MENU -->
@@ -250,14 +251,14 @@
   <h1 class="logo">SLIME <span>QUEST</span></h1>
   <p class="tag">Explore your class world. Solve math to win slime battles!</p>
   <div class="how">
-    <div><b>🗺️</b>Walk around and find slimes</div>
-    <div><b>🧮</b>Battle! Solve each problem. No timer, take your time</div>
-    <div><b>🪙</b>Win gold and XP. Team up with classmates!</div>
+    <div><b>&#xF132;</b>Walk around and find slimes</div>
+    <div><b>&#xF10F;</b>Battle! Solve each problem. No timer, take your time</div>
+    <div><b>&#xF10B;</b>Win gold and XP. Team up with classmates!</div>
   </div>
   <div><div class="lbl" style="margin-bottom:5px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPrivate">Make a world</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · open a world for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · open a world for your class</button>
   <p class="err" id="err"></p>
 </div></section>
 
@@ -444,7 +445,7 @@ function drawAvatar(x,cx,cy,s,p,t,moving){
   if (front) lay(sling);
   const hn=M.hand[dir][col]; return [cx+(hn[0]-o[0])*k,cy+(hn[1]-o[1])*k];
 }
-// ---- the character maker (opens the first time you enter a world, and from the 🎨 button)
+// ---- the character maker (opens the first time you enter a world, and from the palette button)
 const MK={ look:null, after:null };
 function openMaker(after){
   MK.look=parseLook(G.myLook&&LOOK_RE.test(G.myLook)?G.myLook:defaultLook(G.mePid||1,(G.players.get(G.mePid)||{}).color||0)); MK.after=after||null; MK.edited=false;
@@ -481,7 +482,7 @@ $("bLook").onclick=()=>{ if (!G.battle && !G.teacherView) openMaker(); };
   const ph=G.t%9; drawAvatar(x,110,236,3.0,{ pid:0, look:mkStr(MK.look), dir:Math.floor(G.t*0.7)%8, anim:ph<1.6?"cheer":ph<5?"idle":"walk" },G.t,false); }
   requestAnimationFrame(mkLoop); })();
 function nameTag(x,cx,cy,text,me){
-  x.font="700 13px 'Baloo 2',sans-serif"; const w=x.measureText(text).width+12;
+  x.font="700 13px JGH Icons,'Baloo 2',sans-serif"; const w=x.measureText(text).width+12;
   x.fillStyle=me?"rgba(255,212,71,.95)":"rgba(255,255,255,.88)"; x.beginPath(); x.roundRect(cx-w/2,cy-10,w,18,9); x.fill();
   x.fillStyle="#1d2b3a"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(text,cx,cy);
 }
@@ -598,15 +599,15 @@ function render(){
     if (it.k==="s"){ const s=it.o, [px,py]=toScreen(s.x,s.y,cam), sc=0.55+0.45*s.shown;
       drawSlime(x,px,py,(19+s.level*2.2)*Z*sc,s.kind,G.t,{ phase:s.id });
       const dist=G.me?Math.hypot(s.x-G.me.x,s.y-G.me.y):99;
-      if (dist<T.seeFar || G.teacherView){ x.font=`800 ${12*Z|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="rgba(255,255,255,.92)";
-        const lab=`Lv ${s.level}`+(s.n?` · ${s.n} 🧒`:""), w=x.measureText(lab).width+10; const ty=py-(36+s.level*3)*Z*sc-6;
+      if (dist<T.seeFar || G.teacherView){ x.font=`800 ${12*Z|0}px JGH Icons,'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="rgba(255,255,255,.92)";
+        const lab=`Lv ${s.level}`+(s.n?` · ${s.n} \uF13B`:""), w=x.measureText(lab).width+10; const ty=py-(36+s.level*3)*Z*sc-6;
         x.beginPath(); x.roundRect(px-w/2,ty-9,w,17,8); x.fill(); x.fillStyle=s.n?"#d23f7a":"#1d2b3a"; x.textBaseline="middle"; x.fillText(lab,px,ty); }
       continue; }
     const p=it.k==="me"?{ ...G.players.get(G.mePid), pid:G.mePid }:it.o, wx2=it.k==="me"?G.me.x:p.dx, wy2=it.k==="me"?G.me.y:p.dy;
     const [px,py]=toScreen(wx2,wy2,cam), moving=it.k==="me"?G.me.moving:p.moving, F=it.k==="me"?G.me:it.o;
     if (F._lx!=null){ const ddx=wx2-F._lx, ddy=wy2-F._ly; if (Math.hypot(ddx,ddy)>0.003) F._dir=dirOf(ddx,ddy); } F._lx=wx2; F._ly=wy2;
     drawAvatar(x,px,py,Z,{ ...p, dir:F._dir==null?1:F._dir },G.t,moving);
-    if (p.battle){ x.font=`${16*Z|0}px sans-serif`; x.textAlign="center"; x.fillText("💫",px,py-60*Z); }
+    if (p.battle){ x.font=`${16*Z|0}px JGH Icons,sans-serif`; x.textAlign="center"; x.fillText("\uF120",px,py-60*Z); }
     nameTag(x,px,py-58*Z-(p.battle?14:0),`${p.name||""} · Lv ${p.level||1}`,it.k==="me");
   }
   if (G.target && !G.teacherView){ const [px,py]=toScreen(G.target[0],G.target[1],cam); x.strokeStyle="rgba(255,255,255,.8)"; x.lineWidth=2; x.beginPath(); x.ellipse(px,py,10*Z,5*Z,0,0,7); x.stroke(); }
@@ -620,7 +621,7 @@ function renderBoard(){
   for (const s of G.slimes.values()){ if (!s.alive) continue; const [px,py]=at(s.x,s.y), r=Math.max(2.5,(3+s.level*0.5)*sc*1.6);
     x.fillStyle=SLIME.kindOf(s.kind).body; x.strokeStyle=SLIME.kindOf(s.kind).dark; x.lineWidth=1; x.beginPath(); x.arc(px,py,r*(0.6+0.4*s.shown),0,7); x.fill(); x.stroke();
     if (s.n){ x.strokeStyle="#d23f7a"; x.lineWidth=3; x.beginPath(); x.arc(px,py,r+5+Math.sin(G.t*6)*2,0,7); x.stroke(); } }
-  x.font="800 13px 'Baloo 2',sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+  x.font="800 13px JGH Icons,'Baloo 2',sans-serif"; x.textAlign="center"; x.textBaseline="middle";
   for (const p of G.players.values()){ if (p.connected===false) continue; const [px,py]=at(p.dx,p.dy);
     x.fillStyle=pcol(p.color); x.strokeStyle="#fff"; x.lineWidth=2.5; x.beginPath(); x.arc(px,py,7,0,7); x.fill(); x.stroke();
     nameTag(x,px,py-15,p.name,false); }
@@ -677,17 +678,17 @@ function showCard(){
   if (G.place && !G.battle && !G.teacherView){
     if (c.dataset.key===G.place && c.classList.contains("on")) return; c.dataset.key=G.place;
     const shop=G.place==="shop";
-    $("cName").textContent=shop?"🛒 Slime Shop":"🎯 Practice Range";
+    $("cName").textContent=shop?"\uF127 Slime Shop":"\uF113 Practice Range";
     $("cInfo").textContent=shop?"Slingshots, silly armor and juice boxes.":"Warm up with practice questions. +1 XP each!";
     $("bAtk").textContent=shop?"Open shop":"Practice";
-    const cc=$("cardCv").getContext("2d"); cc.clearRect(0,0,72,64); cc.font="40px sans-serif"; cc.textAlign="center"; cc.textBaseline="middle"; cc.fillText(shop?"🛒":"🎯",36,34);
+    const cc=$("cardCv").getContext("2d"); cc.clearRect(0,0,72,64); cc.font="40px JGH Icons,sans-serif"; cc.textAlign="center"; cc.textBaseline="middle"; cc.fillText(shop?"\uF127":"\uF113",36,34);
     c.classList.add("on"); return;
   }
   if (!s || G.battle || G.teacherView){ c.classList.remove("on"); return; }
   const k=SLIME.kindOf(s.kind), key=[s.id,s.hp,s.n,G.me.def].join();
   if (c.dataset.key===key && c.classList.contains("on")) return; c.dataset.key=key;
   $("cName").textContent=`${k.name} · Lv ${s.level}`;
-  $("cInfo").innerHTML=`❤️ ${s.hp} / ${s.max} · bonks for ${s.atk} 🛡️ · drops ${s.gold} 🪙`+(s.n?`<br><b style="color:#d23f7a">${s.n} classmate${s.n>1?"s are":" is"} battling it. Join in!</b>`:"")+(G.me.def<=s.atk*2?`<br><b style="color:#e5484d">Your defense is low. Rest at the plaza to refill it.</b>`:"");
+  $("cInfo").innerHTML=`\uF148 ${s.hp} / ${s.max} · bonks for ${s.atk} \uF102 · drops ${s.gold} \uF10B`+(s.n?`<br><b style="color:#d23f7a">${s.n} classmate${s.n>1?"s are":" is"} battling it. Join in!</b>`:"")+(G.me.def<=s.atk*2?`<br><b style="color:#e5484d">Your defense is low. Rest at the plaza to refill it.</b>`:"");
   $("bAtk").textContent=s.n?"Join the battle!":"Battle!";
   const cc=$("cardCv").getContext("2d"); cc.clearRect(0,0,72,64); drawSlime(cc,36,52,22,s.kind,0,{});
   c.classList.add("on");
@@ -739,7 +740,7 @@ function setPhase(p){ B.phase=p; B.pt=0;
   if (p==="impact" && B.ok){ const r=B.res; B.vis=r?r.hp:B.hp; if (r&&r.hit){ B.squish=0.45; B.fx.push({ k:"stars", t:0 }); B.fx.push({ k:"num", t:0, txt:`−${r.hit}`, col:"#ff7a3d", at:"slime" }); }
     else if (r){ B.squish=0.3; B.fx.push({ k:"stars", t:0 }); B.fx.push({ k:"num", t:0, txt:"Nice shot!", col:"#ff7a3d", at:"slime" }); } }
   if (p==="miss") B.fx.push({ k:"num", t:0, txt:"Miss!", col:"#7a8794", at:"slime" });
-  if (p==="bonk" && B.res){ B.def=B.res.def; B.knock=1; B.flash=1; B.fx.push({ k:"num", t:0, txt:`BONK! −${B.res.sdmg} 🛡️`, col:"#3b7fd0", at:"you" }); }
+  if (p==="bonk" && B.res){ B.def=B.res.def; B.knock=1; B.flash=1; B.fx.push({ k:"num", t:0, txt:`BONK! −${B.res.sdmg} \uF102`, col:"#3b7fd0", at:"you" }); }
   if (p==="pop"){ B.fx.push({ k:"pop", t:0 }); B.vis=0; }
 }
 function phaseDur(p){ return { intro:BT.intro, yourBanner:BT.banner, pull:BT.pull, fly:BT.fly, impact:BT.impact, miss:BT.miss, sBanner:BT.sBanner, crouch:BT.crouch, leap:BT.leap, bonk:BT.bonk, back:BT.back, pop:BT.pop, boing:BT.boing }[p]; }
@@ -790,7 +791,7 @@ function openBattle(m){
   const old=new Map(B.team.map(t=>[t.pid,t]));
   B.team=m.m.filter(r=>r[0]!==G.mePid).map((r,i)=>({ pid:r[0], name:r[1], color:r[2], def:r[3], max:r[4], slot:i, born:old.has(r[0])?old.get(r[0]).born:G.t }));
 }
-function onHit(m){ if (G.me && m.tier!=null) G.me.tier=m.tier; if (m.step==="up") B.stepMsg="⭐ Nice streak! Trickier questions now."; if (G.battle) B.res=m; }
+function onHit(m){ if (G.me && m.tier!=null) G.me.tier=m.tier; if (m.step==="up") B.stepMsg="\uF10A Nice streak! Trickier questions now."; if (G.battle) B.res=m; }
 function onWon(m){
   if (!G.battle) return;
   B.won=m; $("qpop").classList.remove("on");
@@ -840,25 +841,25 @@ $("bCont").onclick=()=>{ if (B.phase!=="wrong") return; $("qpop").classList.remo
 function fire(ok){ B.ok=ok; B.res=null; B.resent=false; B.ansMsg={ t:"sq", a:"ans", ok, q:qText(B.q), v:B.typed, ms:Math.round(performance.now()-B.qAt) }; Net.send(B.ansMsg); setPhase("pull"); }
 function showEnd(){
   const m=B.won||{};
-  if (m.none){ $("eTitle").textContent="POP! Your team won! 🎉"; $("eText").innerHTML="Answer a question next time to earn gold and XP too."; $("bEnd").classList.add("on"); $("bBack").focus(); return; }
-  $("eTitle").textContent="POP! You won! 🎉";
-  $("eText").innerHTML=`+${m.gold||0} 🪙 gold · +${m.xp||0} XP`+(m.up?`<br>⭐ LEVEL UP! You're level ${m.level}. Your slingshot hits harder!`:"");
+  if (m.none){ $("eTitle").textContent="POP! Your team won! \uF104"; $("eText").innerHTML="Answer a question next time to earn gold and XP too."; $("bEnd").classList.add("on"); $("bBack").focus(); return; }
+  $("eTitle").textContent="POP! You won! \uF104";
+  $("eText").innerHTML=`+${m.gold||0} \uF10B gold · +${m.xp||0} XP`+(m.up?`<br>\uF10A LEVEL UP! You're level ${m.level}. Your slingshot hits harder!`:"");
   $("bEnd").classList.add("on"); $("bBack").focus();
 }
 $("bBack").onclick=()=>closeBattle();
 function bouncedHome(){ closeBattle(); homeToast(); }
-function homeToast(){ toast("💫 Boing! Your defense ran out, so you bounced home.<br><small>You're back at the plaza with full defense.</small>",4200); }
+function homeToast(){ toast("\uF120 Boing! Your defense ran out, so you bounced home.<br><small>You're back at the plaza with full defense.</small>",4200); }
 function closeBattle(){ G.battle=null; B.phase=""; $("battle").classList.remove("on"); $("qpop").classList.remove("on"); $("bEnd").classList.remove("on"); unbanner(); }
 $("bRun").onclick=()=>{ if (!G.battle) return; Net.send({ t:"sq", a:"run" }); closeBattle(); toast("You left the battle. The slime puffed back up."); };
 
 // ---- drawing the scene
 function plate(x,cx,cy,w,title,sub,frac,col,txt){
   x.save(); x.fillStyle="rgba(255,253,246,.95)"; x.beginPath(); x.roundRect(cx-w/2,cy,w,56,14); x.fill();
-  x.fillStyle="#1d2b3a"; x.font="800 17px 'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(title,cx-w/2+12,cy+16);
-  x.textAlign="right"; x.fillStyle="#4d5d70"; x.font="700 14px 'Baloo 2',sans-serif"; x.fillText(sub,cx+w/2-12,cy+16);
+  x.fillStyle="#1d2b3a"; x.font="800 17px JGH Icons,'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(title,cx-w/2+12,cy+16);
+  x.textAlign="right"; x.fillStyle="#4d5d70"; x.font="700 14px JGH Icons,'Baloo 2',sans-serif"; x.fillText(sub,cx+w/2-12,cy+16);
   x.fillStyle="#e4ece8"; x.beginPath(); x.roundRect(cx-w/2+12,cy+30,w-24,16,8); x.fill();
   x.fillStyle=col; x.beginPath(); x.roundRect(cx-w/2+12,cy+30,Math.max(0,(w-24)*Math.max(0,Math.min(1,frac))),16,8); x.fill();
-  x.fillStyle="#1d2b3a"; x.font="800 12px 'Baloo 2',sans-serif"; x.textAlign="center"; x.fillText(txt,cx,cy+38.5); x.restore();
+  x.fillStyle="#1d2b3a"; x.font="800 12px JGH Icons,'Baloo 2',sans-serif"; x.textAlign="center"; x.fillText(txt,cx,cy+38.5); x.restore();
 }
 const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function renderBattle(dt){
@@ -879,7 +880,7 @@ function renderBattle(dt){
   const drawMate=({ m, tx, ty, tk })=>{ const pop=Math.min(1,(G.t-m.born)*3), sc=s*tk*0.9*pop;
     const shot=B.fx.find(f=>f.k==="teamShot"&&f.from===m.pid&&f.t<0.45), won=ph==="pop";
     drawAvatar(x,tx,ty,sc,{ pid:m.pid, color:m.color, dir:FACE(), anim:won?"cheer":shot?"shoot":"aim", frame:shot?shot.t/0.45*4:won?null:0 },t,false);
-    if (n<=6&&bW>=620) nameTag(x,tx,ty-62*sc,`${m.name} 🛡️${m.def}`,false); };
+    if (n<=6&&bW>=620) nameTag(x,tx,ty-62*sc,`${m.name} \uF102${m.def}`,false); };
   r0=62*s*(0.42+0.58*(B.shownHp/B.max));
   x.strokeStyle="#ffd447"; x.lineWidth=3*s; x.beginPath(); x.ellipse(ax,ay+2*s,26*s,9*s,0,0,7); x.stroke();      // you are here
   for (const q of mates) if (q.ty<ay) drawMate(q);
@@ -895,7 +896,7 @@ function renderBattle(dt){
   if (ph==="back"){ const e=ease(p); slx=lx+(sx0-lx)*e; sly=ly+(sy0-ly)*e-Math.sin(e*Math.PI)*70*s; }
   const pop=B.fx.find(f=>f.k==="pop");
   if (!pop || pop.t<0.5) drawSlime(x,slx,sly,r0*(pop?1+pop.t*1.2:1),B.kind,t,{ squish:sq, dizzy:B.squish>0.12, look, phase:B.id });
-  if (ph==="crouch"||ph==="sBanner"){ x.font=`800 ${22*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="#d23f7a"; x.fillText("!",slx+r0*0.9,sly-r0*1.3-Math.sin(t*14)*3); }
+  if (ph==="crouch"||ph==="sBanner"){ x.font=`800 ${22*s|0}px JGH Icons,'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="#d23f7a"; x.fillText("!",slx+r0*0.9,sly-r0*1.3-Math.sin(t*14)*3); }
   };
   if (!slimeAttacking) drawTheSlime();
   const front=mates.filter(q=>q.ty>=ay);
@@ -911,7 +912,7 @@ function renderBattle(dt){
   x.restore();
   for (const q of front) drawMate(q);
   if (n>1 && ph!=="boing") nameTag(x,ax,ay-64*s*ks,"You",true);
-  if (ph==="boing"){ x.font=`800 ${30*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="#d23f7a"; x.fillText("BOING!",ax,ay-80*s-p*60*s); }
+  if (ph==="boing"){ x.font=`800 ${30*s|0}px JGH Icons,'Baloo 2',sans-serif`; x.textAlign="center"; x.fillStyle="#d23f7a"; x.fillText("BOING!",ax,ay-80*s-p*60*s); }
   if (slimeAttacking) drawTheSlime();
   if (ph==="bonk" && p<0.5){ x.strokeStyle="#ffd447"; x.lineWidth=4*s; for (let i=0;i<8;i++){ const a=i/8*Math.PI*2, r1=20*s+p*40*s, r2=r1+14*s;
     x.beginPath(); x.moveTo(ax+Math.cos(a)*r1,ay-30*s+Math.sin(a)*r1); x.lineTo(ax+Math.cos(a)*r2,ay-30*s+Math.sin(a)*r2); x.stroke(); } }
@@ -922,27 +923,27 @@ function renderBattle(dt){
     x.fillStyle="#7d8a96"; x.beginPath(); x.arc(px,py,6*s,0,7); x.fill(); x.fillStyle="#b7c2cc"; x.beginPath(); x.arc(px-2*s,py-2*s,2*s,0,7); x.fill(); }
   // plates: names + bars
   const pw=Math.min(240,W*0.42);
-  plate(x,pw/2+12,12,pw,"You",`Lv ${G.me?G.me.level:1}`,B.visDef/B.maxDef,"#4aa8ff",`🛡️ Defense ${Math.round(B.visDef)} / ${B.maxDef}`);
+  plate(x,pw/2+12,12,pw,"You",`Lv ${G.me?G.me.level:1}`,B.visDef/B.maxDef,"#4aa8ff",`\uF102 Defense ${Math.round(B.visDef)} / ${B.maxDef}`);
   // your team, under your plate: who's fighting with you (first 5 by name with their defense, then a count)
   if (B.team.length){ const rows=B.team.slice(0,B.team.length>5?4:5), more=B.team.length-rows.length, rh=22, hh=26+rows.length*rh+(more?rh:0);
     x.save(); x.fillStyle="rgba(255,253,246,.93)"; x.beginPath(); x.roundRect(12,74,pw,hh,14); x.fill();
-    x.fillStyle="#1d2b3a"; x.font="800 14px 'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(`👥 Your team · ${B.team.length+1} fighting`,24,88);
+    x.fillStyle="#1d2b3a"; x.font="800 14px JGH Icons,'Baloo 2',sans-serif"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(`\uF13A Your team · ${B.team.length+1} fighting`,24,88);
     rows.forEach((m,i)=>{ const y=74+26+i*rh+rh/2-2, L=lookOf(m);
       x.fillStyle="#"+L.cloth; x.beginPath(); x.arc(30,y,6,0,7); x.fill();
-      x.fillStyle="#1d2b3a"; x.font="700 14px 'Baloo 2',sans-serif"; x.textAlign="left"; x.fillText(m.name,42,y);
+      x.fillStyle="#1d2b3a"; x.font="700 14px JGH Icons,'Baloo 2',sans-serif"; x.textAlign="left"; x.fillText(m.name,42,y);
       const bw=Math.min(90,pw*0.38), bx0=12+pw-12-bw; x.fillStyle="#e4ece8"; x.beginPath(); x.roundRect(bx0,y-5,bw,10,5); x.fill();
       x.fillStyle="#4aa8ff"; x.beginPath(); x.roundRect(bx0,y-5,bw*Math.max(0,Math.min(1,m.def/(m.max||20))),10,5); x.fill(); });
-    if (more){ x.fillStyle="#4d5d70"; x.font="700 13px 'Baloo 2',sans-serif"; x.textAlign="left"; x.fillText(`+${more} more classmate${more>1?"s":""}`,24,74+26+rows.length*rh+rh/2-2); }
+    if (more){ x.fillStyle="#4d5d70"; x.font="700 13px JGH Icons,'Baloo 2',sans-serif"; x.textAlign="left"; x.fillText(`+${more} more classmate${more>1?"s":""}`,24,74+26+rows.length*rh+rh/2-2); }
     x.restore(); }
-  plate(x,W-pw/2-12,12,pw,B.name,`Lv ${B.level}`,B.shownHp/B.max,"#ff8a5c",`❤️ ${Math.max(0,Math.round(B.shownHp))} / ${B.max}`);
+  plate(x,W-pw/2-12,12,pw,B.name,`Lv ${B.level}`,B.shownHp/B.max,"#ff8a5c",`\uF148 ${Math.max(0,Math.round(B.shownHp))} / ${B.max}`);
   // effects
   for (const f of B.fx){
     f.t+=dt;
     if (f.k==="stars" && f.t<0.8){ for (let i=0;i<10;i++){ const a=i/10*Math.PI*2, r=r0*0.5+f.t*110*s; x.globalAlpha=Math.max(0,1-f.t/0.8); x.fillStyle=i%2?"#ffd447":"#fff";
       x.beginPath(); x.arc(sx0+Math.cos(a)*r,sy0-r0*0.6+Math.sin(a)*r*0.7,5*s,0,7); x.fill(); } x.globalAlpha=1; }
     if (f.k==="num" && f.t<1.6){ const [bx0,by0]=f.at==="you"?[ax,ay-90*s]:[sx0,sy0-r0*1.4]; x.globalAlpha=Math.min(1,3.2-f.t*2);
-      x.font=`800 ${34*s*0.8|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.lineWidth=5; x.strokeStyle="#fff"; x.strokeText(f.txt,bx0,by0-f.t*40*s); x.fillStyle=f.col; x.fillText(f.txt,bx0,by0-f.t*40*s);
-      if (f.small){ x.font=`700 ${15*s*0.8|0}px 'Baloo 2',sans-serif`; x.fillStyle="#4d5d70"; x.fillText(f.small,bx0,by0+24*s-f.t*40*s); } x.globalAlpha=1; }
+      x.font=`800 ${34*s*0.8|0}px JGH Icons,'Baloo 2',sans-serif`; x.textAlign="center"; x.lineWidth=5; x.strokeStyle="#fff"; x.strokeText(f.txt,bx0,by0-f.t*40*s); x.fillStyle=f.col; x.fillText(f.txt,bx0,by0-f.t*40*s);
+      if (f.small){ x.font=`700 ${15*s*0.8|0}px JGH Icons,'Baloo 2',sans-serif`; x.fillStyle="#4d5d70"; x.fillText(f.small,bx0,by0+24*s-f.t*40*s); } x.globalAlpha=1; }
     if (f.k==="teamShot"){ const m=B.team.find(q=>q.pid===f.from), st=(m&&m.slot<SHOW-1&&mateAt(m.slot))||(m?[-20,ay-40*s,1]:[ax,ay,1]), fromX=st[0], fromY=st[1]-40*s*st[2], e=Math.min(1,f.t/BT.teamShot);
       const miss=f.ok===false, toX=miss?sx0+r0*1.6:sx0, toY=miss?sy0+10*s:sy0-r0*0.6;                       // a miss sails past the slime
       const at=k=>[fromX+(toX-fromX)*k, fromY+(toY-fromY)*k-Math.sin(k*Math.PI)*(miss?120:90)*s];
@@ -978,7 +979,7 @@ function drawStall(x,px,py,s,t){
   for (let i=0;i<6;i++){ x.fillStyle=i%2?"#fff":"#ff7eb6"; x.beginPath(); x.moveTo((-38+i*12.7)*s,-66*s); x.lineTo((-38+(i+1)*12.7)*s,-66*s); x.lineTo((-38+(i+1)*12.7)*s,-50*s);
     x.arc((-38+(i+0.5)*12.7)*s,-50*s,6.35*s,0,Math.PI); x.fill(); }                                                  // striped awning
   x.fillStyle="#fffdf6"; x.beginPath(); x.roundRect(-20*s,-84*s,40*s,17*s,6*s); x.fill();
-  x.fillStyle="#d23f7a"; x.font=`800 ${12*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("🛒 SHOP",0,-75*s);
+  x.fillStyle="#d23f7a"; x.font=`800 ${12*s|0}px JGH Icons,'Baloo 2',sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("\uF127 SHOP",0,-75*s);
   x.restore();
 }
 function drawRange(x,px,py,s,t){
@@ -989,7 +990,7 @@ function drawRange(x,px,py,s,t){
     x.fillStyle="#8a5a35"; x.fillRect((a-1.5)*s,-h*s,3*s,h*s-9*s);
     for (const [r,c] of [[10,"#fff"],[8,"#e5484d"],[6,"#fff"],[4,"#e5484d"],[2,"#ffd447"]]){ x.fillStyle=c; x.beginPath(); x.arc((a+wob)*s,-h*s,r*s,0,7); x.fill(); } }
   x.fillStyle="#fffdf6"; x.beginPath(); x.roundRect(-30*s,-66*s,60*s,15*s,6*s); x.fill();
-  x.fillStyle="#1f6f5c"; x.font=`800 ${11*s|0}px 'Baloo 2',sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("🎯 PRACTICE",0,-58*s);
+  x.fillStyle="#1f6f5c"; x.font=`800 ${11*s|0}px JGH Icons,'Baloo 2',sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("\uF113 PRACTICE",0,-58*s);
   x.restore();
 }
 function drawShield(x,px,py,s,t,id){
@@ -999,7 +1000,7 @@ function drawShield(x,px,py,s,t,id){
   x.fillStyle="rgba(120,200,255,.35)"; x.beginPath(); x.arc(0,0,15*s+Math.sin(t*5+id)*1.5*s,0,7); x.fill();   // soft glow
   x.fillStyle="#4aa8ff"; x.beginPath(); x.moveTo(-9*s,-10*s); x.lineTo(9*s,-10*s); x.lineTo(9*s,0); x.quadraticCurveTo(9*s,8*s,0,12*s); x.quadraticCurveTo(-9*s,8*s,-9*s,0); x.closePath(); x.fill();
   x.fillStyle="#2f7fd6"; x.beginPath(); x.moveTo(0,-10*s); x.lineTo(9*s,-10*s); x.lineTo(9*s,0); x.quadraticCurveTo(9*s,8*s,0,12*s); x.closePath(); x.fill();
-  x.fillStyle="#fff"; x.font=`${10*s|0}px sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("★",0,0);
+  x.fillStyle="#fff"; x.font=`${10*s|0}px JGH Icons,sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("★",0,0);
   x.restore();
 }
 
@@ -1010,12 +1011,12 @@ function qStream(){
   return G.qs[key];
 }
 const qText=q=>`${q.money?HOOPS.cash(q.top):q.top} ${q.op} ${q.money?HOOPS.cash(q.bottom):q.bottom}`;
-const stars=tier=>"⭐".repeat(((tier|0)+1));
+const stars=tier=>"\uF10A".repeat(((tier|0)+1));
 
 // ============================================================
 //  THE SHOP (open it at the stall on the plaza)
 // ============================================================
-const SHOPTABS=[["sling","🎯 Slingshots"],["hat","⛑️ Hats"],["suit","🐢 Armor"],["juice","🧃 Juice box"]];
+const SHOPTABS=[["sling","\uF113 Slingshots"],["hat","\uF15B Hats"],["suit","\uF15C Armor"],["juice","\uF139 Juice box"]];
 let shopTab="sling", shopTry=null;                                                     // shopTry = { slot, id }: shown on you in the mirror
 function openShop(){ if (G.battle||G.teacherView) return; G.keys.clear(); G.target=null; shopTry=null; renderShop(); $("shop").classList.add("on"); $("shopX").focus(); }
 function closeShop(){ $("shop").classList.remove("on"); shopTry=null; }
@@ -1024,18 +1025,18 @@ const ITEMPIC={ ready:false };
 Promise.all([fetch("gear/items.json").then(r=>r.json()),loadImg("gear/items.webp")]).then(([meta,img])=>{ Object.assign(ITEMPIC,{ meta, img, ready:true }); if ($("shop").classList.contains("on")) renderShop(); }).catch(()=>{});
 function gearPic(slot,id){
   const c=document.createElement("canvas"); c.className="gpic"; c.width=c.height=128; const x=c.getContext("2d");
-  if (id==="none"){ x.font="58px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(slot==="hat"?"🙂":"👕",64,68); return c; }
+  if (id==="none"){ x.font="58px JGH Icons,sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(slot==="hat"?"\uF13B":"\uF15D",64,68); return c; }
   const i=ITEMPIC.ready?ITEMPIC.meta.items.indexOf(slot+":"+id):-1, C=ITEMPIC.ready&&ITEMPIC.meta.cell;
   if (i>=0) x.drawImage(ITEMPIC.img,i*C,0,C,C,0,0,128,128); return c;
 }
 const gearStr=g=>`${g.sling}.${g.hat}.${g.suit}`;
 // what an item changes for you, compared with what you have on now
 function gearDelta(slot,id){ const me=G.me, it=SLIME.item(slot,id), cur=SLIME.item(slot,me.gear[slot]);
-  if (slot==="sling"){ const d=it.dmg-cur.dmg; return d>0?`<span class="up">💥 +${d} damage</span>`:d<0?`<span class="dn">💥 ${d} damage</span>`:"💥 same damage"; }
-  const d=it.def-cur.def; return d>0?`<span class="up">🛡️ +${d} max defense</span>`:d<0?`<span class="dn">🛡️ ${d} max defense</span>`:"🛡️ same defense"; }
+  if (slot==="sling"){ const d=it.dmg-cur.dmg; return d>0?`<span class="up">\uF103 +${d} damage</span>`:d<0?`<span class="dn">\uF103 ${d} damage</span>`:"\uF103 same damage"; }
+  const d=it.def-cur.def; return d>0?`<span class="up">\uF102 +${d} max defense</span>`:d<0?`<span class="dn">\uF102 ${d} max defense</span>`:"\uF102 same defense"; }
 function mirrorText(){
   const me=G.me; if (!me) return; const t=shopTry;
-  if (!t||me.gear[t.slot]===t.id) $("mirTx").innerHTML=`<b>You</b>💥 ${SLIME.playerDamage(me.level,me.gear)} damage · 🛡️ ${me.max} max`;
+  if (!t||me.gear[t.slot]===t.id) $("mirTx").innerHTML=`<b>You</b>\uF103 ${SLIME.playerDamage(me.level,me.gear)} damage · \uF102 ${me.max} max`;
   else $("mirTx").innerHTML=`<b>Trying on: ${esc(SLIME.item(t.slot,t.id).name)}</b>${gearDelta(t.slot,t.id)}`;
 }
 // the mirror: you, turning around slowly, wearing what you have on (or what you're trying on)
@@ -1049,28 +1050,28 @@ function tryOn(slot,id){ const t=id&&slot!=="juice"?{ slot, id }:null; if ((t&&s
   shopTry=t; mirrorText(); for (const r of $("shopList").querySelectorAll(".sitem")) r.classList.toggle("trying",!!t&&r.dataset.id===t.id&&!r.classList.contains("wearing")); }
 function renderShop(){
   const me=G.me; if (!me) return;
-  $("shopGold").textContent=`🪙 ${me.gold}`;
+  $("shopGold").textContent=`\uF10B ${me.gold}`;
   $("shopTabs").innerHTML=SHOPTABS.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${shopTab===k}" class="${shopTab===k?"on":""}">${t}</button>`).join("");
   const list=$("shopList"); list.innerHTML=""; mirrorText();
   if (shopTab==="juice"){
     const full=me.def>=me.max;
-    list.innerHTML=`<div class="sitem"><div class="sic">🧃</div><div class="stx"><b>Juice Box</b><span>Fills your defense all the way up. You have 🛡️ ${me.def} / ${me.max}.</span></div>
-      <button type="button" class="btn" id="bJuice"${full||me.gold<T.refillCost?" disabled":""}>${full?"Already full":`Buy 🪙 ${T.refillCost}`}</button></div>
+    list.innerHTML=`<div class="sitem"><div class="sic">\uF139</div><div class="stx"><b>Juice Box</b><span>Fills your defense all the way up. You have \uF102 ${me.def} / ${me.max}.</span></div>
+      <button type="button" class="btn" id="bJuice"${full||me.gold<T.refillCost?" disabled":""}>${full?"Already full":`Buy \uF10B ${T.refillCost}`}</button></div>
       <p class="snote">Tip: your defense also refills by itself, fastest on the plaza. Blue ★ shields around the island give +${T.shieldDef}.</p>`;
     $("bJuice").onclick=()=>Net.send({ t:"sq", a:"juic" });
     return;
   }
   for (const it of SLIME.SHOP[shopTab]){
     const owned=SLIME.owns(me.gear,shopTab,it.id), wearing=me.gear[shopTab]===it.id, locked=me.level<it.lvl;
-    const stat=shopTab==="sling"?`💥 ${it.dmg} damage a hit`:it.def?`+${it.def} 🛡️ max defense`:"Nothing extra";
+    const stat=shopTab==="sling"?`\uF103 ${it.dmg} damage a hit`:it.def?`+${it.def} \uF102 max defense`:"Nothing extra";
     const row=document.createElement("div"); row.className="sitem"+(locked?" locked":"")+(wearing?" wearing":"")+(!wearing&&shopTry&&shopTry.slot===shopTab&&shopTry.id===it.id?" trying":""); row.dataset.id=it.id;
     const ic=document.createElement("div"); ic.className="sic"; ic.appendChild(gearPic(shopTab,it.id));
     const tx=document.createElement("div"); tx.className="stx"; tx.innerHTML=`<b>${esc(it.name)}</b><span>${stat}</span>`;
     const b=document.createElement("button"); b.type="button"; b.className="btn"+(owned?" alt":"");
     if (wearing){ b.textContent="✓ Using"; b.disabled=true; }
     else if (owned){ b.textContent=shopTab==="sling"?"Use":"Wear"; }
-    else if (locked){ b.textContent=`🔒 Level ${it.lvl}`; b.disabled=true; b.title="You can still try it on in the mirror"; }
-    else { b.textContent=`Buy 🪙 ${it.cost}`; if (me.gold<it.cost){ b.disabled=true; b.title="Not enough gold yet"; } }
+    else if (locked){ b.textContent=`\uF121 Level ${it.lvl}`; b.disabled=true; b.title="You can still try it on in the mirror"; }
+    else { b.textContent=`Buy \uF10B ${it.cost}`; if (me.gold<it.cost){ b.disabled=true; b.title="Not enough gold yet"; } }
     b.onclick=()=>Net.send({ t:"sq", a:"buy", sl:shopTab, it:it.id });
     row.append(ic,tx,b); list.appendChild(row);
   }
@@ -1122,7 +1123,7 @@ $("pCont").onclick=()=>{ if (P.phase==="wrong") pracNext(); };
 $("pDone").onclick=closePrac;
 function onPrac(m){
   if (G.me){ G.me.pracLeft=m.left; G.me.tier=m.tier; }
-  if (m.ok && m.xp && P.phase==="right") $("pMsg").textContent="✓ Correct! +1 XP ⭐";
+  if (m.ok && m.xp && P.phase==="right") $("pMsg").textContent="✓ Correct! +1 XP \uF10A";
   if (m.step==="up") $("pMsg").textContent+="  Nice streak! Trickier questions next.";
 }
 
@@ -1162,7 +1163,7 @@ function renderStats(m){
 $("tsBody").addEventListener("click",e=>{ const r=e.target.closest("tr[data-pid]"); if (r && G.lastStats){ G.statPid=+r.dataset.pid; renderStats(G.lastStats); } });
 function onAlert(m){
   G.alerts.unshift({ id:Date.now()+Math.random(), pid:m.pid, name:m.name, k:m.k }); G.alerts=G.alerts.slice(0,8);
-  toast(m.k==="ready"?`💡 ${esc(m.name)} keeps acing Hard questions. Ready for harder ones?`:`🤝 ${esc(m.name)} is missing a lot on Low. They might need a hand.`,6000);
+  toast(m.k==="ready"?`\uF133 ${esc(m.name)} keeps acing Hard questions. Ready for harder ones?`:`\uF13A ${esc(m.name)} is missing a lot on Low. They might need a hand.`,6000);
   teacherPanel();
 }
 
@@ -1171,26 +1172,26 @@ function onAlert(m){
 // ============================================================
 function onGot(m){
   const it=m.sl?SLIME.item(m.sl,m.it):null;
-  const say={ shield:`🛡️ Shield! +${m.n} defense`, juice:"🧃 Slurp! Defense full.", poor:"Not enough gold yet. Beat some slimes!", locked:"That one unlocks at a higher level.",
-    bought:it?`🎉 You got the ${esc(it.name)}!`:"", wear:it?`✓ Using the ${esc(it.name)}`:"", level:`⭐ Level up! You're level ${m.level}.`,
-    streak:m.n>1?`🔥 ${m.n} days in a row! +${m.xp} XP`:`👋 Welcome back! +${m.xp} XP for playing today`, nope:"" }[m.k];
+  const say={ shield:`\uF102 Shield! +${m.n} defense`, juice:"\uF139 Slurp! Defense full.", poor:"Not enough gold yet. Beat some slimes!", locked:"That one unlocks at a higher level.",
+    bought:it?`\uF104 You got the ${esc(it.name)}!`:"", wear:it?`✓ Using the ${esc(it.name)}`:"", level:`\uF10A Level up! You're level ${m.level}.`,
+    streak:m.n>1?`\uF122 ${m.n} days in a row! +${m.xp} XP`:`\uF131 Welcome back! +${m.xp} XP for playing today`, nope:"" }[m.k];
   if (say) toast(say,3200);
 }
 function updHud(){
   const m=G.me; if (!m || G.teacherView) return;
   $("lvN").textContent=m.level;
   const xb=$("xpBar"); xb.querySelector("i").style.width=`${100*m.into/m.need}%`; xb.querySelector("span").textContent=`XP ${m.into} / ${m.need}`;
-  const db=$("defBar"); db.querySelector("i").style.width=`${100*m.def/m.max}%`; db.querySelector("span").textContent=`🛡️ ${m.def} / ${m.max}`;
-  $("coins").textContent=`🪙 ${m.gold}`+(m.streak>1?`  🔥 ${m.streak}`:"");
+  const db=$("defBar"); db.querySelector("i").style.width=`${100*m.def/m.max}%`; db.querySelector("span").textContent=`\uF102 ${m.def} / ${m.max}`;
+  $("coins").textContent=`\uF10B ${m.gold}`+(m.streak>1?`  \uF122 ${m.streak}`:"");
 }
 function teacherPanel(){
   const p=$("tpanel"); if (!G.teacherView){ p.classList.remove("on"); return; }
   const kids=[...G.players.values()].filter(q=>q.connected!==false).sort((a,b)=>(b.level||1)-(a.level||1)||a.name.localeCompare(b.name));
-  p.innerHTML=`<h3>🗺️ Class world</h3><div><small>Join code</small><div class="tc">${esc(Net.code||"")}</div><small>Students: Student → type this code. They can join any time.</small></div>`
-    +`<div class="tbtns"><button class="btn alt" id="tMath" type="button">⚙️ Math steps</button><button class="btn alt" id="tStats" type="button">📊 Stats</button></div>`
-    +G.alerts.map(a=>`<div class="alrt">${a.k==="ready"?"💡":"🤝"} <b>${esc(a.name)}</b> ${a.k==="ready"?"may be ready for harder questions.":"might need a hand."}<button type="button" data-al="${a.id}" aria-label="Dismiss">✕</button></div>`).join("")
+  p.innerHTML=`<h3>\uF132 Class world</h3><div><small>Join code</small><div class="tc">${esc(Net.code||"")}</div><small>Students: Student → type this code. They can join any time.</small></div>`
+    +`<div class="tbtns"><button class="btn alt" id="tMath" type="button">\uF138 Math steps</button><button class="btn alt" id="tStats" type="button">\uF10C Stats</button></div>`
+    +G.alerts.map(a=>`<div class="alrt">${a.k==="ready"?"\uF133":"\uF13A"} <b>${esc(a.name)}</b> ${a.k==="ready"?"may be ready for harder questions.":"might need a hand."}<button type="button" data-al="${a.id}" aria-label="Dismiss">✕</button></div>`).join("")
     +`<div class="lbl" style="margin-top:6px">${kids.length} exploring · tap a name to follow</div>`
-    +kids.map(q=>`<div class="st" data-pid="${q.pid}" style="cursor:pointer${G.follow===q.pid?";background:#fff3c4":""}"><span><i style="background:${pcol(q.color)}"></i>${esc(q.name)}</span><span>${q.battle?"💫 ":""}Lv ${q.level||1}</span></div>`).join("")
+    +kids.map(q=>`<div class="st" data-pid="${q.pid}" style="cursor:pointer${G.follow===q.pid?";background:#fff3c4":""}"><span><i style="background:${pcol(q.color)}"></i>${esc(q.name)}</span><span>${q.battle?"\uF120 ":""}Lv ${q.level||1}</span></div>`).join("")
     +(G.follow?`<button class="btn alt" id="tAll" type="button" style="font-size:15px;margin-top:6px">Show the whole island</button>`:"");
   p.classList.add("on");
 }
@@ -1300,7 +1301,7 @@ function renderLobby(){
   $("lMode").innerHTML=`<span class="lbl">${host?"Math in battles (you choose)":"Math in battles"}</span><div>`+MODE_BTNS.map(([k,t])=>`<button type="button" data-m="${k}" class="${L.mode===k?"on":""}"${host?"":" disabled"}>${t}</button>`).join("")+`</div>`
     +`<span class="lbl" style="margin-top:4px">Steps: each student starts on Low and moves up and down on their own</span>`+tiersHtml(L.tiers||SLIME.defaultTiers(L.mode),host);
   $("bStart").style.display=host?"":"none";
-  if (L.teacher){ const iTeach=L.teacher===Net.pid; $("lKind").textContent="🍎 Class world";
+  if (L.teacher){ const iTeach=L.teacher===Net.pid; $("lKind").textContent="\uF100 Class world";
     $("bStart").textContent="Open the world for the class";
     $("lNote").textContent=iTeach?"Students can keep joining after the world opens.":"Your teacher will open the world soon!"; }
   else $("lNote").textContent=host?"Share the code with friends, then open the world. Friends can join later too.":"Waiting for the host to open the world…";

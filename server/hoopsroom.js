@@ -18,7 +18,7 @@ class HoopsRoom extends RushRoom {
   liveRows(){
     return this.racers().map(p=>({ pid:p.pid, name:p.name, fin:p.fin, d:p.d }))
       .sort((a,b)=>(a.fin==null)-(b.fin==null) || (a.fin!=null?a.fin-b.fin:b.d-a.d))
-      .map(r=>({ pid:r.pid, name:r.name, v:r.fin!=null?`🏆 ${Math.round(r.fin)}s`:`🏀 ${Math.round(r.d)}/${this.dist}` }));
+      .map(r=>({ pid:r.pid, name:r.name, v:r.fin!=null?`\uF101 ${Math.round(r.fin)}s`:`\uF106 ${Math.round(r.d)}/${this.dist}` }));
   }
 }
 HoopsRoom.KIND="hoops"; HoopsRoom.DIST=HOOPS.T.baskets; HoopsRoom.DIGITS=true; HoopsRoom.MODES=HOOPS.MODES;

@@ -105,7 +105,7 @@ function card(o){
   const lv=level(o.bricks);
   return `<div class="castle-card${o.mine?" mine":""}"><div class="cc-pic">${svg(o.bricks)}${o.rank?`<span class="cc-rank">#${o.rank}</span>`:""}<span class="cc-lv" aria-label="Level ${lv.level}"><small>LEVEL</small><b>${lv.level}</b></span></div>
     <div class="cc-b"><div class="cc-n">${esc(o.name)}${o.name&&!o.noSuffix?"'s Castle":""}</div>
-      <div class="cc-l"><span class="cc-ln">${esc(lv.name)}</span><span>🧱 ${fmt(lv.bricks)} bricks</span></div>
+      <div class="cc-l"><span class="cc-ln">${esc(lv.name)}</span><span>\uF105 ${fmt(lv.bricks)} bricks</span></div>
       <div class="cc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(lv.progress*100)}"><i style="width:${(lv.progress*100).toFixed(1)}%"></i></div>
       <div class="cc-next">${fmt(lv.toNext)} more bricks to build: ${esc(lv.nextName)}${o.games!=null?` · ${o.games} game${o.games===1?"":"s"} played`:""}</div></div></div>`;
 }

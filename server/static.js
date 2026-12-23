@@ -6,7 +6,7 @@ const ROOT=path.join(__dirname,"..");
 const PUBLIC=path.join(ROOT,"public");
 const TYPES={ ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css",
   ".png":"image/png", ".svg":"image/svg+xml", ".ico":"image/x-icon", ".json":"application/json", ".webp":"image/webp", ".mp3":"audio/mpeg", ".ogg":"audio/ogg",
-  ".mjs":"text/javascript; charset=utf-8", ".wasm":"application/wasm", ".glb":"model/gltf-binary", ".gltf":"model/gltf+json", ".bin":"application/octet-stream",
+  ".woff2":"font/woff2", ".mjs":"text/javascript; charset=utf-8", ".wasm":"application/wasm", ".glb":"model/gltf-binary", ".gltf":"model/gltf+json", ".bin":"application/octet-stream",
   ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".gif":"image/gif", ".wav":"audio/wav", ".ktx2":"image/ktx2", ".pck":"application/octet-stream" };
 
 function configJs(){
@@ -69,7 +69,7 @@ function serve(req,res){
     if (err){ res.writeHead(404,{"content-type":"text/plain"}); return res.end("not found"); }
     const ext=path.extname(file);
     res.writeHead(200,{ "content-type":TYPES[ext]||"application/octet-stream",
-      "cache-control": ext===".html"||ext===".js"||ext===".mjs" ? "no-cache" : "public, max-age=86400" });
+      "cache-control": ext===".html"||ext===".js"||ext===".mjs"||ext===".css" ? "no-cache" : "public, max-age=86400" });
     res.end(buf);
   });
 }

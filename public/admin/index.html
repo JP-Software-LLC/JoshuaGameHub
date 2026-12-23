@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Site Analytics · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
@@ -73,8 +74,8 @@ function render(d){
     <div class="tile"><b>${n(T.classes)}</b><span>Classes</span></div>
     <div class="tile"><b>${n(T.students)}</b><span>Students in classes</span></div>
     <div class="tile"><b>${n(T.saved_games)}</b><span>Saved class games</span></div>
-    <div class="tile"><b>${n(T.bricks)}</b><span>🧱 Castle bricks built</span></div>
-    <div class="tile"><b>${n(T.live_tournaments)}</b><span>⚔️ Tournaments running</span></div>
+    <div class="tile"><b>${n(T.bricks)}</b><span>\uF105 Castle bricks built</span></div>
+    <div class="tile"><b>${n(T.live_tournaments)}</b><span>\uF10D Tournaments running</span></div>
   </div>`;
 }
 $("days").addEventListener("change",load);

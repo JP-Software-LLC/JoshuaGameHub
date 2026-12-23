@@ -6,6 +6,8 @@
    - While playing, only the hub-styled exit button shows, so nothing covers the game.
    - data-always on the script tag keeps the bar visible (teacher dashboard). */
 (function(){
+  // fetch our icon font right away, so icons drawn on a canvas are there from the first frame
+  try{ document.fonts.load('20px "JGH Icons"',"\uF100").catch(()=>{}); }catch{}
   // anonymous page-view count (no name, no id, no cookie): server/stats.js. Hub previews are not counted.
   if (!/[?&]demo=1/.test(location.search)) addEventListener("load",()=>{ try{
     const s=(window.CG_CONFIG&&CG_CONFIG.server)||"", base=s?s.replace(/^ws/,"http").replace(/\/$/,""):"";
@@ -32,8 +34,8 @@
       const ci=document.getElementById("codeIn"), bj=document.getElementById("bJoin")||document.getElementById("btnJoin");
       if (ci && bj){ ci.value=code; bj.click(); }
       const b=document.createElement("div");
-      b.textContent=`👀 Watching${who?" "+who:""} · ${code} · read only`;
-      b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99999;background:rgba(200,30,60,.92);color:#fff;font:600 13px system-ui,sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4)";
+      b.textContent=`\uF10E Watching${who?" "+who:""} · ${code} · read only`;
+      b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99999;background:rgba(200,30,60,.92);color:#fff;font:600 13px JGH Icons,system-ui,sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4)";
       document.body.appendChild(b);
     },300));
   }
@@ -43,15 +45,15 @@
   else if (window.WebSocket && !/[?&]demo=1/.test(location.search)){
     const Native=window.WebSocket; let bar=null, showT=0, wasDown=false;
     const note=(txt,ok)=>{ if (!bar){ bar=document.createElement("div"); bar.id="jgh-net"; bar.setAttribute("role","status");
-        bar.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;color:#fff;font:700 15px system-ui,sans-serif;padding:9px 18px;border-radius:999px;box-shadow:0 2px 12px rgba(0,0,0,.4);pointer-events:none;transition:opacity .3s";
+        bar.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99998;color:#fff;font:700 15px JGH Icons,system-ui,sans-serif;padding:9px 18px;border-radius:999px;box-shadow:0 2px 12px rgba(0,0,0,.4);pointer-events:none;transition:opacity .3s";
         document.body.appendChild(bar); }
       bar.textContent=txt; bar.style.background=ok?"rgba(30,150,80,.95)":"rgba(40,50,70,.95)"; bar.style.opacity="1"; };
     const hide=()=>{ if (bar) bar.style.opacity="0"; };
     class NetWS extends Native {
       constructor(...a){ super(...a);
-        this.addEventListener("open",()=>{ clearTimeout(showT); if (wasDown){ wasDown=false; note("✅ Back in the game!",true); setTimeout(hide,1800); } });
+        this.addEventListener("open",()=>{ clearTimeout(showT); if (wasDown){ wasDown=false; note("\uF11C Back in the game!",true); setTimeout(hide,1800); } });
         this.addEventListener("close",()=>{ if (this._byPage || !this._wasOpen) return;
-          clearTimeout(showT); showT=setTimeout(()=>{ wasDown=true; note("📶 Connection lost. Reconnecting… keep this page open"); },800); });   // quick reconnects show nothing
+          clearTimeout(showT); showT=setTimeout(()=>{ wasDown=true; note("\uF14E Connection lost. Reconnecting… keep this page open"); },800); });   // quick reconnects show nothing
         this.addEventListener("open",()=>{ this._wasOpen=true; });
       }
       close(...a){ this._byPage=true; return super.close(...a); }
@@ -70,9 +72,9 @@
   }
   const me=document.currentScript, ALWAYS=me&&me.hasAttribute("data-always"), PAD=me&&me.hasAttribute("data-pad");
   const GAMES=[
-    ["/clean-getaway/","Clean Getaway","🏦"],["/arrow-blitz/","Arrow Blitz","🏹"],["/math-race/","Math Race","➗"],
-    ["/rush-hour/","Rush Hour","🚗"],["/hurdle-dash/","Hurdle Dash","🏃"],["/mathsketball/","Mathsketball","🏀"],["/marble-munch/","Marble Munch","🦛"], ["/softball-smarts/","Softball Smarts","🥎"],["/bumbling-stumbling-math/","Bumbling Stumbling Math","🤸"],["/slime-quest/","Slime Quest","🟢"],["/bear-attack/","Bear Attack!","🐻"],["/duck-attack/","Duck Attack!","🦆"],
-    ["/memory-tiles/","Memory Tiles","🧠"],["/odds-evens/","Odds or Evens","✂️"], ["/crossword/","Vocab Crossword","✏️"],["/typing-cowboys/","Typing Cowboys","🤠"],["/star-cannons/","Star Cannons","🚀"],["/dart-party/","Dart Party","🎈"],["/sky-climb/","Sky Climb","🪽"],["/word-rush/","Word Rush","🔤"],["/pixel-quest/","Pixel Quest","⚔️"],
+    ["/clean-getaway/","Clean Getaway","\uF14F"],["/arrow-blitz/","Arrow Blitz","\uF150"],["/math-race/","Math Race","\uF151"],
+    ["/rush-hour/","Rush Hour","\uF130"],["/hurdle-dash/","Hurdle Dash","\uF109"],["/mathsketball/","Mathsketball","\uF106"],["/marble-munch/","Marble Munch","\uF12B"], ["/softball-smarts/","Softball Smarts","\uF115"],["/bumbling-stumbling-math/","Bumbling Stumbling Math","\uF12C"],["/slime-quest/","Slime Quest","\uF128"],["/bear-attack/","Bear Attack!","\uF111"],["/duck-attack/","Duck Attack!","\uF107"],
+    ["/memory-tiles/","Memory Tiles","\uF13E"],["/odds-evens/","Odds or Evens","\uF13F"], ["/crossword/","Vocab Crossword","\uF114"],["/typing-cowboys/","Typing Cowboys","\uF12D"],["/star-cannons/","Star Cannons","\uF12E"],["/dart-party/","Dart Party","\uF110"],["/sky-climb/","Sky Climb","\uF12F"],["/word-rush/","Word Rush","\uF11D"],["/pixel-quest/","Pixel Quest","\uF10D"],
   ];
   const here=location.pathname.replace(/index\.html$/,"");
   // which hub view the player came from (landing page: Student · Teacher · Guest); "Back" returns there
@@ -96,13 +98,13 @@
   :root{--jgh-h:46px}
   #jgh-bar{position:fixed;top:0;left:0;right:0;z-index:2147483000;height:var(--jgh-h);display:flex;align-items:center;gap:14px;padding:0 14px;
     background:linear-gradient(rgba(7,8,12,.92),rgba(7,8,12,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border-bottom:1px solid rgba(255,255,255,.1);font:500 14px "Space Grotesk",system-ui,sans-serif;color:#eeebe3;
+    border-bottom:1px solid rgba(255,255,255,.1);font:500 14px JGH Icons,"Space Grotesk",system-ui,sans-serif;color:#eeebe3;
     transition:transform .25s ease,opacity .25s ease}
   #jgh-bar[data-off]{transform:translateY(-100%);opacity:0;pointer-events:none}
   #jgh-bar a{color:inherit;text-decoration:none}
   #jgh-bar .jgh-brand{display:flex;align-items:center;gap:9px;white-space:nowrap}
   #jgh-bar .jgh-brand svg{width:24px;height:24px;filter:drop-shadow(0 0 8px rgba(242,201,76,.35))}
-  #jgh-bar .jgh-brand b{font:400 10px/1.4 "Press Start 2P",monospace;letter-spacing:.5px}
+  #jgh-bar .jgh-brand b{font:400 10px/1.4 JGH Icons,"Press Start 2P",monospace;letter-spacing:.5px}
   #jgh-bar .jgh-brand b span{color:#f2c94c}
   #jgh-bar .jgh-crumb{display:flex;align-items:center;gap:10px;min-width:0;color:#8f98a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #jgh-bar .jgh-crumb i{width:1px;height:18px;background:rgba(255,255,255,.18)}
@@ -110,11 +112,11 @@
   #jgh-bar .jgh-nav{margin-left:auto;display:flex;align-items:center;gap:6px}
   #jgh-bar button,#jgh-bar a,#jgh-menu a{all:unset;box-sizing:border-box;cursor:pointer}
   body.jgh-on.jgh-pad .screen{top:var(--jgh-h);align-items:safe center}
-  #jgh-bar .jgh-nav a,#jgh-bar .jgh-nav button{font:600 13px "Space Grotesk",system-ui,sans-serif;color:#c7ccd6;padding:7px 11px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;white-space:nowrap}
+  #jgh-bar .jgh-nav a,#jgh-bar .jgh-nav button{font:600 13px JGH Icons,"Space Grotesk",system-ui,sans-serif;color:#c7ccd6;padding:7px 11px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;white-space:nowrap}
   #jgh-bar .jgh-nav a:hover,#jgh-bar .jgh-nav button:hover,#jgh-bar .jgh-nav button[aria-expanded="true"]{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
   #jgh-bar .jgh-nav .jgh-t{color:#ffb3b3}
   #jgh-menu{position:fixed;top:calc(var(--jgh-h) + 6px);right:12px;z-index:2147483001;width:min(300px,calc(100vw - 24px));padding:8px;border-radius:14px;
-    background:rgba(13,16,24,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.55);font:500 14px "Space Grotesk",system-ui,sans-serif}
+    background:rgba(13,16,24,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.55);font:500 14px JGH Icons,"Space Grotesk",system-ui,sans-serif}
   #jgh-menu[hidden]{display:none}
   #jgh-menu a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#eeebe3;text-decoration:none}
   #jgh-menu a:hover{background:rgba(255,255,255,.06)}
@@ -132,10 +134,10 @@
   #exitBtn svg{width:16px!important;height:16px!important}
   body.jgh-on #exitBtn{display:none!important}
   /* big, obvious way back: kids look for it */
-  #exitBtn{width:auto!important;height:46px!important;padding:0 16px 0 12px!important;gap:8px;grid-auto-flow:column;font:700 17px "Space Grotesk",system-ui,sans-serif!important;border-radius:14px!important;border-width:2px!important}
+  #exitBtn{width:auto!important;height:46px!important;padding:0 16px 0 12px!important;gap:8px;grid-auto-flow:column;font:700 17px JGH Icons,"Space Grotesk",system-ui,sans-serif!important;border-radius:14px!important;border-width:2px!important}
   #exitBtn::after{content:"Leave"}
   #jgh-bar .jgh-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px 0 14px;border-radius:12px;
-    background:#f2c94c;color:#1a1408;font:700 17px "Space Grotesk",system-ui,sans-serif;box-shadow:0 3px 0 #b8862b;white-space:nowrap}
+    background:#f2c94c;color:#1a1408;font:700 17px JGH Icons,"Space Grotesk",system-ui,sans-serif;box-shadow:0 3px 0 #b8862b;white-space:nowrap}
   #jgh-bar .jgh-back:hover,#jgh-bar .jgh-back:focus-visible{filter:brightness(1.08);outline:none}
   :root{--jgh-h:58px}
   /* a screen that just appeared ignores taps for a second (stops accidental presses as a round ends) */
@@ -152,14 +154,14 @@
       <a class="jgh-brand" href="${teacher?"/#home":HOME}" aria-label="Joshua Game Hub home">
         <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect width="16" height="16" rx="3" fill="#07080c"/><rect x="3" y="5" width="10" height="6" fill="#58c27d"/><rect x="3" y="7" width="10" height="1" fill="#2f7d4a"/><rect x="7" y="6" width="2" height="4" fill="#f2c94c"/></svg>
         <b>JOSHUA <span>GAME</span> HUB</b></a>
-      <div class="jgh-crumb"><i></i><strong>${cur?cur[2]+" "+cur[1]:teacher?"🍎 Teacher dashboard":here.startsWith("/school")?"🏰 School castles":""}</strong></div>
+      <div class="jgh-crumb"><i></i><strong>${cur?cur[2]+" "+cur[1]:teacher?"\uF100 Teacher dashboard":here.startsWith("/school")?"\uF11E School castles":""}</strong></div>
       <nav class="jgh-nav">
         <button type="button" id="jgh-more" aria-expanded="false" aria-haspopup="true">All games ▾</button>
-        ${teacher||MODE==="student"?"":'<a class="jgh-t jgh-hide" href="/teacher/">🍎 Teachers</a>'}
+        ${teacher||MODE==="student"?"":'<a class="jgh-t jgh-hide" href="/teacher/">\uF100 Teachers</a>'}
       </nav>`;
     const menu=document.createElement("div"); menu.id="jgh-menu"; menu.hidden=true;
     menu.innerHTML=GAMES.map(g=>`<a href="${g[0]}"${cur&&cur[0]===g[0]?' aria-current="page"':""}><span>${g[2]}</span>${g[1]}</a>`).join("")
-      +`<hr><a href="${teacher?"/#home":HOME}"><span>🏠</span>Game hub home</a><a href="/teacher/"><span>🍎</span>Teacher dashboard</a>`;
+      +`<hr><a href="${teacher?"/#home":HOME}"><span>\uF152</span>Game hub home</a><a href="/teacher/"><span>\uF100</span>Teacher dashboard</a>`;
     document.body.prepend(menu); document.body.prepend(bar);
     const more=bar.querySelector("#jgh-more");
     const close=()=>{ menu.hidden=true; more.setAttribute("aria-expanded","false"); };

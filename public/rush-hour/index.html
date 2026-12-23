@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Rush Hour · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#7ec8f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
   #tags{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-  #tags .tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:999px;background:rgba(21,32,51,.82);color:#fff;font:700 14px system-ui,sans-serif;white-space:nowrap;border:2px solid #fff;will-change:transform}
+  #tags .tag{position:absolute;left:0;top:0;padding:3px 9px;border-radius:999px;background:rgba(21,32,51,.82);color:#fff;font:700 14px JGH Icons,system-ui,sans-serif;white-space:nowrap;border:2px solid #fff;will-change:transform}
   :root{ --ink:#152033; --ink2:#55657d; --card:#fff; --line:#e4ebf4; --go:#ff7a1a; --go2:#d65a00; --sun:#ffd23f; --sky:#7ec8f2; --ok:#22c55e;
-    --h:"Russo One",system-ui,sans-serif; --b:"Nunito",system-ui,sans-serif; }
+    --h:JGH Icons,"Russo One",system-ui,sans-serif; --b:JGH Icons,"Nunito",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#7ec8f2;color:var(--ink);font-family:var(--b);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
   button,input{font-family:inherit}
@@ -128,17 +129,17 @@
   <div id="msg"></div><div id="pop"></div>
   <div id="tags" aria-hidden="true"></div>
   <div id="done"><div class="card"><h2 id="dTitle">FINISHED!</h2><b id="dTime">0:00.0</b><p id="dNote">Waiting for the others…</p></div></div>
-  <div class="pad"><button data-k="left" aria-label="Left lane">◀</button><button data-k="brake" aria-label="Brake">▼</button><button data-k="right" aria-label="Right lane">▶</button></div>
+  <div class="pad"><button data-k="left" aria-label="Left lane">&#xF169;</button><button data-k="brake" aria-label="Brake">&#xF16B;</button><button data-k="right" aria-label="Right lane">&#xF168;</button></div>
 </div>
 
 <!-- MENU -->
 <section class="screen on" id="menu"><div class="card">
   <h1 class="logo">RUSH HOUR<small>WEAVE · BOOST · WIN</small></h1>
-  <div class="keys"><span><kbd>◀</kbd> <kbd>▶</kbd> change lane</span><span><kbd>▼</kbd> brake</span><span>Hit the <b style="color:#0ea5e9">glowing strips</b> to boost!</span></div>
+  <div class="keys"><span><kbd>&#xF169;</kbd> <kbd>&#xF168;</kbd> change lane</span><span><kbd>&#xF16B;</kbd> brake</span><span>Hit the <b style="color:#0ea5e9">glowing strips</b> to boost!</span></div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Race online</button><button class="btn dark" id="bPrivate">Private race</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a race for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a race for your class</button>
   <button class="btn alt" id="bSolo">Solo race vs ghost bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -310,7 +311,7 @@ function updateSegs(d){
 function arch(z,label){
   const g=new THREE.Group();
   const tex=canvasTex(512,96,(x,w,h)=>{ for (let i=0;i<w/24;i++) for (let j=0;j<2;j++){ x.fillStyle=(i+j)%2?"#111":"#fff"; x.fillRect(i*24,j*16,24,16); x.fillRect(i*24,h-32+j*16,24,16); }
-    x.fillStyle="#ff7a1a"; x.fillRect(0,32,w,h-64); x.fillStyle="#fff"; x.font="900 44px Russo One, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(label,w/2,h/2+2); });
+    x.fillStyle="#ff7a1a"; x.fillRect(0,32,w,h-64); x.fillStyle="#fff"; x.font="900 44px JGH Icons,Russo One, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(label,w/2,h/2+2); });
   g.add(box(M(0xff7a1a),0.5,7,0.5,-ROADW/2-0.4,3.5,0)); g.add(box(M(0xff7a1a),0.5,7,0.5,ROADW/2+0.4,3.5,0));
   const b=new THREE.Mesh(new THREE.PlaneGeometry(ROADW+1.6,2.6),new THREE.MeshBasicMaterial({ map:tex })); b.position.set(0,6.4,0); g.add(b);
   const chk=canvasTex(256,32,(x,w,h)=>{ for (let i=0;i<w/16;i++) for (let j=0;j<2;j++){ x.fillStyle=(i+j)%2?"#111":"#fff"; x.fillRect(i*16,j*16,16,16); } });
@@ -388,7 +389,7 @@ function beginRace({ seed, dist, players, me, inMs, mode, resume }){
 }
 
 // ============================================================
-//  INPUT — ◀ ▶ change lanes, ▼ brake (hold). Touch: buttons or swipes.
+//  INPUT — left/right arrows change lanes, down = brake (hold). Touch: buttons or swipes.
 // ============================================================
 const keyLane={ ArrowLeft:-1, KeyA:-1, ArrowRight:1, KeyD:1 };
 addEventListener("keydown",e=>{
@@ -634,9 +635,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   const cnt=$("lCount"); if (cnt) cnt.textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function teacherIntercept(m){
   if (m.t==="joined" && Net.wantTeacher && m.game==="rush"){ Net.wantTeacher=false; Net.send(window.ClassKit?ClassKit.teacherMsg():{ t:"teacher" }); }
@@ -662,14 +663,14 @@ function renderCV(rows){
   const shown=Math.min(all.length,Math.max(3,Math.ceil(all.length*0.15))), rest=all.length-shown, restDone=all.slice(shown).filter(a=>a.done).length;
   CV.el.innerHTML=`<div style="width:min(900px,100%);background:#fff;border-radius:22px;padding:22px 24px;box-shadow:0 30px 70px -20px #000;font-family:inherit;color:#1b2a3a">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-      <div><div style="font-weight:900;letter-spacing:2px;font-size:13px;color:#ea580c">🍎 CLASS VIEW · LIVE STANDINGS</div><div style="font-size:30px;font-weight:900">${pre?"Get ready…":all.every(a=>a.done)?"Everyone finished!":"Race in progress"}</div></div>
+      <div><div style="font-weight:900;letter-spacing:2px;font-size:13px;color:#ea580c">\uF100 CLASS VIEW · LIVE STANDINGS</div><div style="font-size:30px;font-weight:900">${pre?"Get ready…":all.every(a=>a.done)?"Everyone finished!":"Race in progress"}</div></div>
       <div style="font-size:34px;font-weight:900;font-variant-numeric:tabular-nums">${pre?Math.ceil((CV.start-performance.now())/1000):fmt(secs)}</div></div>
     <div style="font-weight:900;letter-spacing:1px;font-size:12px;color:#5a6b7e;margin:-4px 0 8px">TOP ${shown} OF ${all.length}</div>
     <div style="display:flex;flex-direction:column;gap:6px">${all.slice(0,shown).map((a,i)=>`<div style="display:grid;grid-template-columns:34px minmax(90px,180px) 1fr 78px;gap:10px;align-items:center;font-weight:800">
       <span style="font-size:18px;color:#5a6b7e">${i+1}</span><span style="display:flex;align-items:center;gap:8px;min-width:0"><i style="width:14px;height:14px;border-radius:4px;flex:none;background:${pcol(a.p.color)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.p.name)}</span></span>
       <span style="height:14px;border-radius:8px;background:#e8eef5;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,100*a.d/CV.dist)}%;background:${a.done?"#16a34a":pcol(a.p.color)};border-radius:8px"></i></span>
       <span style="text-align:right;font-variant-numeric:tabular-nums">${a.done&&a.t!=null?fmt(a.t):Math.round(100*a.d/CV.dist)+"%"}</span></div>`).join("")}</div>
-    ${rest?`<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:#f1f6fb;font-weight:800;color:#5a6b7e;text-align:center">+ ${rest} more student${rest===1?"":"s"} ${restDone===rest?"finished":"still racing"}. Keep going! 💪</div>`:""}</div>`;
+    ${rest?`<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:#f1f6fb;font-weight:800;color:#5a6b7e;text-align:center">+ ${rest} more student${rest===1?"":"s"} ${restDone===rest?"finished":"still racing"}. Keep going! \uF11F</div>`:""}</div>`;
 }
 function endCV(){ CV.on=false; if (CV.el) CV.el.style.display="none"; }
 function teacherView(m){

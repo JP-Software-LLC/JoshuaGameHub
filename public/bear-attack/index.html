@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Bear Attack! · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#0b4f7a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{ --ink:#10324a; --ink2:#4d6b82; --ice:#e9f7ff; --ice2:#bfe6fa; --sea:#0b4f7a; --sea2:#08385a; --red:#ef4444; --bear:#8a5a3b; --gold:#ffc83d; --f:"Baloo 2",system-ui,sans-serif; }
+  :root{ --ink:#10324a; --ink2:#4d6b82; --ice:#e9f7ff; --ice2:#bfe6fa; --sea:#0b4f7a; --sea2:#08385a; --red:#ef4444; --bear:#8a5a3b; --gold:#ffc83d; --f:JGH Icons,"Baloo 2",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
   button,input{font-family:inherit}
@@ -101,7 +102,7 @@
   <div class="pill" id="rnd">Round 1</div>
   <div id="banner">Get ready!</div>
   <div id="big"></div>
-  <div id="spect">🧊 You're FROZEN! Watching the rest…</div>
+  <div id="spect">&#xF124; You're FROZEN! Watching the rest…</div>
   <div id="stick"><i></i></div>
 </div>
 
@@ -110,14 +111,14 @@
   <h1 class="logo">BEAR <span>ATTACK!</span></h1>
   <p class="tag">Stay on the ice. Dodge the bear. Last one standing wins!</p>
   <div class="how">
-    <div><b>⛸️</b>Arrow keys to skate. It's slippery!</div>
-    <div><b>🐻</b>Get out of the red path before he charges</div>
-    <div><b>🧊</b>Slide off the ice and you're FROZEN!</div>
+    <div><b>&#xF153;</b>Arrow keys to skate. It's slippery!</div>
+    <div><b>&#xF111;</b>Get out of the red path before he charges</div>
+    <div><b>&#xF124;</b>Slide off the ice and you're FROZEN!</div>
   </div>
   <div><div class="lbl" style="margin-bottom:5px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Play online</button><button class="btn ice" id="bPrivate">Private game</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a game for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a game for your class</button>
   <button class="btn alt" id="bSolo">Solo vs bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -267,7 +268,7 @@ function drawBear(v,t){
   else { for (const sx of [-1,1]){ cx.fillStyle="#fff"; cx.beginPath(); cx.arc(sx*r*0.22,-r*0.82,r*0.13,0,7); cx.fill(); cx.fillStyle=dashing||v.ph==="warn"?"#b91c1c":"#2b1a10"; cx.beginPath(); cx.arc(sx*r*0.22,-r*0.86,r*0.07,0,7); cx.fill(); }
     if (dashing||v.ph==="warn"){ cx.strokeStyle="#2b1a10"; cx.lineWidth=Math.max(1.5,r*0.07); for (const sx of [-1,1]){ cx.beginPath(); cx.moveTo(sx*r*0.38,-r*1.0); cx.lineTo(sx*r*0.08,-r*0.92); cx.stroke(); } } }
   cx.restore();
-  if (asleep){ cx.fillStyle="#fff"; cx.font=`800 ${Math.max(14,r*0.7)}px Baloo 2`; for (let i=0;i<3;i++){ const k=((t*0.6+i/3)%1); cx.globalAlpha=1-k; cx.fillText("z",x+r*0.8+k*r*0.9,y-r*0.9-k*r*1.6); } cx.globalAlpha=1; }
+  if (asleep){ cx.fillStyle="#fff"; cx.font=`800 ${Math.max(14,r*0.7)}px JGH Icons,"Baloo 2"`; for (let i=0;i<3;i++){ const k=((t*0.6+i/3)%1); cx.globalAlpha=1-k; cx.fillText("z",x+r*0.8+k*r*0.9,y-r*0.9-k*r*1.6); } cx.globalAlpha=1; }
 }
 function drawSkater(id,x,y,alive,hit,t,vx,vy){
   if (!alive) return;
@@ -280,7 +281,7 @@ function drawSkater(id,x,y,alive,hit,t,vx,vy){
   for (const s of [-1,1]){ const ex=sx+(-ly*s)*r*0.34+lx*r*0.25, ey=sy+(lx*s)*r*0.34+ly*r*0.25;
     cx.fillStyle="#fff"; cx.beginPath(); cx.arc(ex,ey,r*0.24,0,7); cx.fill(); cx.fillStyle="#10324a"; cx.beginPath(); cx.arc(ex+lx*r*0.09,ey+ly*r*0.09,r*0.12,0,7); cx.fill(); }
   if (hit){ cx.fillStyle="#ffc83d"; for (let i=0;i<3;i++){ const a=t*8+i*2.1; cx.beginPath(); cx.arc(sx+Math.cos(a)*r*1.2,sy-r*0.9+Math.sin(a)*r*0.4,r*0.18,0,7); cx.fill(); } }
-  if (me || G.players.size<=12){ cx.font=`700 ${me?14:11}px Baloo 2`; cx.textAlign="center"; cx.lineWidth=3; cx.lineJoin="round"; cx.strokeStyle="rgba(16,50,74,.75)"; cx.strokeText(nameOf(id),sx,sy-r-7); cx.fillStyle="#fff"; cx.fillText(nameOf(id),sx,sy-r-7); }
+  if (me || G.players.size<=12){ cx.font=`700 ${me?14:11}px JGH Icons,"Baloo 2"`; cx.textAlign="center"; cx.lineWidth=3; cx.lineJoin="round"; cx.strokeStyle="rgba(16,50,74,.75)"; cx.strokeText(nameOf(id),sx,sy-r-7); cx.fillStyle="#fff"; cx.fillText(nameOf(id),sx,sy-r-7); }
 }
 function drawFx(t){
   G.fx=G.fx.filter(f=>t-f.t0<f.life);
@@ -326,22 +327,22 @@ function hud(v,now){
   $("rnd").textContent=`Round ${v.rd} · Charge ${Math.min(3,v.dn+(v.ph==="warn"||v.ph==="dash"?1:0))}/3`;
   let msg="", warn=false;
   if (now<G.startAt) msg=`Get ready… ${Math.ceil((G.startAt-now)/1000)}`;
-  else if (v.ph==="wake") msg=v.tm>1.2?`🐻 The bear is sleeping… ${Math.ceil(v.tm)}`:"🐻 He's waking up!";
+  else if (v.ph==="wake") msg=v.tm>1.2?`\uF111 The bear is sleeping… ${Math.ceil(v.tm)}`:"\uF111 He's waking up!";
   else if (v.ph==="warn"){ msg="WATCH OUT! Get off the red path!"; warn=true; }
-  else if (v.ph==="dash") { msg="🐻 CHARGE!"; warn=true; }
-  else if (v.ph==="pause") msg="🐻 He's picking a new direction…";
-  else if (v.ph==="shrink") msg="🧊 The ice is shrinking!";
+  else if (v.ph==="dash") { msg="\uF111 CHARGE!"; warn=true; }
+  else if (v.ph==="pause") msg="\uF111 He's picking a new direction…";
+  else if (v.ph==="shrink") msg="\uF124 The ice is shrinking!";
   if (msg!==lastBanner){ lastBanner=msg; $("banner").textContent=msg; }
   $("banner").classList.toggle("warn",warn);
   const me=v.p.find(p=>p[0]===G.me);
-  if (G.teacherView){ $("spect").textContent="🍎 Teacher view · watching your class"; $("spect").classList.add("on"); }
+  if (G.teacherView){ $("spect").textContent="\uF100 Teacher view · watching your class"; $("spect").classList.add("on"); }
   else $("spect").classList.toggle("on",!!me&&!me[3]&&!G.over);
 }
 function onEvents(evs,v){
   const t=performance.now()/1000;
   for (const e of evs){
     if (e.type==="frozen"){ const p=v.p.find(q=>q[0]===e.id); if (p){ G.fx.push({ kind:"splash", x:p[1], y:p[2], t0:t, life:0.9 }); G.fx.push({ kind:"cube", x:p[1], y:p[2], col:colorOf(e.id), t0:t, life:6 }); }
-      if (e.id===G.me) big("FROZEN! 🧊<small>You slid off the ice</small>"); }
+      if (e.id===G.me) big("FROZEN! \uF124<small>You slid off the ice</small>"); }
     if (e.type==="round") big(`ROUND ${e.n}<small>Faster bear!</small>`);
     if (e.type==="dash" && navigator.vibrate && isTouch) navigator.vibrate(40);
     if (e.type==="hit" && e.id===G.me && navigator.vibrate) navigator.vibrate(120);
@@ -410,7 +411,7 @@ function showResults(rank){
   $("champ").innerHTML=""; $("champ").appendChild(c);
   const head=document.createElement("div"); head.innerHTML=`<div class="t">${w.pid===G.me?"You stayed on the ice!":"Last one on the ice!"}</div><h2>${esc(w.name)}</h2>`; $("champ").appendChild(head);
   const line=(e,i)=>`<div class="line ${i===0?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${i+1}</span><i style="background:${pcol(e.color)}"></i>
-    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="st">${e.alive?"🏆 still standing":`${e.rounds} round${e.rounds===1?"":"s"} survived`}</span><span class="tm">${fmt(e.time)}</span></div>`;
+    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="st">${e.alive?"\uF101 still standing":`${e.rounds} round${e.rounds===1?"":"s"} survived`}</span><span class="tm">${fmt(e.time)}</span></div>`;
   $("rBoard").innerHTML=rank.slice(0,n).map(line).join("");
   const mi=rank.findIndex(e=>e.pid===G.me);
   $("rYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].rounds} round${rank[mi].rounds===1?"":"s"} · ${fmt(rank[mi].time)} on the ice</span>`:"";
@@ -493,9 +494,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   const cnt=$("lCount"); if (cnt) cnt.textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function teacherIntercept(m){
   if (m.t==="joined" && Net.wantTeacher && m.game==="bear"){ Net.wantTeacher=false; Net.send(window.ClassKit?ClassKit.teacherMsg():{ t:"teacher" }); }

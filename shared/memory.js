@@ -9,7 +9,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
 "use strict";
 
-const PICS=["🍎","🐶","⭐","🚗","🌙","🐟","🎈","🌸","🍕","⚽","🦋","🍩"];
+const PICS=["\uF100","\uF163","\uF10A","\uF130","\uF144","\uF164","\uF110","\uF165","\uF126","\uF135","\uF166","\uF167"];
 const T = {
   N: 5,                                            // 5×5 grid
   decideT: 7,                                      // seconds to get onto a tile (constant)

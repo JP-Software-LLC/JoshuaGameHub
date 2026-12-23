@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Dart Party · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#7cc96b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#23324a; --ink2:#5d6c84; --grass:#7cc96b; --red:#ef4b5b; --red2:#a92a37; --blue:#3b82f6; --blue2:#1d4fb8; --gold:#ffc83d; --cream:#fffdf6;
-    --f:"Fredoka",system-ui,sans-serif; }
+    --f:JGH Icons,"Fredoka",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--grass);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
   button,input{font-family:inherit}
@@ -105,14 +106,14 @@
 <section class="screen on" id="menu"><div class="card">
   <h1 class="logo">DART <span>PARTY</span><small>WALK · AIM · POP!</small></h1>
   <div class="how">
-    <div><b>🚶</b>WASD walks you. You face the way you walk</div>
-    <div><b>🎯</b>Enter throws a short dart straight ahead. Get close! Reload takes 2 s</div>
-    <div><b>🎈</b>Pop balloons for points. First to 20 wins!</div>
+    <div><b>&#xF157;</b>WASD walks you. You face the way you walk</div>
+    <div><b>&#xF113;</b>Enter throws a short dart straight ahead. Get close! Reload takes 2 s</div>
+    <div><b>&#xF110;</b>Pop balloons for points. First to 20 wins!</div>
   </div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Play online</button><button class="btn blue" id="bPrivate">Private party</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a game for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a game for your class</button>
   <button class="btn alt" id="bSolo">Solo vs bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -233,8 +234,8 @@ function drawBalloon(b,now){
   cx.fillStyle=col; cx.beginPath(); cx.ellipse(X,Y,R*0.88,R*1.08,0,0,7); cx.fill();
   cx.beginPath(); cx.moveTo(X-R*0.18,Y+R*1.2); cx.lineTo(X+R*0.18,Y+R*1.2); cx.lineTo(X,Y+R*1.02); cx.fill();
   cx.fillStyle="rgba(255,255,255,.55)"; cx.beginPath(); cx.ellipse(X-R*0.3,Y-R*0.4,R*0.18,R*0.32,-0.5,0,7); cx.fill();
-  if (kind==="gold"){ cx.fillStyle="#7a5200"; cx.font=`700 ${Math.max(10,R*0.9)}px Fredoka`; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("5",X,Y+1); }
-  if (kind==="blue"){ cx.fillStyle="#fff"; cx.font=`700 ${Math.max(10,R*0.9)}px Fredoka`; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("2",X,Y+1); }
+  if (kind==="gold"){ cx.fillStyle="#7a5200"; cx.font=`700 ${Math.max(10,R*0.9)}px JGH Icons,Fredoka`; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("5",X,Y+1); }
+  if (kind==="blue"){ cx.fillStyle="#fff"; cx.font=`700 ${Math.max(10,R*0.9)}px JGH Icons,Fredoka`; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("2",X,Y+1); }
 }
 function drawDart(d){
   const [id,x,y,f]=d, [ux,uy]=DIRS[f], X=sx(x), Y=sy(y), L=2.2*S;
@@ -257,7 +258,7 @@ function drawKid(p,x,y,face,me,now,moving){
   // eyes look the way you face
   cx.fillStyle="#fff"; for (const s of [-1,1]){ cx.beginPath(); cx.arc(X+ux*R*0.35-uy*R*0.35*s,Y+uy*R*0.35+ux*R*0.35*s+bob,R*0.26,0,7); cx.fill(); }
   cx.fillStyle="#23324a"; for (const s of [-1,1]){ cx.beginPath(); cx.arc(X+ux*R*0.45-uy*R*0.35*s,Y+uy*R*0.45+ux*R*0.35*s+bob,R*0.12,0,7); cx.fill(); }
-  if (me){ cx.font="700 13px Fredoka"; cx.textAlign="center"; cx.textBaseline="bottom"; cx.fillStyle="#fff"; cx.strokeStyle="#23324a"; cx.lineWidth=3; cx.strokeText("YOU",X,Y-R-4); cx.fillText("YOU",X,Y-R-4); }
+  if (me){ cx.font="700 13px JGH Icons,Fredoka"; cx.textAlign="center"; cx.textBaseline="bottom"; cx.fillStyle="#fff"; cx.strokeStyle="#23324a"; cx.lineWidth=3; cx.strokeText("YOU",X,Y-R-4); cx.fillText("YOU",X,Y-R-4); }
   cx.globalAlpha=1;
 }
 function addBurst(x,y,n,col){ for (let i=0;i<n;i++){ const a=Math.random()*7, v=6+Math.random()*14; G.fx.push({ x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.4+Math.random()*0.4,col }); } }
@@ -300,7 +301,7 @@ function frame(now){
     }
     for (const f of G.fx){ f.life-=dt; f.x+=f.vx*dt; f.y+=f.vy*dt; cx.globalAlpha=Math.max(0,f.life*2); cx.fillStyle=f.col; cx.fillRect(sx(f.x)-3,sy(f.y)-3,6,6); }
     G.fx=G.fx.filter(f=>f.life>0);
-    for (const t of G.texts){ t.life-=dt; t.y-=dt*5; cx.globalAlpha=Math.min(1,t.life*1.5); cx.font="700 20px Fredoka"; cx.textAlign="center"; cx.lineWidth=4; cx.strokeStyle="#fff"; cx.strokeText(t.t,sx(t.x),sy(t.y)); cx.fillStyle=t.col; cx.fillText(t.t,sx(t.x),sy(t.y)); }
+    for (const t of G.texts){ t.life-=dt; t.y-=dt*5; cx.globalAlpha=Math.min(1,t.life*1.5); cx.font="700 20px JGH Icons,Fredoka"; cx.textAlign="center"; cx.lineWidth=4; cx.strokeStyle="#fff"; cx.strokeText(t.t,sx(t.x),sy(t.y)); cx.fillStyle=t.col; cx.fillText(t.t,sx(t.x),sy(t.y)); }
     G.texts=G.texts.filter(t=>t.life>0); cx.globalAlpha=1;
   } else drawField(null);
   requestAnimationFrame(frame);
@@ -313,7 +314,7 @@ function hud(V,now){
   if (mine){ $("pts").textContent=mine[4]; $("goal").textContent=` / ${goal}`; }
   $("coolBar").style.width=Math.min(100,100*(1-Math.max(0,G.coolUntil-now)/(T.cool*1000)))+"%";
   const top=[...V.players].sort((a,b)=>b[4]-a[4]).slice(0,3);
-  $("lead").innerHTML=`<div class="t">FIRST TO ${goal} WINS</div>`+top.map((p,i)=>`<div class="r"><span>${["🥇","🥈","🥉"][i]} ${esc(G.players.get(p[0])?.name||"")}</span><b>${p[4]}</b></div>`).join("");
+  $("lead").innerHTML=`<div class="t">FIRST TO ${goal} WINS</div>`+top.map((p,i)=>`<div class="r"><span>${["\uF119","\uF11A","\uF11B"][i]} ${esc(G.players.get(p[0])?.name||"")}</span><b>${p[4]}</b></div>`).join("");
 }
 function handleEvents(ev){
   for (const e of ev){
@@ -356,12 +357,12 @@ const topCount=n=>Math.min(n,Math.max(3,Math.ceil(n*0.15)));
 function showResults(rank){
   G.resultShown=true;
   const w=rank[0], n=topCount(rank.length);
-  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">🎈</div><div class="t">${w.pid===G.me?"You won the party!":"Party champion!"}</div><h2>${esc(w.name)}</h2>`;
+  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">\uF110</div><div class="t">${w.pid===G.me?"You won the party!":"Party champion!"}</div><h2>${esc(w.name)}</h2>`;
   const line=(e,i)=>`<div class="line ${i===0?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${i+1}</span><i style="background:${pcol(e.color)}">${e.color+1}</i>
-    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl">🎈 ${e.pops??0}</span><span class="tm">${e.score}</span></div>`;
+    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl">\uF110 ${e.pops??0}</span><span class="tm">${e.score}</span></div>`;
   $("rBoard").innerHTML=rank.slice(0,n).map(line).join("");
   const mi=rank.findIndex(e=>e.pid===G.me);
-  $("rYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].score} points · 🎈 ${rank[mi].pops??0}</span>`:"";
+  $("rYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].score} points · \uF110 ${rank[mi].pops??0}</span>`:"";
   $("bAgain").textContent=G.mode==="solo"?"Play again":"Back to lobby";
   show("results"); confetti();
 }
@@ -431,9 +432,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   $("lCount").textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in, then put the game on the big screen.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in, then put the game on the big screen.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function goOnline(msg){ err(""); myName(); Net.open(); Net.send(msg); }
 $("bPublic").onclick=()=>goOnline({ t:"quick", game:GAME });

@@ -17,7 +17,7 @@ class SoftballRoom extends RushRoom {
   liveRows(){
     return this.racers().map(p=>({ pid:p.pid, name:p.name, fin:p.fin, d:p.d }))
       .sort((a,b)=>(a.fin==null)-(b.fin==null) || (a.fin!=null?a.fin-b.fin:b.d-a.d))
-      .map(r=>({ pid:r.pid, name:r.name, v:r.fin!=null?`🏆 ${Math.round(r.fin)}s`:`🥎 ${Math.round(r.d)}/${this.dist}` }));
+      .map(r=>({ pid:r.pid, name:r.name, v:r.fin!=null?`\uF101 ${Math.round(r.fin)}s`:`\uF115 ${Math.round(r.d)}/${this.dist}` }));
   }
 }
 SoftballRoom.KIND="softball"; SoftballRoom.DIST=SB.T.runs; SoftballRoom.DIGITS=true; SoftballRoom.MODES=SB.MODES;

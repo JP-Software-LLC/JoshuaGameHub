@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Live Now · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <link rel="stylesheet" href="/admin/admin.css">
 <style>
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -12,7 +13,7 @@
 .g:hover,.g[aria-pressed="true"]{border-color:var(--bar);background:var(--p2)}
 .g .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
 .g .m{color:var(--dim);font-size:13px;margin-top:4px}
-.code{font-family:ui-monospace,monospace;letter-spacing:2px;font-weight:800}
+.code{font-family:JGH Icons,ui-monospace,monospace;letter-spacing:2px;font-weight:800}
 .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
 .st.playing{background:rgba(74,222,128,.15);color:var(--ok);border:1px solid #2f8f55}
 .st.lobby{background:rgba(245,197,66,.13);color:var(--gold);border:1px solid #8a6d1f}
@@ -33,7 +34,7 @@
   </div>
   <div id="out"><div class="msg">Loading…</div></div>
   <div id="detail"></div>
-  <p class="note">👀 Watch opens the game in a new tab as a hidden, read-only spectator: you see what that player (or the teacher's big screen) sees. Nobody in the game can see you, nothing you press reaches the game, and you never count as a player. Math Race, Arrow Blitz, Rush Hour, Hurdle Dash, Typing Cowboys and Mathsketball run on each student's own device, so in those games you watch the teacher's class screen rather than one student.</p>
+  <p class="note">&#xF10E; Watch opens the game in a new tab as a hidden, read-only spectator: you see what that player (or the teacher's big screen) sees. Nobody in the game can see you, nothing you press reaches the game, and you never count as a player. Math Race, Arrow Blitz, Rush Hour, Hurdle Dash, Typing Cowboys and Mathsketball run on each student's own device, so in those games you watch the teacher's class screen rather than one student.</p>
 </main>
 <script src="../../config.js" onerror="window.CG_CONFIG={server:''}"></script>
 <script src="/admin/admin.js"></script>
@@ -57,17 +58,17 @@ function render(){
   <div class="tiles">
     <div class="tile"><b>${n(G.length)}</b><span>Games open now</span></div>
     <div class="tile"><b>${n(G.filter(g=>g.state==="playing").length)}</b><span>Being played</span></div>
-    <div class="tile"><b>${n(G.filter(g=>g.teacher).length)}</b><span>🍎 Teacher Mode</span></div>
+    <div class="tile"><b>${n(G.filter(g=>g.teacher).length)}</b><span>\uF100 Teacher Mode</span></div>
     <div class="tile"><b>${n(online)}</b><span>People in games</span></div>
   </div>
   <h2>Games</h2>
   ${G.length?`<div class="games">${G.map(g=>{
     const k=kids(g), on=k.filter(p=>p.connected).length;
-    const who=g.teacher?(g.account?`🍎 ${esc(g.account.name||g.account.email)}`:`🍎 ${esc((g.players.find(p=>p.teacher)||{}).name||"Teacher")} (not signed in)`):g.pub?"Public game":"Private game";
+    const who=g.teacher?(g.account?`\uF100 ${esc(g.account.name||g.account.email)}`:`\uF100 ${esc((g.players.find(p=>p.teacher)||{}).name||"Teacher")} (not signed in)`):g.pub?"Public game":"Private game";
     return `<button class="g" data-code="${esc(g.code)}" aria-pressed="${open===g.code}">
       <div class="t"><span>${esc(gname(g.kind))}</span><span class="st ${g.state==="playing"||g.state==="lobby"?g.state:"other"}">${g.state==="playing"?"Playing":g.state==="lobby"?"Lobby":esc(g.state)}</span></div>
       <div class="m"><span class="code">${esc(g.code)}</span> · ${who}</div>
-      <div class="m">${on} of ${k.length} ${g.teacher?"students":"players"} connected · open ${dur(data.now-g.openedAt)}${g.watchers?` · 👀 ${g.watchers}`:""}</div>
+      <div class="m">${on} of ${k.length} ${g.teacher?"students":"players"} connected · open ${dur(data.now-g.openedAt)}${g.watchers?` · \uF10E ${g.watchers}`:""}</div>
     </button>`; }).join("")}</div>`:`<div class="msg">No games are open right now.</div>`}`;
   for (const b of document.querySelectorAll(".g")) b.onclick=()=>{ open=open===b.dataset.code?null:b.dataset.code; render(); if (open) $("detail").scrollIntoView({ behavior:"smooth", block:"start" }); };
   detail();
@@ -79,10 +80,10 @@ function detail(){
   const t=g.players.find(p=>p.teacher), k=kids(g), own=OWN_DEVICE.has(g.kind);
   const set=[g.mode&&MODES[g.mode]?["Question type",MODES[g.mode]]:null, g.digits&&DIGITS[g.digits]?["Digits",DIGITS[g.digits]]:null, g.kind==="hoops"&&g.goal?["Basket goal",g.goal]:null, g.kind==="softball"&&g.goal?["Run goal",g.goal]:null].filter(Boolean);
   const canWatch=p=>p.connected&&(!own||p.teacher);
-  const btn=(p,label,text="👀 Watch")=>canWatch(p)?`<a class="btn" target="_blank" rel="noopener" href="${esc(watchUrl(g,p,label))}">${text}</a>`:"";
+  const btn=(p,label,text="\uF10E Watch")=>canWatch(p)?`<a class="btn" target="_blank" rel="noopener" href="${esc(watchUrl(g,p,label))}">${text}</a>`:"";
   el.innerHTML=`<div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">${esc(gname(g.kind))} · <span class="code">${esc(g.code)}</span></h2>
-      ${t?btn(t,"the teacher's screen","👀 Watch the teacher's screen"):""}</div>
+      ${t?btn(t,"the teacher's screen","\uF10E Watch the teacher's screen"):""}</div>
     <div class="kv">
       <div><span>Status</span>${g.state==="playing"?"Playing":g.state==="lobby"?"In the lobby":esc(g.state)}</div>
       <div><span>Room</span>${g.pub?"Public":"Private"}${g.teacher?" · Teacher Mode":""}</div>
@@ -95,7 +96,7 @@ function detail(){
     </div>
     <table><tr><th>${g.teacher?"Student":"Player"}</th>${g.teacher?`<th class="left">Name</th><th class="left">School</th>`:""}<th>Progress</th><th>Connected</th><th></th></tr>
     ${k.length?k.map(p=>{ const s=p.student; return `<tr><td>${esc(p.name)}${p.pid===g.host&&!g.teacher?" ★":""}</td>
-      ${g.teacher?`<td class="left">${s?esc(s.first+" "+(s.last?s.last+".":"")):`<span class="zero">⏳ joining</span>`}</td><td class="left">${esc(s&&s.school||"—")}</td>`:""}
+      ${g.teacher?`<td class="left">${s?esc(s.first+" "+(s.last?s.last+".":"")):`<span class="zero">\uF12A joining</span>`}</td><td class="left">${esc(s&&s.school||"—")}</td>`:""}
       <td>${p.progress?`#${p.progress.rank} · ${esc(p.progress.v)}`:`<span class="zero">—</span>`}</td>
       <td><span class="dot ${p.connected?"":"off"}"></span>${p.connected?"yes":"dropped"}</td>
       <td>${btn(p,p.name)}</td></tr>`; }).join(""):`<tr><td colspan="6" class="zero">Nobody yet.</td></tr>`}</table>

@@ -62,9 +62,9 @@ function beanMat(color,ghost){
 }
 function labelSprite(text,me){
   const cv=document.createElement("canvas"), x=cv.getContext("2d"), fs=44;
-  x.font=`900 ${fs}px Nunito, system-ui, sans-serif`; const w=Math.ceil(x.measureText(text).width)+40;
+  x.font=`900 ${fs}px JGH Icons,Nunito, system-ui, sans-serif`; const w=Math.ceil(x.measureText(text).width)+40;
   cv.width=w; cv.height=fs+26;
-  x.font=`900 ${fs}px Nunito, system-ui, sans-serif`; x.textAlign="center"; x.textBaseline="middle";
+  x.font=`900 ${fs}px JGH Icons,Nunito, system-ui, sans-serif`; x.textAlign="center"; x.textBaseline="middle";
   x.fillStyle=me?"rgba(255,207,51,.95)":"rgba(28,16,64,.62)"; x.beginPath(); x.roundRect(2,2,w-4,cv.height-4,(cv.height-4)/2); x.fill();
   x.fillStyle=me?"#2a1260":"#fff"; x.fillText(text,w/2,cv.height/2+2);
   const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
@@ -118,7 +118,7 @@ function qBubble(){
   if (!QMAT){ const cv=document.createElement("canvas"); cv.width=cv.height=96; const x=cv.getContext("2d");
     x.fillStyle="#ffffff"; x.strokeStyle="#2563eb"; x.lineWidth=6; x.beginPath(); x.arc(48,44,36,0,Math.PI*2); x.fill(); x.stroke();
     x.beginPath(); x.moveTo(36,74); x.lineTo(30,92); x.lineTo(54,78); x.closePath(); x.fill();
-    x.font="900 54px Nunito, system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#2563eb"; x.fillText("?",48,48);
+    x.font="900 54px JGH Icons,Nunito, system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#2563eb"; x.fillText("?",48,48);
     const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; QMAT=new THREE.SpriteMaterial({ map:t, depthWrite:false, transparent:true }); }
   const s=new THREE.Sprite(QMAT); s.scale.set(0.75,0.75,1); s.renderOrder=11; return s;
 }
@@ -250,7 +250,7 @@ export async function createWorld({ canvas, onProgress=()=>{}, mapId }={}){
       cr.mats.push(DM.top,DM.side,DM.rim); return DM; }
     // lucky door face: candy colour with a big white "?"
     const qDoorTex=col=>canvasTex("qd"+col,(x,S2)=>{ x.fillStyle=col; x.fillRect(0,0,S2,S2); x.fillStyle="rgba(255,255,255,.22)"; for (let i=0;i<S2;i+=32) x.fillRect(i,0,12,S2);
-      x.font=`900 ${S2*0.62}px Nunito, system-ui, sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.lineWidth=10; x.strokeStyle="rgba(40,10,90,.7)"; x.strokeText("?",S2/2,S2*0.55); x.fillStyle="#fff"; x.fillText("?",S2/2,S2*0.55); },128);
+      x.font=`900 ${S2*0.62}px JGH Icons,Nunito, system-ui, sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.lineWidth=10; x.strokeStyle="rgba(40,10,90,.7)"; x.strokeText("?",S2/2,S2*0.55); x.fillStyle="#fff"; x.fillText("?",S2/2,S2*0.55); },128);
     // tiles / trapdoors: one kinematic body per cell, ONE instanced mesh per field (colours per cell)
     const cellGeo=new Map();
     function gridBuild(p,F){
@@ -400,8 +400,8 @@ export async function createWorld({ canvas, onProgress=()=>{}, mapId }={}){
           cr.panels.push({ q, m, wob:0, pop:0, popped:false, base:mat }); } },
       sign:p=>{ const hw=S.halfWidthAt(c,p.d), cv=document.createElement("canvas"); cv.width=512; cv.height=112; const x=cv.getContext("2d");
         x.fillStyle="#2a1260"; x.beginPath(); x.roundRect(4,4,504,104,26); x.fill(); x.strokeStyle="#ffcf33"; x.lineWidth=6; x.stroke();
-        x.font="54px 'Lilita One', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#ffffff";
-        let fs=54; while (x.measureText(p.text).width>470&&fs>28){ fs-=2; x.font=`${fs}px 'Lilita One', system-ui, sans-serif`; } x.fillText(p.text,256,60);
+        x.font="54px JGH Icons,'Lilita One', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#ffffff";
+        let fs=54; while (x.measureText(p.text).width>470&&fs>28){ fs-=2; x.font=`${fs}px JGH Icons,'Lilita One', system-ui, sans-serif`; } x.fillText(p.text,256,60);
         const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; const mat=new THREE.MeshBasicMaterial({ map:t, transparent:true }); cr.mats.push(mat);
         const m=own(new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.0),mat)); m.position.set(-hw-1.2,3.1,-p.d); m.rotation.y=0.25;
         poles.push(new THREE.CylinderGeometry(0.09,0.09,10,6).translate(-hw-1.2,-2.4,-p.d)); },
@@ -457,7 +457,7 @@ export async function createWorld({ canvas, onProgress=()=>{}, mapId }={}){
       const cv=document.createElement("canvas"); cv.width=512; cv.height=96; const x=cv.getContext("2d");
       if (checker){ for (let i=0;i<32;i++) for (let j=0;j<6;j++){ x.fillStyle=(i+j)%2?"#1b1440":"#ffffff"; x.fillRect(i*16,j*16,16,16); } x.fillStyle=bg; x.fillRect(70,8,372,80); }
       else { x.fillStyle=bg; x.fillRect(0,0,512,96); }
-      x.font="64px 'Lilita One', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+      x.font="64px JGH Icons,'Lilita One', system-ui, sans-serif"; x.textAlign="center"; x.textBaseline="middle";
       x.lineWidth=10; x.strokeStyle="rgba(40,10,90,.85)"; x.strokeText(text,256,52); x.fillStyle=fg; x.fillText(text,256,52);
       const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t;
     }

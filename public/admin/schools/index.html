@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Schools · JGH Admin</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
@@ -35,14 +36,14 @@ async function load(){
   if (!token()) return gate();
   try{ SCHOOLS=(await api("/api/admin/schools")).schools; }catch(e){ return gate(e); }
   const z=v=>v?n(v):`<span class="zero">0</span>`;
-  $("out").innerHTML=`<div class="card"><table><thead><tr><th>School</th><th>Teachers</th><th>Students</th><th>🧱 Bricks</th><th class="left">Tournament</th><th></th></tr></thead><tbody>
+  $("out").innerHTML=`<div class="card"><table><thead><tr><th>School</th><th>Teachers</th><th>Students</th><th>\uF105 Bricks</th><th class="left">Tournament</th><th></th></tr></thead><tbody>
     ${SCHOOLS.length?SCHOOLS.map(s=>{ const T=s.tournament, L=s.last_tournament;
-      return `<tr><td class="who left" style="min-width:200px"><b>${esc(s.name)}</b><span>${esc(s.state||"—")} · ${s.domains?"✉️ @"+esc(s.domains.split(",").join(", @")):`<b style="color:#f0a040">no email domain: students can't sign in</b>`} · <a href="/school/?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">castle page ↗</a></span></td>
+      return `<tr><td class="who left" style="min-width:200px"><b>${esc(s.name)}</b><span>${esc(s.state||"—")} · ${s.domains?"\uF14A @"+esc(s.domains.split(",").join(", @")):`<b style="color:#f0a040">no email domain: students can't sign in</b>`} · <a href="/school/?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">castle page \uF14D</a></span></td>
       <td>${z(s.teachers)}</td><td>${z(s.students)}</td><td>${z(s.bricks)}</td>
-      <td class="left" style="min-width:210px">${T?`<span class="tag live">⚔️ LIVE</span> <b>${esc(T.name)}</b><br><span class="zero">first to 🧱 ${n(T.goal)} · since ${ago(T.startedAt)}</span>`
-        :L?`<span class="zero">Last: ${esc(L.name)}${L.winner?` · 🏆 ${esc(L.winner)}`:" · stopped"}</span>`:`<span class="zero">—</span>`}</td>
-      <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${T?`<button class="btn ghost" data-end="${T.id}" data-name="${esc(T.name)}">End tournament</button>`:`<button class="btn purple" data-start="${esc(s.id)}">⚔️ Start tournament</button>`}
-        <button class="btn ghost" data-edit="${esc(s.id)}">✏️ Edit</button><button class="btn ghost" data-del="${esc(s.id)}" ${s.teachers?'disabled title="Teachers use this school"':""}>Remove</button></div></td></tr>`; }).join("")
+      <td class="left" style="min-width:210px">${T?`<span class="tag live">\uF10D LIVE</span> <b>${esc(T.name)}</b><br><span class="zero">first to \uF105 ${n(T.goal)} · since ${ago(T.startedAt)}</span>`
+        :L?`<span class="zero">Last: ${esc(L.name)}${L.winner?` · \uF101 ${esc(L.winner)}`:" · stopped"}</span>`:`<span class="zero">—</span>`}</td>
+      <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${T?`<button class="btn ghost" data-end="${T.id}" data-name="${esc(T.name)}">End tournament</button>`:`<button class="btn purple" data-start="${esc(s.id)}">\uF10D Start tournament</button>`}
+        <button class="btn ghost" data-edit="${esc(s.id)}">\uF114 Edit</button><button class="btn ghost" data-del="${esc(s.id)}" ${s.teachers?'disabled title="Teachers use this school"':""}>Remove</button></div></td></tr>`; }).join("")
       :`<tr><td colspan="6">No schools yet. Add the first one above.</td></tr>`}</tbody></table></div>`;
   $("out").querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startTour(SCHOOLS.find(s=>s.id===b.dataset.start)));
   $("out").querySelectorAll("[data-end]").forEach(b=>b.onclick=()=>endTour(b.dataset.end,b.dataset.name));
@@ -59,7 +60,7 @@ function ask(title,fields,okText,onOk){
   $("dlg").showModal(); setTimeout(()=>$("f_"+fields[0].k).focus(),30);
 }
 function startTour(s){
-  ask(`⚔️ New tournament at ${s.name}`,[
+  ask(`\uF10D New tournament at ${s.name}`,[
     { k:"name", label:"Tournament name", v:"Castle Cup", attrs:'maxlength="60"' },
     { k:"goal", label:"Goal (bricks)", v:"10000", attrs:'type="number" min="100" step="100" inputmode="numeric"',
       help:`An average student earns ~100 bricks per game, so a class of 25 adds ~2,500 per game. 10,000 ≈ 4 games each.${s.teachers?"":" <b>No teachers at this school yet.</b>"}` }],"Start",

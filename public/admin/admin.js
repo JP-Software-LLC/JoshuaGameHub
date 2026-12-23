@@ -35,7 +35,7 @@ function adminSignOut(){ const t=token(); try{ localStorage.removeItem("jgh_admi
   if (t) fetch(apiBase()+"/api/auth/logout",{ method:"POST", headers:{ authorization:"Bearer "+t } }).finally(()=>location.reload()); else location.reload(); }
 (function nav(){
   const here=location.pathname.replace(/index\.html$/,"");
-  const tabs=[["/admin/","📊 Analytics"],["/admin/live/","🟢 Live now"],["/admin/teachers/","🍎 Teachers"],["/admin/students/","🎒 Students"],["/admin/schools/","🏫 Schools & tournaments"]];
+  const tabs=[["/admin/","\uF10C Analytics"],["/admin/live/","\uF129 Live now"],["/admin/teachers/","\uF100 Teachers"],["/admin/students/","\uF13C Students"],["/admin/schools/","\uF11E Schools & tournaments"]];
   const el=document.createElement("nav"); el.className="anav"; el.setAttribute("aria-label","Admin pages");
   el.innerHTML=`<a class="brand" href="/admin/">JGH <span>Admin</span></a>${tabs.map(([h,t])=>`<a class="tab" href="${h}"${here===h?' aria-current="page"':""}>${t}</a>`).join("")}
     <span class="sp"></span><a class="out" href="#" onclick="adminSignOut();return false">Sign out</a><a class="out" href="/">← Back to the site</a>`;
