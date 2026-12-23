@@ -17,3 +17,8 @@ const bad=[]; let n=0;
 for (const d of ["shared","server"]) for (const f of fs.readdirSync(path.join(ROOT,d))) if (f.endsWith(".js")) fs.readFileSync(path.join(ROOT,d,f),"utf8").split("\n").forEach((l,i)=>{ const m=STOCK.exec(l); if (m) bad.push(`${d}/${f}:${i+1} stock emoji ${m[0]}`); });
 if (bad.length){ console.error(bad.join("\n")); process.exit(1); }
 console.log(`icons ok: ${known.size} icons, used ${n} times, no stock emojis`);
+// every game card on the home page has its screenshot
+const ids=[...fs.readFileSync(path.join(ROOT,"public/index.html"),"utf8").matchAll(/^  \{ id:"([a-z-]+)"/gm)].map(m=>m[1]);
+const none=ids.filter(id=>!fs.existsSync(path.join(ROOT,"public/assets/thumbs",id+".jpg")));
+if (!ids.length||none.length){ console.error("no picture for: "+none.join(", ")); process.exit(1); }
+console.log(`card pictures ok: ${ids.length} games`);
