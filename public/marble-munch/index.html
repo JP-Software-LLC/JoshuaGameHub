@@ -423,7 +423,7 @@ function frame(now){
   } else {
     // menu backdrop: a few marbles rolling in an empty bowl
     G.teacherView=false; layout(); drawBackdrop(now/1000); drawBowl();
-    if (!G.menuGame){ G.menuGame=new MUNCH.Game([],{ seed:5 }); G.menuGame.total=8; for (let i=0;i<6;i++) G.menuGame.release(); }
+    if (!G.menuGame){ G.menuGame=new MUNCH.Game([],{ seed:5 }); }
     G.menuGame.step(dt); for (const m of G.menuGame.marbles) drawMarble(cx()+m.x*S,cy()+m.y*S,m.hue,T.mr*S);
   }
   requestAnimationFrame(frame);

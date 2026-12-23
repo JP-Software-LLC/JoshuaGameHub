@@ -1,10 +1,10 @@
 // Marble Munch — shared rules (browser: window.MUNCH, Node: require). Server-authoritative online, also runs solo.
-// Every player is a hippo on the rim of a round bowl. Marbles are let into the bowl a few at a time and roll
+// Every player is a hippo on the rim of a round bowl. All the marbles start in the bowl and roll
 // around it: a pull toward the middle (the bowl's slope) makes each one trace an ellipse that slowly turns
 // (rosette), and they bounce off the rim. Press Space as fast as you like: each press is one chomp (the head
 // lunges into the bowl). A marble inside your jaws during a chomp is caught → a math question pops up.
 // Answer before the timer (teacher picks 2–10 s, default 4) → you keep it. Wrong or too slow → you spit it back.
-// The game ends when every marble has been kept (3 per player) or after T.maxT.
+// The game ends when every marble has been kept (5 per player) or after T.maxT.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MUNCH = factory();
@@ -21,7 +21,7 @@ const T = {
   reach: 2.6,             // how far a chomp reaches into the bowl from the rim
   chompT: 0.26,           // jaws open + lunge
   chompCd: 0.1,           // after a chomp, before the next one
-  perPlayer: 3, minMarbles: 8,
+  perPlayer: 5, minMarbles: 8,
   qTime: 4, qMin: 2, qMax: 10,
   spitImmune: 1.2,        // the spitter can't catch the same marble straight back
   maxT: 6 * 60,
@@ -73,7 +73,7 @@ class Game {
     this.qTime=Math.max(T.qMin,Math.min(T.qMax,+opts.qTime||T.qTime));
     this.players=players.map((p,i)=>this.newPlayer(p,i));
     this.total=Math.max(T.minMarbles,T.perPlayer*this.players.length);
-    this.released=0; this.eaten=0; this.marbles=[]; this.nextId=1; this.releaseIn=0.4;
+    this.eaten=0; this.marbles=[]; this.nextId=1; this.pour();
     this.time=0; this.phase="play"; this.events=[];
   }
   newPlayer(p,i){ return { id:p.id, name:p.name, score:0, chomp:0, cd:0, q:null, qLeft:0, held:0, right:0, wrong:0, slow:0, chomps:0, lastT:0,
@@ -81,13 +81,14 @@ class Game {
   addPlayer(p){ if (this.players.some(q=>q.id===p.id)) return; this.players.push(this.newPlayer(p,this.players.length)); }
   removePlayer(id){ const p=this.players.find(q=>q.id===id); if (!p) return; if (p.q) this.spit(p,"left"); this.players=this.players.filter(q=>q!==p); }
   angleOf(i){ return Math.PI/2+2*Math.PI*i/this.players.length; }     // player 0 at the bottom
-  inBowlCap(){ return Math.max(12,Math.ceil(this.players.length*1.2)); }   // doubled: lots of marbles rolling at once
-  releaseGap(){ return Math.max(0.375,0.8-this.players.length*0.01); }   // twice as fast as the first version
-  release(){
-    const a=this.r()*Math.PI*2, r0=T.R*(0.12+this.r()*0.12), A=T.R*(T.ampMin+this.r()*(T.ampMax-T.ampMin));
-    const turn=(this.r()<0.5?-1:1)*(0.9+this.r()*0.5), sp=A*Math.sqrt(T.k), va=a+turn;
-    this.marbles.push({ id:this.nextId++, x:Math.cos(a)*r0, y:Math.sin(a)*r0, vx:Math.cos(va)*sp, vy:Math.sin(va)*sp, E:0.5*T.k*A*A, imm:0, immT:0, hue:this.r()*360|0 });
-    this.released++;
+  // every marble starts in the bowl: a pile in the middle (seen during the countdown) that bursts outward at GO
+  pour(){
+    const spin=this.r()*Math.PI*2;
+    for (let i=0;i<this.total;i++){
+      const a=spin+i*2.39996, r0=0.52*Math.sqrt(i+0.5), A=T.R*(T.ampMin+this.r()*(T.ampMax-T.ampMin)), E=0.5*T.k*A*A;
+      const turn=(this.r()<0.5?-1:1)*(0.3+this.r()*1.1), sp=Math.sqrt(2*E-T.k*r0*r0), va=a+turn;
+      this.marbles.push({ id:this.nextId++, x:Math.cos(a)*r0, y:Math.sin(a)*r0, vx:Math.cos(va)*sp, vy:Math.sin(va)*sp, E, imm:0, immT:0, hue:this.r()*360|0 });
+    }
   }
   chomp(id){
     const p=this.players.find(q=>q.id===id);
@@ -113,9 +114,6 @@ class Game {
   step(dt){
     if (this.phase!=="play") return;
     this.time+=dt;
-    // let marbles in, a few at a time
-    this.releaseIn-=dt;
-    if (this.releaseIn<=0 && this.released<this.total && this.marbles.length<this.inBowlCap()){ this.release(); this.releaseIn=this.releaseGap(); }
     // roll: pull to the middle (stronger near the rim), keep each marble's swing (energy) steady, bounce off the rim
     const R=T.R-T.mr;
     for (const m of this.marbles){

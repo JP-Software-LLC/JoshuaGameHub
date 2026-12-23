@@ -11,20 +11,21 @@ const fail=m=>{ console.error("FAIL:",m); try{ srv.kill(); }catch{} process.exit
 // ---------- rules
 for (const n of [2,8,40]){
   const g=new M.Game(Array.from({length:n},(_,i)=>({ id:i+1, name:"b"+i })),{ seed:n*13 });
-  if (g.total!==Math.max(8,n*3)) fail("marbles should be 3 per player (min 8)");
+  if (g.total!==Math.max(8,n*5)) fail("marbles should be 5 per player (min 8)");
+  if (g.marbles.length!==g.total) fail("every marble should be in the bowl from the start");
   const bots=g.players.map((p,i)=>M.makeBot(i+1,i/(n-1))), dt=1/40; let maxR=0;
-  while (g.phase==="play"){ g.players.forEach((p,i)=>M.botThink(g,p,bots[i],dt)); g.step(dt); g.drainEvents(); for (const m of g.marbles) maxR=Math.max(maxR,Math.hypot(m.x,m.y)); }
+  while (g.phase==="play"){ g.players.forEach((p,i)=>M.botThink(g,p,bots[i],dt)); g.step(dt); g.drainEvents(); if (g.marbles.length+g.eaten>g.total) fail("no new marbles may appear during the game"); for (const m of g.marbles) maxR=Math.max(maxR,Math.hypot(m.x,m.y)); }
   if (g.time>=M.T.maxT-1) fail(n+" bots: game never finished (marbles stuck out of reach?)");
   if (g.eaten!==g.total || g.ranking().reduce((a,r)=>a+r.score,0)!==g.total) fail(n+": every marble should be kept exactly once");
-  if (n===40 && (g.time<30 || g.time>150)) fail("40 players should take ~30 s–2.5 min, took "+g.time.toFixed(0)+" s");
+  if (n===40 && (g.time<10 || g.time>150)) fail("40 players should take ~10 s–2.5 min, took "+g.time.toFixed(0)+" s");
 }
 { // nobody chomping: every marble keeps rolling out to the rim (ellipses never shrink into a circle in the middle)
   const g=new M.Game(Array.from({length:8},(_,i)=>({ id:i+1, name:"b"+i })),{ seed:9 }), far=new Map();
   for (let i=0;i<40*60;i++){ g.step(1/40); for (const m of g.marbles) far.set(m.id,Math.max(far.get(m.id)||0,Math.hypot(m.x,m.y))); }
-  if (far.size<6 || [...far.values()].some(r=>r<M.T.R-M.T.reach)) fail("every marble should reach the hippos' jaws: "+[...far.values()].map(r=>r.toFixed(1)));
+  if (far.size!==40 || [...far.values()].some(r=>r<M.T.R-M.T.reach)) fail("every marble should reach the hippos' jaws: "+[...far.values()].map(r=>r.toFixed(1)));
 }
 { // a chomp only catches a marble that is INSIDE the open mouth (never one beside it, never by just pressing Space)
-  const mk=()=>{ const g=new M.Game(Array.from({length:8},(_,i)=>({ id:i+1, name:"b"+i })),{ seed:4 }); g.releaseIn=1e9; return g; };
+  const mk=()=>{ const g=new M.Game(Array.from({length:8},(_,i)=>({ id:i+1, name:"b"+i })),{ seed:4 }); g.marbles=[]; return g; };
   const put=(g,x,y)=>g.marbles.push({ id:99, x, y, vx:0, vy:0, E:1e-9, imm:0, immT:0, hue:1 });
   const chompFor=(g,s)=>{ g.chomp(1); let e=null; for (let t=0;t<s*40;t++){ g.step(1/40); g.marbles.forEach(m=>{ if (m.id===99){ m.vx=0; m.vy=0; m.x=g.__x; m.y=g.__y; } }); e=e||g.drainEvents().find(x=>x.type==="catch"); } return e; };
   let g=mk(); if (chompFor(g,0.5)) fail("an empty bowl must never give a question");
@@ -47,7 +48,7 @@ for (const n of [2,8,40]){
   catchOne(); const b2=g.marbles.length; for (let i=0;i<3.2*40;i++) g.step(1/40);
   if (g.players[0].q || g.players[0].slow!==1 || g.marbles.length<b2+1) fail("too slow should spit it back");
 }
-console.log("OK: marble munch rules — every marble reaches the rim, 3 per player, right = keep, wrong/slow = spit, 40 players ≈ 1 min");
+console.log("OK: marble munch rules — every marble reaches the rim, 5 per player, right = keep, wrong/slow = spit, all marbles in from the start, none added");
 
 // ---------- online, Teacher Mode
 const PORT=22800+(Math.random()*300|0);
@@ -79,7 +80,7 @@ srv.stdout.on("data",async d=>{
     T.send({ t:"start" }); await sleep(30); T.send({ t:"start" });
     const st=await T.wait(m=>m.t==="start");
     if (st.teacher!==tj.pid || st.players.some(p=>p.pid===tj.pid) || st.players.length!==2 || st.qtime!==6) fail("teacher listed as a player / qtime not sent");
-    const s0=await T.wait(m=>m.t==="s"); if (s0.s.p.length!==2 || s0.s.total!==8) fail("2 hippos and 8 marbles expected");
+    const s0=await T.wait(m=>m.t==="s"); if (s0.s.p.length!==2 || s0.s.total!==10 || s0.s.m.length!==10) fail("2 hippos and all 10 marbles expected");
     // students mash Space and answer every question right (Ann) or wrong once first (Bo)
     let boWrong=false;
     const spam=setInterval(()=>{ for (const k of kids) k.send({ t:"fire" }); },60);
@@ -93,7 +94,7 @@ srv.stdout.on("data",async d=>{
     for (const k of kids) for (const q of k.msgs.filter(m=>m.t==="q")) if (q.q.s!=null) fail("questions must not include the answer");
     if (!kids[1].msgs.some(m=>m.t==="res"&&m.ok===false)) fail("a wrong answer should be told");
     if (res.rank.length!==2 || res.rank.some(e=>e.pid===tj.pid)) fail("teacher in the results");
-    if (res.rank[0].score+res.rank[1].score!==8 || res.rank[0].score<res.rank[1].score) fail("results should rank by marbles kept: "+JSON.stringify(res.rank));
+    if (res.rank[0].score+res.rank[1].score!==10 || res.rank[0].score<res.rank[1].score) fail("results should rank by marbles kept: "+JSON.stringify(res.rank));
     console.log("OK: marble munch online — host-only mode + 2–10 s timer, teacher never plays, questions only to the catcher, ends when every marble is kept, ranked by marbles");
     srv.kill(); process.exit(0);
   } catch(e){ fail(e.stack||e.message); }
