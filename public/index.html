@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="description" content="Quick multiplayer browser games. No downloads, no accounts — pick a name and play.">
 <meta name="theme-color" content="#07080c">
 <meta property="og:title" content="Joshua Game Hub">
@@ -18,7 +19,7 @@
     --edge:rgba(255,255,255,.08); --edge2:rgba(255,255,255,.14);
     --ink:#eeebe3; --dim:#8f98a8; --mute:#5c6576;
     --gold:#f2c94c; --gold2:#b8862b; --blue:#5aa9e6; --red:#e2554b; --green:#58c27d; --cyan:#7fd3ff;
-    --px:"Press Start 2P",monospace; --sans:"Space Grotesk",system-ui,sans-serif; --term:"VT323",monospace;
+    --px:JGH Icons,"Press Start 2P",monospace; --sans:JGH Icons,"Space Grotesk",system-ui,sans-serif; --term:JGH Icons,"VT323",monospace;
     --r:14px;
   }
   *{box-sizing:border-box}
@@ -247,7 +248,7 @@
   .scard .sgo{width:100%}
   .scode label{display:block;text-align:center;font:400 clamp(14px,2vw,18px)/1.5 var(--px);margin-bottom:18px}
   .srow{display:flex;gap:12px}
-  #sCode{flex:1;min-width:0;font:800 clamp(48px,10vw,96px)/1 "JetBrains Mono",monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:18px 10px 18px .3em;border-radius:22px;border:5px solid var(--green);background:#fff;color:#10131b;outline:none;
+  #sCode{flex:1;min-width:0;font:800 clamp(48px,10vw,96px)/1 JGH Icons,"JetBrains Mono",monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:18px 10px 18px .3em;border-radius:22px;border:5px solid var(--green);background:#fff;color:#10131b;outline:none;
     box-shadow:0 0 0 8px rgba(88,194,125,.25)}
   #sCode::placeholder{color:#d3d8e0}
   .scode .sgo{font-size:clamp(22px,3vw,32px)}
@@ -397,7 +398,7 @@
     <a class="brand" href="#home" aria-label="Joshua Game Hub home"><canvas id="mark" width="16" height="16"></canvas><b>JOSHUA <span>GAME</span> HUB</b></a>
     <nav>
       <a href="#home" class="vswitch">↺ Switch: Student · Teacher · Guest</a>
-      <a href="#teachers" class="tlink">🍎 For teachers</a>
+      <a href="#teachers" class="tlink">&#xF100; For teachers</a>
       <a href="#games" class="hide-m">Games</a>
       <a href="#how" class="hide-m">How it works</a>
       <span class="live" id="live" hidden><i></i><span id="liveN">0</span>&nbsp;online</span>
@@ -410,8 +411,8 @@
   <section class="wrap vw" id="vHome" aria-label="Who's playing?">
     <h1 class="vh">Who's playing?</h1>
     <div class="pick">
-      <button type="button" class="pk stu" data-go="student"><span>🎒</span>Student</button>
-      <button type="button" class="pk tea" data-go="teacher"><span>🍎</span>Teacher</button>
+      <button type="button" class="pk stu" data-go="student"><span>&#xF13C;</span>Student</button>
+      <button type="button" class="pk tea" data-go="teacher"><span>&#xF100;</span>Teacher</button>
     </div>
     <button type="button" class="guest" data-go="guest">Play as Guest</button>
   </section>
@@ -436,13 +437,13 @@
       <p class="perr" id="sErr" role="status"></p>
       <p class="sme" id="sMe"></p>
     </form>
-    <a class="scastle" id="sCastle" hidden>🏰 <span>See your school's castles</span> ➜</a>
-    <p class="sdown" id="sDown" hidden>⬇ Or scroll down to pick a game with friends</p>
+    <a class="scastle" id="sCastle" hidden>&#xF11E; <span>See your school's castles</span> ➜</a>
+    <p class="sdown" id="sDown" hidden>&#xF14C; Or scroll down to pick a game with friends</p>
   </section>
 
   <!-- TEACHER -->
   <section class="wrap vw" id="vTeacher" aria-label="Teacher">
-    <div class="thead"><h2>🍎 Pick a game for your class</h2><a class="tdash2" href="/teacher/">📊 Teacher sign in · saved results</a></div>
+    <div class="thead"><h2>&#xF100; Pick a game for your class</h2><a class="tdash2" href="/teacher/">&#xF10C; Teacher sign in · saved results</a></div>
     <p class="tsub">Press <b>Open a Lobby</b>, put the 4-letter code on your board, and press Start when everyone's in. You don't play, so the leaderboard is all about your students.</p>
     <div class="tcols" id="tList"></div>
   </section>
@@ -451,29 +452,29 @@
     <span class="eyebrow rise d1"><i></i>BROWSER · MULTIPLAYER · FREE</span>
     <h1 class="rise d2">Small games.<br><span class="g">Big rivalries.</span></h1>
     <p class="lede rise d3">Thirteen quick multiplayer games for up to 40 players. No downloads, no accounts.</p>
-    <form class="joinbox rise d4" id="joinForm" autocomplete="off"><span>Have a room code?</span><input id="joinCode" maxlength="4" placeholder="ABCD" aria-label="Room code"><button class="btn" type="submit">JOIN</button></form><a class="teachcta" href="#teachers">🍎 Teacher? Run a game for your whole class →</a>
+    <form class="joinbox rise d4" id="joinForm" autocomplete="off"><span>Have a room code?</span><input id="joinCode" maxlength="4" placeholder="ABCD" aria-label="Room code"><button class="btn" type="submit">JOIN</button></form><a class="teachcta" href="#teachers">&#xF100; Teacher? Run a game for your whole class →</a>
     <span class="joinerr" id="joinErr" role="status"></span>
   </section>
 
   <section class="wrap sec" id="games">
-    <div class="kswitch" role="tablist" aria-label="Kind of game"><button type="button" role="tab" data-k="edu">📚 Educational</button><button type="button" role="tab" data-k="fun">🎉 Just for fun</button></div>
-    <div class="anyplay"><button type="button" class="any" id="joinAny">🎲 Join any game</button><button type="button" class="make" id="makeAny">✨ Create any game</button><p class="msg" id="anyMsg" role="status"></p></div>
+    <div class="kswitch" role="tablist" aria-label="Kind of game"><button type="button" role="tab" data-k="edu">&#xF125; Educational</button><button type="button" role="tab" data-k="fun">&#xF104; Just for fun</button></div>
+    <div class="anyplay"><button type="button" class="any" id="joinAny">&#xF142; Join any game</button><button type="button" class="make" id="makeAny">&#xF143; Create any game</button><p class="msg" id="anyMsg" role="status"></p></div>
     <div class="sechead"><div style="display:flex;flex-direction:column;gap:12px"><h2>LIBRARY</h2><div class="filters" id="filters" role="group" aria-label="Filter games"></div></div><p id="libCount"></p></div>
     <div class="grid" id="lib"></div>
   </section>
 
   <section class="wrap sec teach" id="teachers" aria-label="For teachers">
-    <div class="sechead"><div><span class="kicker">🍎 FOR TEACHERS</span><h2>WHOLE-CLASS GAMES</h2></div><p>Up to 40 students · free · nothing to install</p></div>
+    <div class="sechead"><div><span class="kicker">&#xF100; FOR TEACHERS</span><h2>WHOLE-CLASS GAMES</h2></div><p>Up to 40 students · free · nothing to install</p></div>
     <div class="tintro">
       <p class="tlead">Eleven of our games are made for the whole class. You run the room from your screen or projector, your class plays on their own devices, and <b>you don't play</b>, so the leaderboard is all about them. Great for warm-ups, brain breaks and quick-fire maths practice.</p>
       <div class="tsteps">
-        <div class="tstep"><div><b>Pick a game from the list</b><span>Press <b>🍎 Start as teacher</b>. You get a 4-letter room code.</span></div></div>
+        <div class="tstep"><div><b>Pick a game from the list</b><span>Press <b>&#xF100; Start as teacher</b>. You get a 4-letter room code.</span></div></div>
         <div class="tstep"><div><b>Put the code on the board</b><span>Students open <b>joshuagamehub.website</b>, type a name, and enter the code in "Have a room code?".</span></div></div>
         <div class="tstep"><div><b>Press "Start for the class"</b><span>Nothing starts until you say so. You watch, they play, and the winners' board appears at the end.</span></div></div>
       </div>
     </div>
     <div class="tgrid" id="tgrid"></div>
-    <a class="tdash" href="/teacher/">📊 Teacher sign in: save results and track each student →</a>
+    <a class="tdash" href="/teacher/">&#xF10C; Teacher sign in: save results and track each student →</a>
     <div class="tfacts"><span>Students never need an account</span><span>Room codes are consonants only, so they never spell words</span><span>Kid-friendly games and wording</span><span>Works on Chromebooks, tablets and phones</span><span>Up to 40 students per room</span></div>
   </section>
 
@@ -503,7 +504,7 @@ $("yr").textContent=new Date().getFullYear();
 // ------------------------------------------------------------
 //  Game registry: add an entry here for each new game.
 // ------------------------------------------------------------
-// learning games (math, typing, spelling, memory) → "📚 Educational"; everything else → "🎉 Just for fun"
+// learning games (math, typing, spelling, memory) → "books Educational"; everything else → "party Just for fun"
 const EDU=new Set(["math-race","mathsketball","marble-munch","softball-smarts","hurdle-dash","arrow-blitz","typing-cowboys","word-rush","memory-tiles","odds-evens","crossword","bumbling-stumbling-math","slime-quest"]);
 const GAMES=[
   { id:"clean-getaway", demo:true, kind:"cg", cat:"Chase", title:"CLEAN GETAWAY", path:"/clean-getaway/", blurb:"One thief, four guards, one very full bank.", tags:["1–5 players","Online","Chase"], thumb:"cg" },
@@ -556,11 +557,11 @@ function mathThumb(){
   x.fillStyle="#121316"; x.fillRect(0,0,w,h);
   const g=x.createRadialGradient(w*0.3,h*0.45,10,w*0.3,h*0.45,320); g.addColorStop(0,"rgba(58,120,230,.22)"); g.addColorStop(1,"rgba(58,120,230,0)");
   x.fillStyle=g; x.fillRect(0,0,w,h);
-  x.font="800 92px "+mono; x.textAlign="right"; x.textBaseline="alphabetic";
+  x.font="800 92px JGH Icons,"+mono; x.textAlign="right"; x.textBaseline="alphabetic";
   x.fillStyle="#cfe1ff"; x.fillText("47",300,128); x.fillText("38",300,224);
   x.fillStyle="#3a78e6"; x.textAlign="left"; x.fillText("+",70,224); x.fillRect(70,246,236,7);
   x.fillStyle="#5b9bff"; x.textAlign="right"; x.fillText("85",300,338);
-  x.font="700 26px "+mono; x.textAlign="center"; x.textBaseline="middle"; x.lineWidth=2;
+  x.font="700 26px JGH Icons,"+mono; x.textAlign="center"; x.textBaseline="middle"; x.lineWidth=2;
   const key=(kx,ky,kw,label,hot)=>{ x.fillStyle=hot?"#e5484d":"#1c1e23"; x.strokeStyle=hot?"#e5484d":"#15233d";
     x.beginPath(); x.roundRect(kx,ky,kw,50,10); x.fill(); x.stroke(); x.fillStyle=hot?"#fff":"#8fb9ff"; x.fillText(label,kx+kw/2,ky+26); };
   ["7","8","9","4","5","6","1","2","3"].forEach((k,i)=>key(348+(i%3)*60,72+(i/3|0)*60,50,k,k==="5"));
@@ -773,8 +774,8 @@ function arrowThumb(){
     if (done){ x.fillStyle="#facc15"; x.beginPath(); x.roundRect(bx,y0,s,s,14); x.fill(); }
     x.save(); x.translate(bx+s*0.14,y0+s*0.14); x.scale(s*0.72/24,s*0.72/24); x.fillStyle=done?"#121316":"#fff"; x.fill(new Path2D(P[d])); x.restore(); });
   x.fillStyle="#3a78e6"; x.fillRect(x0+3*(s+gap),y0+s+8,s,5);
-  x.font="800 15px 'JetBrains Mono', ui-monospace, monospace"; x.textAlign="center"; x.fillStyle="#24519f"; x.fillText("LENGTH 5 · 🔥 3 FLAWLESS",w/2,y0-22);
-  x.font="800 46px 'JetBrains Mono', ui-monospace, monospace"; x.fillStyle="#5b9bff"; x.fillText("arrow",w/2-62,320); x.fillStyle="#facc15"; x.fillText("blitz",w/2+76,320);
+  x.font="800 15px JGH Icons,'JetBrains Mono', ui-monospace, monospace"; x.textAlign="center"; x.fillStyle="#24519f"; x.fillText("LENGTH 5 · \uF122 3 FLAWLESS",w/2,y0-22);
+  x.font="800 46px JGH Icons,'JetBrains Mono', ui-monospace, monospace"; x.fillStyle="#5b9bff"; x.fillText("arrow",w/2-62,320); x.fillStyle="#facc15"; x.fillText("blitz",w/2+76,320);
   return c;
 }
 // Memory Tiles thumbnail: a 5×5 board, a few tiles flipped to show pictures, the "FIND" card
@@ -815,7 +816,7 @@ function cannonsThumb(){
     <rect width="540" height="380" fill="url(#scg)"/>${stars}<circle cx="450" cy="70" r="90" fill="#ff4fd8" opacity=".12"/>
     ${beam(150,170,"#3ee8ff",6)}${beam(290,118,"#ffd23f",8)}${beam(400,215,"#ff4fd8",5)}
     ${rock(150,130,46,"#5ec2ff",24)}${rock(300,80,40,"#ff8a5c",57)}${rock(400,190,28,"#8a7bd1",9)}
-    <circle cx="80" cy="230" r="20" fill="#0a0820" stroke="#ffd23f" stroke-width="4"/><text x="80" y="238" text-anchor="middle" font-size="22">⚡</text>
+    <circle cx="80" cy="230" r="20" fill="#0a0820" stroke="#ffd23f" stroke-width="4"/><g transform="translate(68,218) scale(.38)"><path d="M36 3L10 36H28L22 61L54 25H35L42 3Z" fill="#ffd045" stroke="#22183f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 3L10 36H20L38 8Z" fill="#ffffff88" /></g>
     <rect x="0" y="346" width="540" height="34" fill="#3a2f7a"/><rect x="0" y="345" width="540" height="2" fill="#3ee8ff"/>
     ${cannon(150,"#3ee8ff")}${cannon(290,"#ffd23f")}${cannon(400,"#ff4fd8")}${cannon(470,"#7cf29c")}</svg>`;
   const img=new Image(); img.alt=""; img.src="data:image/svg+xml,"+encodeURIComponent(svg); return img;
@@ -853,7 +854,7 @@ function oddsThumb(){
   const img=new Image(); img.alt=""; img.src="data:image/svg+xml,"+encodeURIComponent(svg); return img;
 }
 function memoryThumb(){
-  const pics=["🍕","⚽","🍕","🌙","⚽"], up=new Set([1,3,7,11,13,17,19,23]);
+  const pics=["\uF126","\uF135","\uF126","\uF144","\uF135"], up=new Set([1,3,7,11,13,17,19,23]);
   let tiles="";
   for (let i=0;i<25;i++){ const x=170+(i%5)*54, y=40+((i/5)|0)*54;
     tiles+=up.has(i)?`<rect x="${x}" y="${y}" width="48" height="48" rx="9" fill="#fff3d6"/><text x="${x+24}" y="${y+34}" text-anchor="middle" font-size="28">${pics[i%5]}</text>`
@@ -864,7 +865,7 @@ function memoryThumb(){
     <rect x="160" y="30" width="280" height="280" rx="18" fill="#130e30" stroke="#3b2f7a"/>${tiles}
     <rect x="276" y="148" width="48" height="48" rx="9" fill="none" stroke="#ffd23f" stroke-width="5"/>
     <circle cx="300" cy="182" r="11" fill="#ff5d9e" stroke="#fff" stroke-width="2"/>
-    <g transform="translate(30,120)"><rect width="110" height="120" rx="18" fill="#fff3d6" stroke="#ffd23f" stroke-width="5"/><text x="55" y="30" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="14" fill="#1a1238">FIND</text><text x="55" y="92" text-anchor="middle" font-size="54">🍕</text></g>
+    <g transform="translate(30,120)"><rect width="110" height="120" rx="18" fill="#fff3d6" stroke="#ffd23f" stroke-width="5"/><text x="55" y="30" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="14" fill="#1a1238">FIND</text><g transform="translate(24,44) scale(.95)"><path d="M6 14Q32 0 58 14L32 60Z" fill="#ffd045" stroke="#22183f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 14Q32 0 58 14L54 22Q32 10 10 22Z" fill="#ff9a3c" stroke="#22183f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="25" cy="27" r="5.5" fill="#ff5263" /><circle cx="40" cy="28" r="5" fill="#ff5263" /><circle cx="32" cy="42" r="5" fill="#ff5263" /><circle cx="33" cy="20" r="2" fill="#3ecf7a" /><circle cx="26" cy="37" r="2" fill="#3ecf7a" /></g></g>
     <text x="300" y="356" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="38" fill="#ffd23f" stroke="#1a1238" stroke-width="6" paint-order="stroke">MEMORY TILES</text>
   </svg>`;
   const img=new Image(); img.alt=""; img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
@@ -919,8 +920,8 @@ for (const g of GAMES){
   const el=document.createElement(g.soon?"div":"a");
   el.className="card"+(g.soon?" soon":"");
   if (!g.soon) el.href=g.path;
-  el.innerHTML=`<div class="thumb">${g.soon?'<span class="lock">?</span><span class="badge wip">SOON</span>':`${g.badge?`<span class="badge">${g.badge}</span>`:""}<span class="play-ic" aria-hidden="true">▶</span>`}</div>
-    <div class="cbody"><h3>${g.title}</h3><p>${g.blurb}</p><div class="cmeta">${g.teach?'<span class="tbadge">🍎 Teacher mode</span>':""}${g.tags.map(t=>`<span>${t}</span>`).join("")}</div></div>`;
+  el.innerHTML=`<div class="thumb">${g.soon?'<span class="lock">?</span><span class="badge wip">SOON</span>':`${g.badge?`<span class="badge">${g.badge}</span>`:""}<span class="play-ic" aria-hidden="true">\uF168</span>`}</div>
+    <div class="cbody"><h3>${g.title}</h3><p>${g.blurb}</p><div class="cmeta">${g.teach?'<span class="tbadge">\uF100 Teacher mode</span>':""}${g.tags.map(t=>`<span>${t}</span>`).join("")}</div></div>`;
   el.dataset.cat=g.cat||""; el.dataset.kind=g.kind||""; el.dataset.teach=g.teach?"1":""; el.dataset.edu=EDU.has(g.id)?"1":"";
   if (!g.soon) el.querySelector(".thumb").insertAdjacentHTML("beforeend",'<span class="liveb" hidden><i></i><b>0</b>&nbsp;playing</span>');
   if (g.thumb==="cg") el.querySelector(".thumb").prepend(thumbCanvas());
@@ -932,7 +933,8 @@ for (const g of GAMES){
   if (g.thumb==="hoops") el.querySelector(".thumb").prepend(hoopsThumb());
   if (g.thumb==="munch") el.querySelector(".thumb").prepend(munchThumb());
   if (g.thumb==="softball") el.querySelector(".thumb").prepend(softballThumb());
-  if (g.thumb==="arrows") el.querySelector(".thumb").prepend(arrowThumb());
+  if (g.thumb==="arrows") el.querySelector(".thumb").prepend(arrowThumb());   // redrawn once our icon font is in
+  if (g.thumb==="arrows") document.fonts.load('20px "JGH Icons"',"\uF122").then(()=>el.querySelector(".thumb canvas").replaceWith(arrowThumb())).catch(()=>{});
   if (g.thumb==="memory") el.querySelector(".thumb").prepend(memoryThumb());
   if (g.thumb==="stumble") el.querySelector(".thumb").prepend(stumbleThumb());
   if (g.thumb==="pixel") el.querySelector(".thumb").prepend(imgThumb("/assets/thumbs/pixel-quest.jpg"));
@@ -1055,18 +1057,18 @@ pollLive(); setInterval(pollLive,20000);
 // ------------------------------------------------------------
 const CLASS_GAMES=window.CLASS_GAMES;
 $("tgrid").innerHTML=CLASS_GAMES.map(c=>{ const g=GAMES.find(x=>x.id===c.id); return `<div class="trow">
-  <span class="ico">${c.ico}</span><div class="tx"><b>${g.title}</b><span>${c.skill}</span></div><span class="len">⏱ ${c.len}</span>
-  <a class="go" href="${g.path}?play=teacher">🍎 START</a></div>`; }).join("");
+  <span class="ico">${c.ico}</span><div class="tx"><b>${g.title}</b><span>${c.skill}</span></div><span class="len">\uF108 ${c.len}</span>
+  <a class="go" href="${g.path}?play=teacher">\uF100 START</a></div>`; }).join("");
 
 // ------------------------------------------------------------
 //  Library filters
 // ------------------------------------------------------------
-const CATS=["All","🍎 Whole class",...new Set(GAMES.filter(g=>!g.soon).map(g=>g.cat))];
+const CATS=["All","\uF100 Whole class",...new Set(GAMES.filter(g=>!g.soon).map(g=>g.cat))];
 $("filters").innerHTML=CATS.map((c,i)=>`<button type="button" class="${i?"":"on"}" data-cat="${c}" aria-pressed="${!i}">${c}</button>`).join("");
 $("filters").addEventListener("click",e=>{ const b=e.target.closest("button"); if (!b) return;
   $("filters").querySelectorAll("button").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); });
   const cat=b.dataset.cat;
-  document.querySelectorAll("#lib .card").forEach(c=>c.classList.toggle("hide",cat==="🍎 Whole class"?!c.dataset.teach:cat!=="All"&&c.dataset.cat!==cat)); });
+  document.querySelectorAll("#lib .card").forEach(c=>c.classList.toggle("hide",cat==="\uF100 Whole class"?!c.dataset.teach:cat!=="All"&&c.dataset.cat!==cat)); });
 
 // ------------------------------------------------------------
 //  "Have a room code?" → ask the game server which game it's for, then jump straight in
@@ -1176,7 +1178,7 @@ $("sCodeForm").addEventListener("submit",e=>{ e.preventDefault(); goToCode($("sC
 // Teacher view: one column per category
 const TCATS=window.CLASS_GROUPS.map(g=>[g.label,g.ids]);
 $("tList").innerHTML=TCATS.map(([cat,ids])=>`<div class="tcol"><h3>${cat}</h3>${ids.map(id=>{ const c=CLASS_GAMES.find(x=>x.id===id), g=GAMES.find(x=>x.id===id); if (!c||!g) return "";
-  return `<div class="tg"><div class="nm"><span>${c.ico}</span>${g.title}</div><p>${c.skill} · ⏱ ${c.len}</p><a class="open" href="${g.path}?play=teacher">Open a Lobby</a></div>`; }).join("")}</div>`).join("");
+  return `<div class="tg"><div class="nm"><span>${c.ico}</span>${g.title}</div><p>${c.skill} · \uF108 ${c.len}</p><a class="open" href="${g.path}?play=teacher">Open a Lobby</a></div>`; }).join("")}</div>`).join("");
 </script>
 </body>
 </html>

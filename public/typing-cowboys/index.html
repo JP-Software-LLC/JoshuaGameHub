@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Typing Cowboys · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#7a3b1b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#3b2314; --ink2:#7c5a43; --wood:#a0612f; --wood2:#6e3a17; --red:#d7392f; --red2:#8f1f18; --cream:#fff6e4; --gold:#f5b82e; --ok:#2f9e44; --bad:#d7392f;
-    --h:"Rye",Georgia,serif; --b:"Nunito",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+    --h:JGH Icons,"Rye",Georgia,serif; --b:JGH Icons,"Nunito",system-ui,sans-serif; --mono:JGH Icons,"JetBrains Mono",ui-monospace,monospace; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#2a160b;color:var(--ink);font-family:var(--b);-webkit-font-smoothing:antialiased}
   button,input{font-family:inherit}
@@ -116,14 +117,14 @@
 <section class="screen on" id="menu"><div class="card">
   <h1 class="logo">Typing Cowboys<small>TYPE · GALLOP · WIN</small></h1>
   <div class="how">
-    <div><b>⌨️</b>Type the word you see. Spell it right to gallop ahead</div>
-    <div><b>🐴</b>Wrong word? No problem. Your horse just waits</div>
-    <div><b>🏁</b>First cowboy to the finish line wins!</div>
+    <div><b>&#xF123;</b>Type the word you see. Spell it right to gallop ahead</div>
+    <div><b>&#xF161;</b>Wrong word? No problem. Your horse just waits</div>
+    <div><b>&#xF116;</b>First cowboy to the finish line wins!</div>
   </div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Race online</button><button class="btn wood" id="bPrivate">Private race</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a race for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a race for your class</button>
   <button class="btn alt" id="bSolo">Solo race vs bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -268,7 +269,7 @@ function drawHorse(x,y,s,col,phase,me,label,done){
   cx.fillStyle=col; cx.fillRect(-0.16,-0.68,0.36,0.04); rr(-0.08,-0.8,0.2,0.13,0.04); cx.fill();   // hat in player colour
   cx.restore();
   // name tag
-  if (label){ cx.font=`900 ${Math.max(11,Math.round(s*0.2))}px Nunito`; const tw=cx.measureText(label).width;
+  if (label){ cx.font=`900 ${Math.max(11,Math.round(s*0.2))}px JGH Icons,Nunito`; const tw=cx.measureText(label).width;
     const lx=x-s*0.8-tw/2, ly=y-s*0.2; cx.fillStyle=me?"#d7392f":"rgba(59,35,20,.85)"; rr(lx-tw/2-7,ly-9,tw+14,18,9); cx.fill();
     cx.fillStyle="#fff"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(label,lx,ly); }
 }
@@ -284,7 +285,7 @@ function render(now){
     cx.strokeStyle="rgba(255,255,255,.25)"; cx.lineWidth=2; cx.beginPath();
     for (let x=A.x;x<A.x+A.w;x+=24) cx.arc(x+12,y+lh*0.8,8,Math.PI,0); cx.stroke();
     if (me){ cx.strokeStyle="#ffd36b"; cx.lineWidth=4; cx.strokeRect(A.x+2,y+2,A.w-4,lh-7); }
-    cx.fillStyle="#fff"; cx.font=`900 ${Math.min(18,lh*0.4)}px Nunito`; cx.textAlign="left"; cx.textBaseline="middle"; cx.fillText(String(p.color+1),A.x+10,y+lh/2);
+    cx.fillStyle="#fff"; cx.font=`900 ${Math.min(18,lh*0.4)}px JGH Icons,Nunito`; cx.textAlign="left"; cx.textBaseline="middle"; cx.fillText(String(p.color+1),A.x+10,y+lh/2);
     // smooth gallop toward the real position
     const prev=G.shown.get(a.pid)??a.d, cur=prev+(a.d-prev)*0.12; G.shown.set(a.pid,cur);
     const done=a.d>=T.dist, x=startX+(finX-startX)*Math.min(1,cur/T.dist), s=Math.min(lh*0.95,80,A.w*0.1);
@@ -373,7 +374,7 @@ const topCount=n=>Math.min(n,Math.max(3,Math.ceil(n*0.15)));
 function showResults(rank){
   G.resultShown=true; $("typeIn").blur();
   const w=rank[0], n=topCount(rank.length), best=w.time;
-  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">🤠</div><div class="t">${w.pid===G.me?"You won the race!":"Fastest cowboy!"}</div><h2>${esc(w.name)}</h2>`;
+  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">\uF12D</div><div class="t">${w.pid===G.me?"You won the race!":"Fastest cowboy!"}</div><h2>${esc(w.name)}</h2>`;
   const line=(e,i)=>`<div class="line ${i===0?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${i+1}</span><i style="background:${pcol(e.color)}">${e.color+1}</i>
     <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl"></span><span class="tm">${e.time!=null?fmt(e.time):Math.round(100*(e.d||0)/T.dist)+"%"}</span></div>`;
   $("rBoard").innerHTML=rank.slice(0,n).map(line).join("");
@@ -460,9 +461,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   const cnt=$("lCount"); if (cnt) cnt.textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function teacherIntercept(m){
   if (m.t==="joined" && Net.wantTeacher && m.game===GAME){ Net.wantTeacher=false; Net.send(window.ClassKit?ClassKit.teacherMsg():{ t:"teacher" }); }
@@ -486,8 +487,8 @@ function renderCV(){
   const rows=CV.rows||[], all=[...CV.players.values()], done=all.filter(p=>rows.some(r=>r[0]===p.pid&&r[3])).length;
   const secs=Math.max(0,(performance.now()-CV.start)/1000), pre=performance.now()<CV.start;
   CV.el.innerHTML=`<div style="display:flex;align-items:center;gap:18px;background:#fff6e4;border:4px solid #6e3a17;border-radius:18px;padding:6px 18px;box-shadow:0 10px 30px -10px #000;color:#3b2314">
-    <div><div style="font-weight:900;letter-spacing:2px;font-size:12px;color:#d7392f">🍎 CLASS VIEW · THE RACE</div>
-      <div style="font-size:22px;font-family:Rye,Georgia,serif">${pre?"Get ready…":done===all.length&&all.length?"Everyone finished!":`${done} of ${all.length} finished`}</div></div>
+    <div><div style="font-weight:900;letter-spacing:2px;font-size:12px;color:#d7392f">\uF100 CLASS VIEW · THE RACE</div>
+      <div style="font-size:22px;font-family:JGH Icons,Rye,Georgia,serif">${pre?"Get ready…":done===all.length&&all.length?"Everyone finished!":`${done} of ${all.length} finished`}</div></div>
     <div style="font-size:30px;font-weight:900;font-variant-numeric:tabular-nums">${pre?Math.ceil((CV.start-performance.now())/1000):fmt(secs)}</div></div>`;
 }
 function renderClassRace(now){
@@ -504,8 +505,8 @@ function renderClassRace(now){
       if (fin){ cx.fillStyle="rgba(255,211,107,.25)"; cx.fillRect(x0,y,colW,lh-2); }
       const fs=Math.max(10,Math.min(18,lh*0.42));
       cx.fillStyle=pcol(p.color); rr(x0+6,y+lh/2-fs*0.6,fs*1.6,fs*1.2,4); cx.fill();
-      cx.fillStyle="#fff"; cx.font=`900 ${fs*0.8}px Nunito`; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(String(p.color+1),x0+6+fs*0.8,y+lh/2);
-      cx.textAlign="left"; cx.font=`900 ${fs}px Nunito`; cx.fillText((fin?"🏁 ":"")+String(p.name).slice(0,14),x0+12+fs*1.6,y+lh/2,startX-(x0+18+fs*1.6));
+      cx.fillStyle="#fff"; cx.font=`900 ${fs*0.8}px JGH Icons,Nunito`; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(String(p.color+1),x0+6+fs*0.8,y+lh/2);
+      cx.textAlign="left"; cx.font=`900 ${fs}px JGH Icons,Nunito`; cx.fillText((fin?"\uF116 ":"")+String(p.name).slice(0,14),x0+12+fs*1.6,y+lh/2,startX-(x0+18+fs*1.6));
       const prev=CV.shown.get(p.pid)??d, cur=prev+(d-prev)*0.12; CV.shown.set(p.pid,cur);
       const s=Math.min(lh*0.9,72,colW*0.09), hx=startX+s*0.5+(finX-startX-s)*Math.min(1,cur/CV.dist);
       drawHorse(hx,y+lh*0.62,s,pcol(p.color),now/90+p.pid,false,"",fin||Math.abs(d-cur)<0.05);

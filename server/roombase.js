@@ -159,7 +159,7 @@ class RoomBase {
     if (m.t==="lobby" && this.teacher){
       m={ ...m, closeIn:this.closeAt?Math.max(0,this.closeAt-Date.now()):0 };
       if (this.closeAt) m.autoIn=m.closeIn;
-      if (Array.isArray(m.players)) m.players=m.players.map(q=>{ const pl=this.players.get(q.pid); return pl&&q.pid!==this.teacher&&!pl.student?{ ...q, pending:true, name:"⏳ Joining…" }:q; });
+      if (Array.isArray(m.players)) m.players=m.players.map(q=>{ const pl=this.players.get(q.pid); return pl&&q.pid!==this.teacher&&!pl.student?{ ...q, pending:true, name:"\uF12A Joining…" }:q; });
     }
     return this.bus.publish(K.out(this.code), to?{to,m}:{m});
   }

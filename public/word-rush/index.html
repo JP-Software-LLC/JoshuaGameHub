@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Word Rush · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#ffd166">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#2b2f45; --ink2:#666c88; --sun:#ffd166; --sun2:#e0a92b; --paper:#fffaf0; --line:#efe3c6; --pink:#ef476f; --pink2:#b22a4e; --teal:#118ab2; --teal2:#0a5e7a;
-    --f:"Fredoka",system-ui,sans-serif; --lf:"Lexend","Fredoka",system-ui,sans-serif; }
+    --f:JGH Icons,"Fredoka",system-ui,sans-serif; --lf:JGH Icons,"Lexend","Fredoka",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--sun);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
   body{background:radial-gradient(circle at 20% 10%,#ffe29a,transparent 50%),radial-gradient(circle at 90% 90%,#ffb84d55,transparent 50%),var(--sun)}
@@ -130,7 +131,7 @@
     <div id="toast"></div>
     <div id="left"></div>
   </aside>
-  <div id="strip"><span class="sw" id="stSw"></span><span id="stName"></span><span>⭐ <span id="stPts">0</span></span><span class="sp" id="stWords"></span><span class="sp" id="stLead" style="overflow:hidden;text-overflow:ellipsis"></span><span id="stClock" style="margin-left:auto">6:00</span></div>
+  <div id="strip"><span class="sw" id="stSw"></span><span id="stName"></span><span>&#xF10A; <span id="stPts">0</span></span><span class="sp" id="stWords"></span><span class="sp" id="stLead" style="overflow:hidden;text-overflow:ellipsis"></span><span id="stClock" style="margin-left:auto">6:00</span></div>
 </div>
 <div id="msg"></div>
 
@@ -138,14 +139,14 @@
 <section class="screen on" id="menu"><div class="card">
   <h1 class="logo">WORD <span>RUSH</span><small>ONE GIANT WORD SEARCH · FIRST ONE WINS IT</small></h1>
   <div class="how">
-    <div><b>🔎</b>Everyone gets the same giant puzzle</div>
-    <div><b>🖱️</b>Drag across a word, any direction, even backwards</div>
-    <div><b>⚡</b>First to find a word claims it in your colour</div>
+    <div><b>&#xF117;</b>Everyone gets the same giant puzzle</div>
+    <div><b>&#xF162;</b>Drag across a word, any direction, even backwards</div>
+    <div><b>&#xF134;</b>First to find a word claims it in your colour</div>
   </div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Play online</button><button class="btn blue" id="bPrivate">Private party</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a game for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a game for your class</button>
   <button class="btn alt" id="bSolo">Solo vs bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -246,7 +247,7 @@ function draw(now){
   if (G.drag && G.drag.a) capsule(G.drag.a,colOf(G.me),"#fff",0.55);
   else if (G.hover && !G.teacherView){ const [x,y]=cc(G.hover[0],G.hover[1]); cx.fillStyle="rgba(17,138,178,.14)"; cx.beginPath(); cx.arc(x,y,CS*0.45,0,7); cx.fill(); }
   // letters
-  cx.font=`700 ${Math.round(CS*0.6)}px Lexend, Fredoka, sans-serif`; cx.textAlign="center"; cx.textBaseline="middle";
+  cx.font=`700 ${Math.round(CS*0.6)}px JGH Icons,Lexend, Fredoka, sans-serif`; cx.textAlign="center"; cx.textBaseline="middle";
   const lit=new Map(); for (const f of G.found) if (f){ const k=inkOf(f.pid)==="#fff"?"#fff":"#1d2033"; for (const i of WORDS.lineCells(f.a,B.cols,B.rows)||[]) lit.set(i,k); }
   for (let r=0;r<B.rows;r++) for (let c=0;c<B.cols;c++){ const i=r*B.cols+c, [x,y]=cc(r,c);
     cx.fillStyle=lit.has(i)?lit.get(i):"#2b2f45"; cx.fillText(B.grid[i],x,y+CS*0.03); }
@@ -309,8 +310,8 @@ function renderScores(){
   for (const [sw,nm] of [["meSw","meName"],["stSw","stName"]]){ $(sw).style.background=p?pcol(p.color):"#999"; $(sw).style.color=p?pink(p.color):"#fff"; $(sw).style.textShadow="none"; $(sw).textContent=p?p.color+1:""; $(nm).textContent=p?`${p.name} · ${me.n} found`:"Watching"; }
   $("me").style.display=G.teacherView?"none":"";
   const top=[...G.scores.entries()].filter(([,s])=>s.pts>0).sort((a,b)=>b[1].pts-a[1].pts).slice(0,3);
-  $("lead").innerHTML=`<div class="t">TOP FINDERS</div>`+(top.length?top.map(([pid,s],i)=>`<div class="r">${["🥇","🥈","🥉"][i]} <span class="sw" style="background:${colOf(pid)};color:${inkOf(pid)};text-shadow:none">${(G.players.get(pid)?.color??0)+1}</span>${esc(nameOf(pid))}<b>${s.pts}</b></div>`).join(""):`<div class="r" style="color:var(--ink2)">Nobody yet. Go!</div>`);
-  $("stLead").textContent=top.length?"🥇 "+nameOf(top[0][0])+" "+top[0][1].pts:"";
+  $("lead").innerHTML=`<div class="t">TOP FINDERS</div>`+(top.length?top.map(([pid,s],i)=>`<div class="r">${["\uF119","\uF11A","\uF11B"][i]} <span class="sw" style="background:${colOf(pid)};color:${inkOf(pid)};text-shadow:none">${(G.players.get(pid)?.color??0)+1}</span>${esc(nameOf(pid))}<b>${s.pts}</b></div>`).join(""):`<div class="r" style="color:var(--ink2)">Nobody yet. Go!</div>`);
+  $("stLead").textContent=top.length?"\uF119 "+nameOf(top[0][0])+" "+top[0][1].pts:"";
 }
 function onFound(i,pid,a,pts){
   if (G.found[i]) return;
@@ -323,7 +324,7 @@ function onFound(i,pid,a,pts){
 }
 function clock(now){
   const s=Math.max(0,Math.ceil((G.endAt-now)/1000)), t=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-  $("clock").textContent=t; $("stClock").textContent="⏱ "+t; $("clock").classList.toggle("low",s<=30);
+  $("clock").textContent=t; $("stClock").textContent="\uF108 "+t; $("clock").classList.toggle("low",s<=30);
 }
 
 function beginGame({ players, me, inMs, mode, teacher, board, found, left }){
@@ -381,12 +382,12 @@ function showResults(rank,total){
   G.resultShown=true; G.drag=null;
   if (!rank.length){ show("lobby"); renderLobby(); return; }
   const w=rank[0], n=topCount(rank.length);
-  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">🔤</div><div class="t">${w.pid===G.me?"You're the word champion!":"Word champion!"}</div><h2>${esc(w.name)}</h2>`;
+  $("champ").innerHTML=`<div style="font-size:64px;line-height:1">\uF11D</div><div class="t">${w.pid===G.me?"You're the word champion!":"Word champion!"}</div><h2>${esc(w.name)}</h2>`;
   const line=(e,i)=>`<div class="line ${i===0?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${i+1}</span><i class="sw" style="background:${pcol(e.color)};color:${pink(e.color)};text-shadow:none">${e.color+1}</i>
-    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl">🔎 ${e.words} word${e.words===1?"":"s"}</span><span class="tm">${e.score}</span></div>`;
+    <span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="cl">\uF117 ${e.words} word${e.words===1?"":"s"}</span><span class="tm">${e.score}</span></div>`;
   $("rBoard").innerHTML=rank.slice(0,n).map(line).join("");
   const mi=rank.findIndex(e=>e.pid===G.me);
-  $("rYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].score} points · 🔎 ${rank[mi].words}</span>`:"";
+  $("rYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].score} points · \uF117 ${rank[mi].words}</span>`:"";
   $("bAgain").textContent=G.mode==="solo"?"Play again":"Back to lobby";
   show("results"); confetti();
 }
@@ -459,10 +460,10 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   $("lCount").textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
   $("custom").hidden=!iTeach; $("custom").style.display=iTeach?"flex":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start, then put the word bank on the big screen. Students have the puzzle on their own screens and look up at yours for the words.":`🍎 ${t?t.name:"Your teacher"} will start the game. The word bank will be on the big screen!`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start, then put the word bank on the big screen. Students have the puzzle on their own screens and look up at yours for the words.":`\uF100 ${t?t.name:"Your teacher"} will start the game. The word bank will be on the big screen!`;
 }
 // teacher's own word list: sent to the room, remembered on this computer for next time
 $("cWords").value=store.get("wr_words")||""; $("cTitle").value=store.get("wr_title")||"";

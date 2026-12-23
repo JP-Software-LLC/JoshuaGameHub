@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>School Castles · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#0b0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg:#0b0d12; --p1:#141a26; --p2:#1b2333; --edge:#2b3550; --ink:#eef2fb; --dim:#aab6cf; --mute:#7c89a6; --gold:#f5c542; --gold2:#ffdf7e; --f:"Space Grotesk",system-ui,sans-serif; }
+  :root{ --bg:#0b0d12; --p1:#141a26; --p2:#1b2333; --edge:#2b3550; --ink:#eef2fb; --dim:#aab6cf; --mute:#7c89a6; --gold:#f5c542; --gold2:#ffdf7e; --f:JGH Icons,"Space Grotesk",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;background:radial-gradient(1100px 520px at 50% -12%,rgba(245,197,66,.13),transparent 60%),var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased}
   body{padding-top:58px}
@@ -39,8 +40,8 @@
   .lane .track{position:relative;height:30px;border-radius:30px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
   .lane .fill{position:absolute;inset:0 auto 0 0;border-radius:30px;background:linear-gradient(90deg,#6c54c9,#9d86ff);min-width:30px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
   .lane.first .fill{background:linear-gradient(90deg,#d79b1f,#ffdf7e)}
-  .lane .fill::after{content:"🏰";position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:19px}
-  .lane .track::after{content:"🏁";position:absolute;right:-6px;top:50%;transform:translateY(-50%);font-size:18px}
+  .lane .fill::after{content:"\F11E ";position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:19px}
+  .lane .track::after{content:"\F116 ";position:absolute;right:-6px;top:50%;transform:translateY(-50%);font-size:18px}
   .lane .bk{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px;white-space:nowrap}
   .lane .bk b{color:var(--ink);font-size:16px}
   .more{color:#b9b0d9;font-size:14px;margin-top:10px;text-align:center}
@@ -83,26 +84,26 @@ function render(d){
   let tour="";
   if (T){
     const lanes=T.standings.slice(0,TOP), rest=T.standings.length-lanes.length;
-    tour=`<h2>⚔️ Tournament</h2><div class="tour">
+    tour=`<h2>\uF10D Tournament</h2><div class="tour">
       <div class="tt"><div><div class="tk">Live now</div><h3>${esc(T.name)}</h3><div class="sub">First castle to the goal wins! Bricks from games played since ${day(T.startedAt)} count.</div></div>
-        <div class="goal">Goal<b>🧱 ${fmt(T.goal)}</b></div></div>
+        <div class="goal">Goal<b>\uF105 ${fmt(T.goal)}</b></div></div>
       <div class="race">${lanes.length?lanes.map((s,i)=>`<div class="lane${i===0&&s.bricks>0?" first":""}"><span class="pl">${i+1}</span><span class="nm">${esc(s.name)}</span>
         <div class="track"><div class="fill" style="width:${Math.min(100,s.bricks/T.goal*100).toFixed(1)}%"></div></div><span class="bk"><b>${fmt(s.bricks)}</b> / ${fmt(T.goal)}</span></div>`).join("")
         :`<div class="sub">No teachers at this school yet.</div>`}</div>
       ${rest>0?`<div class="more">+ ${rest} more castle${rest>1?"s":""} in the race</div>`:""}</div>`;
   } else if (last && last.winner && Date.now()-new Date(last.endedAt)<14*864e5){
-    tour=`<div class="won" style="margin-top:6px"><span class="cup">🏆</span><div><b>${esc(last.winner)} won ${esc(last.name)}!</b><br><span>First to 🧱 ${fmt(last.goal)} bricks · ${day(last.endedAt)}</span></div></div>`;
+    tour=`<div class="won" style="margin-top:6px"><span class="cup">\uF101</span><div><b>${esc(last.winner)} won ${esc(last.name)}!</b><br><span>First to \uF105 ${fmt(last.goal)} bricks · ${day(last.endedAt)}</span></div></div>`;
   }
   const castles=d.castles.map((c,i)=>Castle.card({ name:c.name, bricks:c.bricks, games:c.games, rank:i+1 })).join("");
   const past=d.past.filter(p=>p.winner);
   $("app").innerHTML=`
-    <div class="head"><div class="kick">🏰 School castles</div><h1>${esc(d.school.name)}</h1>
+    <div class="head"><div class="kick">\uF11E School castles</div><h1>${esc(d.school.name)}</h1>
       <p>${d.school.state?esc(d.school.state)+" · ":""}Every class game a teacher runs adds bricks to their castle. Bigger games and better scores build faster!</p></div>
     ${tour}
-    <h2>🏰 Castles <span class="ct">${d.castles.length} teacher${d.castles.length===1?"":"s"}</span></h2>
+    <h2>\uF11E Castles <span class="ct">${d.castles.length} teacher${d.castles.length===1?"":"s"}</span></h2>
     ${castles?`<div class="grid">${castles}</div>`:`<div class="msg">No teachers have set up a castle at this school yet. When a teacher here signs in and runs a class game, their castle appears.</div>`}
-    ${past.length?`<h2>🏆 Past tournaments</h2><div class="past">${past.map(p=>`<div><b>${esc(p.name)}</b><span>🏆 ${esc(p.winner)} · first to 🧱 ${fmt(p.goal)} · ${day(p.endedAt)}</span></div>`).join("")}</div>`:""}
-    <p class="how">How it works: when your teacher runs a 🍎 Teacher Mode game, everyone's score turns into bricks. An average score is about 100 bricks in any game, so every game counts the same.</p>`;
+    ${past.length?`<h2>\uF101 Past tournaments</h2><div class="past">${past.map(p=>`<div><b>${esc(p.name)}</b><span>\uF101 ${esc(p.winner)} · first to \uF105 ${fmt(p.goal)} · ${day(p.endedAt)}</span></div>`).join("")}</div>`:""}
+    <p class="how">How it works: when your teacher runs a \uF100 Teacher Mode game, everyone's score turns into bricks. An average score is about 100 bricks in any game, so every game counts the same.</p>`;
 }
 load(); setInterval(()=>{ if (!document.hidden) load(); },30000);
 </script>

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Odds or Evens · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#0d1b2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg:#0d1b2a; --ink:#f4f7fb; --dim:#9fb3c8; --even:#38bdf8; --odd:#fb923c; --good:#4ade80; --bad:#f87171; --gold:#fcd34d; --f:"Fredoka",system-ui,sans-serif; }
+  :root{ --bg:#0d1b2a; --ink:#f4f7fb; --dim:#9fb3c8; --even:#38bdf8; --odd:#fb923c; --good:#4ade80; --bad:#f87171; --gold:#fcd34d; --f:JGH Icons,"Fredoka",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 50% 110%,#1d3a5c,transparent 60%),var(--bg);color:var(--ink);font-family:var(--f);
     -webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -76,8 +77,8 @@
 <!-- MENU -->
 <div class="scr" id="sMenu"><div class="card">
   <h1 class="logo"><span class="o">ODDS</span> or <span class="e">EVENS</span><small>SLICE THE RIGHT NUMBERS</small></h1>
-  <div class="how"><div><b>🙋</b>One student at a time comes up to the board</div><div><b>✋</b>Pick evens or odds, then swipe to slice</div><div><b>⏱</b>15 seconds each. Wrong numbers lose points!</div></div>
-  <div class="row"><button class="btn" id="bClass">🍎 Play with my class</button><button class="btn alt" id="bTry">Try a round</button></div>
+  <div class="how"><div><b>&#xF13B;</b>One student at a time comes up to the board</div><div><b>&#xF131;</b>Pick evens or odds, then swipe to slice</div><div><b>&#xF108;</b>15 seconds each. Wrong numbers lose points!</div></div>
+  <div class="row"><button class="btn" id="bClass">&#xF100; Play with my class</button><button class="btn alt" id="bTry">Try a round</button></div>
   <p class="muted" style="text-align:center;margin:14px 0 0">Made for a smart board or touch screen. A mouse works too.</p>
 </div></div>
 
@@ -99,7 +100,7 @@
   <div class="big">Play order</div>
   <p class="muted" style="text-align:center;margin:0">Everyone gets one 15-second turn. The next player has 10 seconds to get to the board and pick evens or odds, then it starts automatically.</p>
   <div class="pairs" id="pairList"></div>
-  <div class="row"><button class="btn alt" id="bShuffle">🔀 Shuffle</button><button class="btn" id="bStart">Start →</button></div>
+  <div class="row"><button class="btn alt" id="bShuffle">&#xF159; Shuffle</button><button class="btn" id="bStart">Start →</button></div>
 </div></div>
 
 <!-- TURN: choose -->
@@ -122,7 +123,7 @@
 
 <!-- FINAL -->
 <div class="scr" id="sFinal" hidden><div class="card" style="text-align:center">
-  <div class="big">🏆 Top slicers</div>
+  <div class="big">&#xF101; Top slicers</div>
   <div class="podium" id="podium"></div>
   <p class="muted" id="finalNote"></p>
   <div class="row"><button class="btn alt" id="bAgain">Play again</button><button class="btn" id="bMenu">Menu</button></div>
@@ -196,7 +197,7 @@ const COLORS=["#38bdf8","#a78bfa","#f472b6","#34d399","#fbbf24","#fb923c","#60a5
 const isGoal=n=>(n%2===0)===(G.goal==="even");
 function countdown(goal){
   Object.assign(G,{ goal, t:0, score:0, right:0, wrong:0, missed:0, balls:[], halves:[], parts:[], pops:[], spawnT:0.3, on:false });
-  $("goal").textContent=goal==="even"?"SLICE EVENS ✂":"SLICE ODDS ✂"; $("goal").style.color=goal==="even"?"var(--even)":"var(--odd)";
+  $("goal").textContent=goal==="even"?"SLICE EVENS \uF13F":"SLICE ODDS \uF13F"; $("goal").style.color=goal==="even"?"var(--even)":"var(--odd)";
   $("hScore").textContent=0; $("hTime").textContent=ROUND_S; $("hud").hidden=false;
   let n=3; const c=$("count"); c.hidden=false; c.style.color=goal==="even"?"var(--even)":"var(--odd)"; c.textContent=n;
   clearInterval(G.cd); const iv=G.cd=setInterval(()=>{ n--; if (n>0) c.textContent=n; else if (n===0) c.textContent="GO!"; else { clearInterval(iv); c.hidden=true; G.on=true; } },600);
@@ -248,8 +249,8 @@ function endTurn(){
 function finish(){
   const ranked=S.pairs.filter(p=>p.score!=null).sort((a,b)=>b.score-a.score);
   const shown=Math.max(3,Math.ceil(ranked.length*0.15));      // only the top are named
-  const medals=["🥇","🥈","🥉"];
-  $("podium").innerHTML=ranked.slice(0,shown).map((p,i)=>`<div class="pod"><span class="m">${medals[i]||"⭐"}</span><span>${esc(p.names||p.label)}</span><span class="s">${p.score}</span></div>`).join("");
+  const medals=["\uF119","\uF11A","\uF11B"];
+  $("podium").innerHTML=ranked.slice(0,shown).map((p,i)=>`<div class="pod"><span class="m">${medals[i]||"\uF10A"}</span><span>${esc(p.names||p.label)}</span><span class="s">${p.score}</span></div>`).join("");
   $("finalNote").textContent=ranked.length>shown?"Great slicing, everyone!":"";
   show("sFinal");
 }
@@ -285,7 +286,7 @@ function ball(o){
   ctx.rotate(o.rot*0.15);
   num(o.n,o.r); ctx.restore();
 }
-function num(n,r){ const s=String(n); ctx.font=`700 ${r*(s.length>2?0.8:1)}px Fredoka, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
+function num(n,r){ const s=String(n); ctx.font=`700 ${r*(s.length>2?0.8:1)}px JGH Icons,Fredoka, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.lineWidth=6; ctx.strokeStyle="rgba(13,27,42,.75)"; ctx.strokeText(s,0,r*0.06); ctx.fillStyle="#fff"; ctx.fillText(s,0,r*0.06); }
 function shade(hex){ const n=parseInt(hex.slice(1),16); const f=v=>Math.round(v*0.55); return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`; }
 function draw(now){
@@ -302,7 +303,7 @@ function draw(now){
   for (const o of G.balls) ball(o);
   for (const p of G.parts){ ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); }
   ctx.globalAlpha=1;
-  for (const p of G.pops){ ctx.globalAlpha=Math.min(1,p.life); ctx.font="700 30px Fredoka, sans-serif"; ctx.textAlign="center"; ctx.lineWidth=6; ctx.strokeStyle="#0d1b2a"; ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.col; ctx.fillText(p.txt,p.x,p.y); }
+  for (const p of G.pops){ ctx.globalAlpha=Math.min(1,p.life); ctx.font="700 30px JGH Icons,Fredoka, sans-serif"; ctx.textAlign="center"; ctx.lineWidth=6; ctx.strokeStyle="#0d1b2a"; ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.col; ctx.fillText(p.txt,p.x,p.y); }
   ctx.globalAlpha=1;
   // blade trails
   const T=performance.now();

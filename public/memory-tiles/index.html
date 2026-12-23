@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Memory Tiles · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#1a1238">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg1:#241a4f; --bg2:#0f0b26; --ink:#f4f0ff; --dim:#a99fd6; --gold:#ffd23f; --pink:#ff5d9e; --teal:#2ee6c5; --bad:#ff4d6d; --f:"Fredoka",system-ui,sans-serif; }
+  :root{ --bg1:#241a4f; --bg2:#0f0b26; --ink:#f4f0ff; --dim:#a99fd6; --gold:#ffd23f; --pink:#ff5d9e; --teal:#2ee6c5; --bad:#ff4d6d; --f:JGH Icons,"Fredoka",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none;
     background:radial-gradient(1200px 700px at 50% -10%,#3b2a85,transparent 60%),radial-gradient(900px 600px at 50% 120%,#3a1452,transparent 60%),linear-gradient(var(--bg1),var(--bg2))}
@@ -117,14 +118,14 @@
 <section class="screen on" id="menu"><div class="card">
   <h1 class="logo">MEMORY TILES<small>LOOK · REMEMBER · STAND</small></h1>
   <div class="how">
-    <div><b>👀</b>Every tile shows a picture for a few seconds</div>
-    <div><b>⬛</b>They flip back. Then you're told what to find</div>
-    <div><b>🏃</b>Use the arrows to stand on a matching tile in 7 s</div>
+    <div><b>&#xF10E;</b>Every tile shows a picture for a few seconds</div>
+    <div><b>&#xF145;</b>They flip back. Then you're told what to find</div>
+    <div><b>&#xF109;</b>Use the arrows to stand on a matching tile in 7 s</div>
   </div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Play online</button><button class="btn pink" id="bPrivate">Private game</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a game for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a game for your class</button>
   <button class="btn alt" id="bSolo">Solo vs bots</button>
   <p class="err" id="err"></p>
 </div></section>
@@ -146,16 +147,16 @@
     <div class="bar"><i id="hBar"></i></div>
   </div>
   <div class="main">
-    <div class="target off" id="target"><b>FIND</b><span id="tPic">❔</span></div>
+    <div class="target off" id="target"><b>FIND</b><span id="tPic">&#xF137;</span></div>
     <div class="board" id="board"></div>
   </div>
   <div class="spect" id="spect"></div>
-  <div class="dpad" id="dpad"><div class="k up" data-d="0,-1">▲</div><div class="k left" data-d="-1,0">◀</div><div class="k down" data-d="0,1">▼</div><div class="k right" data-d="1,0">▶</div></div>
+  <div class="dpad" id="dpad"><div class="k up" data-d="0,-1">&#xF16A;</div><div class="k left" data-d="-1,0">&#xF169;</div><div class="k down" data-d="0,1">&#xF16B;</div><div class="k right" data-d="1,0">&#xF168;</div></div>
 </section>
 <div class="msg" id="msg"></div>
 
 <section class="screen" id="final"><div class="card">
-  <div class="champ">👑</div><div class="t" id="fT">Memory champion!</div>
+  <div class="champ">&#xF146;</div><div class="t" id="fT">Memory champion!</div>
   <h2 class="wn" id="fWinner">—</h2>
   <div class="list" id="fList"></div>
   <div class="you" id="fYou"></div>
@@ -219,13 +220,13 @@ function onEvent(e){
     case "round":
       G.round=e.n; G.tiles=e.tiles; G.target=e.target;
       $("hRound").textContent=`Round ${e.n} · ${new Set(e.tiles).size} pictures`;
-      setTiles(true); showMine(); markMe(); $("target").classList.add("off"); $("tPic").textContent="❔";
-      setPhase("reveal",e.reveal,"👀 Remember the pictures!");
+      setTiles(true); showMine(); markMe(); $("target").classList.add("off"); $("tPic").textContent="\uF137";
+      setPhase("reveal",e.reveal,"\uF10E Remember the pictures!");
       break;
-    case "hide": setTiles(false); setPhase("hide",T.hideT,"⬛ Hidden!"); break;
+    case "hide": setTiles(false); setPhase("hide",T.hideT,"\uF145 Hidden!"); break;
     case "decide":
       $("tPic").textContent=PICS[e.target]; $("target").classList.remove("off");
-      setPhase("decide",T.decideT,G.alive?`🏃 Stand on a ${PICS[e.target]} tile!`:`Watching… find ${PICS[e.target]}`);
+      setPhase("decide",T.decideT,G.alive?`\uF109 Stand on a ${PICS[e.target]} tile!`:`Watching… find ${PICS[e.target]}`);
       if (G.alive) msg(`FIND ${PICS[e.target]}`);
       break;
     case "result": {
@@ -241,7 +242,7 @@ function onEvent(e){
       break; }
   }
 }
-function updateAlive(){ $("hAlive").innerHTML=`In: <b>${G.aliveSet.size}</b> / ${G.players.size}`; $("spect").textContent=G.teacherView?"🍎 Teacher view · watching your class":G.alive?"":"You're out. Watching the rest of the game…"; }
+function updateAlive(){ $("hAlive").innerHTML=`In: <b>${G.aliveSet.size}</b> / ${G.players.size}`; $("spect").textContent=G.teacherView?"\uF100 Teacher view · watching your class":G.alive?"":"You're out. Watching the rest of the game…"; }
 
 // ============================================================
 //  INPUT — arrows / WASD move one tile; only while choosing
@@ -282,7 +283,7 @@ let last=performance.now();
 function beginGame({ players, me, inMs, mode }){
   G.teacherView=false;
   Object.assign(G,{ mode, me, players:new Map(players.map(p=>[p.pid,p])), alive:true, aliveSet:new Set(players.map(p=>p.pid)), phase:"idle", round:0, tiles:Array(N*N).fill(-1) });
-  setTiles(false); clearCrowds(); markMe(); $("target").classList.add("off"); $("tPic").textContent="❔";
+  setTiles(false); clearCrowds(); markMe(); $("target").classList.add("off"); $("tPic").textContent="\uF137";
   $("hRound").textContent="Round 1"; setPhase("idle",inMs/1000,"Get ready…"); updateAlive();
   show("game"); showMine();
   if (inMs>400) setTimeout(()=>msg("GO!"),inMs-200);
@@ -311,7 +312,7 @@ function showFinal(rank){
   $("fWinner").textContent=(winners.length?winners:[rank[0]]).map(r=>r.name).join(" & ");
   let pos=0;
   $("fList").innerHTML=rank.slice(0,n).map((e,i)=>{ if (!i||e.rounds!==rank[i-1].rounds||e.alive!==rank[i-1].alive) pos=i+1;
-    return `<div class="line ${pos===1?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${pos}</span><i style="background:${pcol(e.color)}">${esc((e.name||"?")[0]).toUpperCase()}</i><span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="st">${e.alive?"👑 last standing":`${e.rounds} round${e.rounds===1?"":"s"} survived`}</span></div>`; }).join("");
+    return `<div class="line ${pos===1?"p1":""} ${e.pid===G.me?"me":""}" style="animation-delay:${i*60}ms"><span class="pos">${pos}</span><i style="background:${pcol(e.color)}">${esc((e.name||"?")[0]).toUpperCase()}</i><span class="nm">${esc(e.name)}${e.pid===G.me?" (you)":""}</span><span class="st">${e.alive?"\uF146 last standing":`${e.rounds} round${e.rounds===1?"":"s"} survived`}</span></div>`; }).join("");
   const mi=rank.findIndex(e=>e.pid===G.me);
   $("fYou").innerHTML=mi>=n?`<span>You · ${mi+1} of ${rank.length}</span><span>${rank[mi].rounds} rounds survived</span>`:"";
   $("bAgain").textContent=G.mode==="solo"?"Play again":"Back to lobby";
@@ -391,9 +392,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   const cnt=$("lCount"); if (cnt) cnt.textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function teacherIntercept(m){
   if (m.t==="joined" && Net.wantTeacher && m.game==="memory"){ Net.wantTeacher=false; Net.send(window.ClassKit?ClassKit.teacherMsg():{ t:"teacher" }); }

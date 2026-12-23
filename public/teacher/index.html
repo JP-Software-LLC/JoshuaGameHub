@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Teacher Dashboard · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#0b0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg:#0b0d12; --p1:#141922; --p2:#1b2230; --edge:#2a3344; --ink:#eef1f6; --dim:#97a2b3; --mute:#647083; --acc:#ff6b6b; --acc2:#ffb3b3; --ok:#4ade80; --bad:#f87171; --gold:#f2c94c; --f:"Space Grotesk",system-ui,sans-serif; }
+  :root{ --bg:#0b0d12; --p1:#141922; --p2:#1b2230; --edge:#2a3344; --ink:#eef1f6; --dim:#97a2b3; --mute:#647083; --acc:#ff6b6b; --acc2:#ffb3b3; --ok:#4ade80; --bad:#f87171; --gold:#f2c94c; --f:JGH Icons,"Space Grotesk",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;background:radial-gradient(1000px 500px at 50% -10%,rgba(255,107,107,.10),transparent 60%),var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased}
   a{color:var(--acc2)}
@@ -138,19 +139,19 @@ function scoreText(g,r){
   if (g==="math") return `${r.score} correct`;
   if (g==="arrows") return `${r.score} pts`;
   if (g==="rush"||g==="hurdle") return s.finished?fmtTime(s.time)+(g==="hurdle"&&s.extra!=null?` · ${s.extra}/10 clean`:""):`${s.percent??0}% (didn't finish)`;
-  if (g==="munch") return `🔮 ${s.marbles??0} marbles · ${s.right??0} right, ${(s.wrong??0)+(s.slow??0)} spat out`;
+  if (g==="munch") return `\uF118 ${s.marbles??0} marbles · ${s.right??0} right, ${(s.wrong??0)+(s.slow??0)} spat out`;
   if (g==="stumble") return s.finished?fmtTime(s.time)+(s.extra!=null?` · ${s.extra} falls`:""):`${s.percent??0}% of the course`;
   if (g==="crossword") return s.finished?fmtTime(s.time)+(s.extra?` · ${s.extra} hints`:""):`${s.percent??0}% of the words`;
   if (g==="softball") return s.finished?fmtTime(s.time)+(s.extra!=null?` · ${s.extra} home runs`:""):`${s.percent??0}% of the run goal`;
   if (g==="hoops") return s.finished?fmtTime(s.time)+(s.extra!=null?` · ${s.extra} shots`:""):`${s.percent??0}% of the basket goal`;
   if (g==="words") return `${s.words??0} of ${s.of??"?"} words · ${s.points??r.score} pts`;
   if (g==="sky") return s.finished?fmtTime(s.time):`${s.percent??0}% of the way up`;
-  if (g==="darts") return `${s.points??r.score} pts · ${s.pops??0} balloons`+(s.won?" · 🏆 reached the goal":"");
+  if (g==="darts") return `${s.points??r.score} pts · ${s.pops??0} balloons`+(s.won?" · \uF101 reached the goal":"");
   if (g==="cannons") return `${s.points??r.score} pts · ${s.seconds}s`;
   if (g==="typing") return s.finished?fmtTime(s.time)+(s.extra!=null?` · ${s.extra} missed`:""):`${s.percent??0}% (didn't finish)`;
-  if (g==="duck") return s.stillOn?"🏆 last on the pad":`${s.seconds}s on the pad · ${s.rounds} rounds`;
-  if (g==="bear") return s.stillOn?"🏆 last on the ice":`${s.seconds}s on the ice · ${s.rounds} rounds`;
-  if (g==="memory") return s.stillIn?"🏆 last one in":`${s.rounds} rounds survived`;
+  if (g==="duck") return s.stillOn?"\uF101 last on the pad":`${s.seconds}s on the pad · ${s.rounds} rounds`;
+  if (g==="bear") return s.stillOn?"\uF101 last on the ice":`${s.seconds}s on the ice · ${s.rounds} rounds`;
+  if (g==="memory") return s.stillIn?"\uF101 last one in":`${s.rounds} rounds survived`;
   return r.score??"";
 }
 
@@ -179,10 +180,10 @@ function renderNav(sec,sub){
   const L=(href,ico,txt,on,cls="")=>`<a href="#${href}" class="${cls} ${on?"on":""}"${on?' aria-current="page"':""}><span class="i">${ico}</span>${txt}</a>`;
   const t=ME&&ME.teacher;
   $("nav").innerHTML=`<div class="nh">Games</div>
-    ${L("games/edu","📚","Educational",sec==="games"&&sub!=="fun","sub")}${L("games/fun","🎉","Just for fun",sec==="games"&&sub==="fun","sub")}
+    ${L("games/edu","\uF125","Educational",sec==="games"&&sub!=="fun","sub")}${L("games/fun","\uF104","Just for fun",sec==="games"&&sub==="fun","sub")}
     <div class="nh">Sets</div>
-    ${L("sets/mine","🗂️","My sets",sec==="sets"&&sub!=="explore","sub")}${L("sets/explore","🔎","Explore sets",sec==="sets"&&sub==="explore","sub")}
-    ${L("classes","👥","My Classes",sec==="classes","top")}${L("school","🏫","School",sec==="school")}${L("account","👤","Account",sec==="account")}
+    ${L("sets/mine","\uF149","My sets",sec==="sets"&&sub!=="explore","sub")}${L("sets/explore","\uF117","Explore sets",sec==="sets"&&sub==="explore","sub")}
+    ${L("classes","\uF13A","My Classes",sec==="classes","top")}${L("school","\uF11E","School",sec==="school")}${L("account","\uF13B","Account",sec==="account")}
     <div class="foot">${t?`Signed in as<b>${esc(t.displayName||t.email)}</b>`:`Sign in to save results, build sets and grow your castle.<a class="btn sm" href="#classes">Sign in</a>`}</div>`;
 }
 async function route(){
@@ -198,7 +199,7 @@ async function route(){
   document.body.classList.toggle("viewas",!!ME.viewAs);
   renderNav(sec,id);
   $("who").innerHTML=ME.viewAs
-    ?`<span class="viewing">👁 Viewing as <b>${esc(ME.teacher.displayName||ME.teacher.email)}</b> · ${esc(ME.teacher.email)} · view only</span><a href="#" id="exitView">Exit</a>`:"";
+    ?`<span class="viewing">\uF10E Viewing as <b>${esc(ME.teacher.displayName||ME.teacher.email)}</b> · ${esc(ME.teacher.email)} · view only</span><a href="#" id="exitView">Exit</a>`:"";
   if (ME.viewAs) $("exitView").onclick=e=>{ e.preventDefault(); exitView(); };
   else if (!ME.teacher.google && (!ME.teacher.hasPassword || ME.teacher.mustChange)) return renderSetPassword();
   else if (!ME.teacher.displayName || !ME.teacher.schoolId) return renderSetup();
@@ -222,8 +223,8 @@ function renderGames(sub){
   const fun=sub==="fun", groups=(window.CLASS_GROUPS||[]).filter(g=>g.edu===!fun);
   const card=id=>{ const c=(window.CLASS_GAMES||[]).find(x=>x.id===id); if (!c) return "";
     return `<div class="gc"><div class="nm"><span>${c.ico}</span>${esc(c.name)}</div><p>${esc(c.skill)}</p>
-      <div class="meta">⏱ ${esc(c.len)} · ${esc(c.view)}</div><a class="btn" href="${c.path}?play=teacher">Open a Lobby</a></div>`; };
-  $("app").innerHTML=`<div class="ph"><h1>${fun?"🎉 Just for fun":"📚 Educational games"}</h1>
+      <div class="meta">\uF108 ${esc(c.len)} · ${esc(c.view)}</div><a class="btn" href="${c.path}?play=teacher">Open a Lobby</a></div>`; };
+  $("app").innerHTML=`<div class="ph"><h1>${fun?"\uF104 Just for fun":"\uF125 Educational games"}</h1>
       <p class="sub">${fun?"Brain breaks for the whole class: quick, silly and great for re-energising the room.":"Press <b>Open a Lobby</b>, put the 4-letter code on your board, and press Start when everyone's in. You don't play, so the leaderboard is all about your students."}</p></div>
     ${groups.map(g=>`<section class="gsec">${fun?"":`<h2>${esc(g.label)}</h2>`}<div class="ggrid">${g.ids.map(card).join("")}</div></section>`).join("")}
     ${ME?"":`<p class="muted"><a href="#classes">Sign in</a> to save every game to a class and see each student's progress. No account is needed just to play.</p>`}`;
@@ -234,7 +235,7 @@ function renderGames(sub){
 // ============================================================
 function renderSets(which){
   const mine=which!=="explore";
-  $("app").innerHTML=`<div class="ph"><h1>${mine?"🗂️ My sets":"🔎 Explore sets"}</h1>
+  $("app").innerHTML=`<div class="ph"><h1>${mine?"\uF149 My sets":"\uF117 Explore sets"}</h1>
       <p class="sub">${mine?"Your own questions and vocabulary, ready to play in any game.":"Ready-made sets from us and other teachers, by grade and subject."}</p></div>
     <div class="card soon"><span class="tag">Coming soon</span>
       ${mine?`<h2>Bring your own lesson</h2><p class="sub">Build a set once and play it in any game that fits.</p>
@@ -249,7 +250,7 @@ function renderSets(which){
 // ============================================================
 async function renderSchool(){
   const t=ME.teacher, sid=t.schoolId;
-  $("app").innerHTML=`<div class="ph"><h1>🏫 School</h1><p class="sub">Every class game you save adds bricks to your castle: an average result ≈ 100 bricks per student, in any game.</p></div>
+  $("app").innerHTML=`<div class="ph"><h1>\uF11E School</h1><p class="sub">Every class game you save adds bricks to your castle: an average result ≈ 100 bricks per student, in any game.</p></div>
     <div class="layout"><div>${Castle.card({ name:t.displayName||"Your", bricks:ME.castle?ME.castle.bricks:0, games:ME.castle?ME.castle.games:0, mine:true })}</div><div id="sch"><div class="card empty">Loading…</div></div></div>`;
   if (!sid){ $("sch").innerHTML=`<div class="card"><p class="sub">Pick your school in <a href="#account">Account</a> to see the castles there.</p></div>`; return; }
   let d; try{ const r=await fetch(apiBase()+"/api/school/"+encodeURIComponent(sid)); d=await r.json(); if (!r.ok) throw new Error(d.error); }
@@ -257,7 +258,7 @@ async function renderSchool(){
   const myName=t.displayName||"", rank=d.castles.findIndex(c=>c.name===myName)+1, T=d.tournament, fmt=n=>Number(n||0).toLocaleString();
   $("sch").innerHTML=`<div class="card"><h2>${esc(d.school.name)}</h2>
       <p class="sub">${d.castles.length} teacher castle${d.castles.length===1?"":"s"}${rank?` · yours is <b style="color:var(--ink)">#${rank}</b>`:""}</p>
-      ${T?`<label>⚔️ Live tournament · ${esc(T.name)} · first to 🧱 ${fmt(T.goal)}</label>
+      ${T?`<label>\uF10D Live tournament · ${esc(T.name)} · first to \uF105 ${fmt(T.goal)}</label>
         ${T.standings.slice(0,5).map(s=>`<div class="lane ${s.name===myName?"me":""}"><span class="nm">${esc(s.name)}</span><div class="bar2"><i style="width:${Math.min(100,s.bricks/T.goal*100).toFixed(1)}%;background:var(--gold)"></i></div><span class="muted">${fmt(s.bricks)}</span></div>`).join("")}`
       :`<p class="muted">No tournament running right now.</p>`}
       <a class="btn ghost" style="display:inline-block;margin-top:16px;text-decoration:none" href="/school/?id=${encodeURIComponent(sid)}">See every castle at your school →</a></div>`;
@@ -275,7 +276,7 @@ function renderSignIn(error,tab="in"){
     :store.get("jgh_invite")?"Sign in with the email address the invite was sent to.":"Save every Teacher Mode game, see each student's progress, and share classes with co-teachers.";
   const tabs=[["in","Sign in"],["new","Create account"],["forgot","Forgot password"]];
   $("app").innerHTML=`<div class="card narrow">
-    <h1>🍎 Teachers</h1><p class="sub">${why}</p>
+    <h1>\uF100 Teachers</h1><p class="sub">${why}</p>
     <div class="tabs" role="tablist">${tabs.map(([k,t])=>`<a href="#" class="tab ${k===tab?"on":""}" data-tab="${k}" role="tab" aria-selected="${k===tab}">${t}</a>`).join("")}</div>
     <div id="gbtn"></div>${CFG.googleClientId&&tab!=="forgot"?`<div class="or">or use your email</div>`:""}
     <div id="form"></div>
@@ -350,7 +351,7 @@ function pwValues(withQ){
 // older accounts (no password) and admin-issued temporary passwords: choose a password before anything else
 function renderSetPassword(){
   const temp=ME.teacher.mustChange;
-  $("app").innerHTML=`<div class="card narrow"><h1>🔒 ${temp?"Choose a new password":"Protect your account"}</h1>
+  $("app").innerHTML=`<div class="card narrow"><h1>\uF121 ${temp?"Choose a new password":"Protect your account"}</h1>
     <p class="sub">${temp?"You signed in with a temporary password. Please choose your own.":"Teacher accounts now have passwords. Choose one, plus a recovery question so you can reset it without email."}</p>
     ${pwFields(!temp||!ME.teacher.recoveryQ)}
     <button class="btn" id="go" style="width:100%;margin-top:14px">Save and continue</button><p class="msg err" id="msg"></p></div>`;
@@ -366,7 +367,7 @@ async function renderSetup(){
   const { schools }=await api("/api/schools");
   const states=[...new Set(schools.map(s=>s.state))].sort();
   const cur=schools.find(s=>s.id===ME.teacher.schoolId);
-  $("app").innerHTML=`<div class="card narrow"><h1>Welcome! 👋</h1><p class="sub">Two quick details so your classes and results are set up properly.</p>
+  $("app").innerHTML=`<div class="card narrow"><h1>Welcome! \uF131</h1><p class="sub">Two quick details so your classes and results are set up properly.</p>
     <label for="nm">Your name (as students know you)</label><input id="nm" maxlength="60" placeholder="e.g. Ms. Price" value="${esc(ME.teacher.displayName)}">
     <label for="stt">State</label><select id="stt"><option value="">Choose your state…</option>${states.map(s=>`<option ${cur&&cur.state===s?"selected":""}>${esc(s)}</option>`).join("")}</select>
     <label for="sch">School</label><select id="sch" disabled><option value="">Choose a state first</option></select>
@@ -395,7 +396,7 @@ async function renderClaim(claim){
   try{ info=await api("/api/pending/"+encodeURIComponent(claim)); }
   catch(e){ store.set("jgh_claim",null); $("app").innerHTML=`<div class="card narrow"><h2>Results not found</h2><p class="sub">${esc(e.message)}</p><a class="btn" href="#classes">Go to my classes</a></div>`; return; }
   const { classes }=await api("/api/classes");
-  $("app").innerHTML=`<div class="card narrow claim"><h2>📊 Save these results</h2>
+  $("app").innerHTML=`<div class="card narrow claim"><h2>\uF10C Save these results</h2>
     <p class="sub"><b style="color:var(--ink)">${esc(gameName(info.game,info.mode))}</b> · ${info.players} student${info.players===1?"":"s"} · ${when(info.endedAt)}<br>Which class played?</p>
     ${classes.length?`<label for="cl">Class</label><select id="cl">${classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>`:""}
     <label for="nc">${classes.length?"…or make a new class":"Name your class"}</label><input id="nc" maxlength="60" placeholder="e.g. 5B Maths">
@@ -419,7 +420,7 @@ async function renderClasses(classId,tab){
   const { classes }=await api("/api/classes");
   const cur=classes.find(c=>c.id===classId)||classes[0];
   $("app").innerHTML=`<div class="layout"><div class="side"><h3>Your classes</h3>
-      ${classes.map(c=>`<a class="cls ${cur&&c.id===cur.id?"on":""}" href="#class/${c.id}/games"><span>${esc(c.name)}</span><small>${c.role==="coteacher"?"co-teacher":c.students+" 👤"}</small></a>`).join("")}
+      ${classes.map(c=>`<a class="cls ${cur&&c.id===cur.id?"on":""}" href="#class/${c.id}/games"><span>${esc(c.name)}</span><small>${c.role==="coteacher"?"co-teacher":c.students+" \uF13B"}</small></a>`).join("")}
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nc" maxlength="60" placeholder="New class name"><button class="btn sm" id="add">Add</button></div>
       <p class="muted" style="margin:10px 2px">Open a lobby from <a href="#games/edu">Games</a> and pick a class at the end. Results save here automatically.</p></div>
     <div id="pane">${cur?"":`<div class="card empty">Make your first class on the left to get started.</div>`}</div></div>`;
@@ -428,7 +429,7 @@ async function renderClasses(classId,tab){
   const T=(k,l)=>`<a class="tab ${tab===k?"on":""}" href="#class/${cur.id}/${k}">${l}</a>`;
   $("pane").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2>${esc(cur.name)}</h2>
       <span class="muted">${cur.role==="owner"?"You own this class":`Shared with you by ${esc(cur.owner_name||cur.owner_email)}`} · ${cur.students} students · ${cur.games} games</span></div></div>
-    <div class="tabs">${T("games","🎮 Games")}${T("students","👤 Students")}${T("sharing","🤝 Sharing")}${cur.role==="owner"?T("settings","⚙️ Settings"):""}</div><div id="tabbody"><div class="empty">Loading…</div></div></div>`;
+    <div class="tabs">${T("games","\uF160 Games")}${T("students","\uF13B Students")}${T("sharing","\uF13A Sharing")}${cur.role==="owner"?T("settings","\uF138 Settings"):""}</div><div id="tabbody"><div class="empty">Loading…</div></div></div>`;
   if (tab==="students") return tabStudents(cur);
   if (tab==="sharing") return tabSharing(cur);
   if (tab==="settings" && cur.role==="owner") return tabSettings(cur);
@@ -436,7 +437,7 @@ async function renderClasses(classId,tab){
 }
 async function tabGames(cur){
   const { sessions }=await api(`/api/classes/${cur.id}/sessions`);
-  if (!sessions.length){ $("tabbody").innerHTML=`<div class="empty">No games yet. Run a 🍎 Teacher mode game, choose <b>${esc(cur.name)}</b>, and the results land here.</div>`; return; }
+  if (!sessions.length){ $("tabbody").innerHTML=`<div class="empty">No games yet. Run a \uF100 Teacher mode game, choose <b>${esc(cur.name)}</b>, and the results land here.</div>`; return; }
   $("tabbody").innerHTML=`<table><tr><th>When</th><th>Game</th><th class="hide-s">Code</th><th>Students</th></tr>
     ${sessions.map(s=>`<tr class="link" data-id="${s.id}"><td>${when(s.ended_at)}</td><td>${esc(gameName(s.game,s.mode))}</td><td class="hide-s muted">${esc(s.room_code||"")}</td><td>${s.player_count}</td></tr>`).join("")}</table>`;
   $("tabbody").querySelectorAll("tr.link").forEach(tr=>tr.onclick=()=>location.hash=`#session/${tr.dataset.id}`);

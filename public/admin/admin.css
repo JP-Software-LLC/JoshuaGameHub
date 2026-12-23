@@ -1,6 +1,6 @@
 :root{ --bg:#0b0d12; --p1:#141922; --p2:#1b2230; --edge:#2a3344; --ink:#eef1f6; --dim:#97a2b3; --acc:#ff6b6b; --acc2:#ffb3b3; --bar:#5b8def; --gold:#f5c542; --ok:#4ade80; --purple:#9d86ff; }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 JGH Icons,system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
 a{color:var(--acc2)}
 h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:28px 0 10px}

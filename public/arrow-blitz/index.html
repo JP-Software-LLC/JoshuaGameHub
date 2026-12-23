@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Arrow Blitz · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#121316">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,7 @@
     --bg:#121316; --bg2:#17181c; --bg3:#1c1e23;
     --b1:#cfe1ff; --b2:#8fb9ff; --b3:#5b9bff; --b4:#3a78e6; --b5:#24519f; --b6:#1a3360; --b7:#15233d;
     --yel:#facc15; --bad:#e5484d;
-    --mono:"JetBrains Mono",ui-monospace,monospace; --sans:"Space Grotesk",system-ui,sans-serif;
+    --mono:JGH Icons,"JetBrains Mono",ui-monospace,monospace; --sans:JGH Icons,"Space Grotesk",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--b2);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -132,7 +133,7 @@
   <div><div class="label" style="margin-bottom:8px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Public game</button><button class="btn ghost" id="bPrivate">Private game</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="ROOM CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-family:var(--mono)"><button class="btn ghost" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn ghost" id="bTeacher">🍎 Teacher mode <span style="color:var(--b5);font-weight:500">· run a game for your class</span></button>
+  <button class="btn ghost" id="bTeacher">&#xF100; Teacher mode <span style="color:var(--b5);font-weight:500">· run a game for your class</span></button>
   <button class="btn ghost" id="bPractice">Solo practice · 1 min</button>
   <p class="err" id="err"></p>
   <div class="hint"><span>Up to 40 players</span><span>1 minute</span><span>← ↑ → ↓ keys</span></div>
@@ -223,7 +224,7 @@ function renderSeq(){
   $("meta").textContent=`LENGTH ${R.seq.length} · ${pts}${bonus?` +${Math.round(pts*BONUS)} BONUS`:""} PTS`;
 }
 function renderHud(){
-  $("hScore").textContent=R.score; $("hStreak").textContent=R.streak?`🔥 ${R.streak}`:"0";
+  $("hScore").textContent=R.score; $("hStreak").textContent=R.streak?`\uF122 ${R.streak}`:"0";
   $("streakBox").classList.toggle("hot",R.streak>=STREAK_FOR_BONUS);
 }
 function press(dir){
@@ -381,9 +382,9 @@ function teacherLobby(L){
   if (!L || !L.teacher) return;
   const iTeach=L.teacher===Net.pid, kids=L.players.filter(p=>p.pid!==L.teacher), t=L.players.find(p=>p.pid===L.teacher);
   const cnt=$("lCount"); if (cnt) cnt.textContent=`${kids.length} / ${L.max-1} students`;
-  $("lKind").textContent="🍎 Teacher mode · private game";
+  $("lKind").textContent="\uF100 Teacher mode · private game";
   $("bStart").textContent="Start for the class"; $("bStart").style.display=iTeach?"":"none";
-  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`🍎 ${t?t.name:"Your teacher"} will start the game.`;
+  $("lNote").textContent=iTeach?"Share this code with your class. You won't play: press Start when everyone's in.":`\uF100 ${t?t.name:"Your teacher"} will start the game.`;
 }
 function teacherIntercept(m){
   if (m.t==="joined" && Net.wantTeacher && m.game==="arrows"){ Net.wantTeacher=false; Net.send(window.ClassKit?ClassKit.teacherMsg():{ t:"teacher" }); }
@@ -394,7 +395,7 @@ function teacherView(m){
   if (m.t==="round" && Net.lobby && Net.lobby.teacher===Net.pid){
     const until=performance.now()+m.in+m.dur; clearInterval(window.__tw);
     const tick=()=>{ const left=Math.max(0,Math.ceil((until-performance.now())/1000)), dur=Math.round(m.dur/1000);
-      $("wScore").textContent=Math.min(left,dur)+"s"; $("wNote").textContent=left>dur?"🍎 Get ready… your class starts in a moment":"🍎 Your class is playing! Scores appear when the minute is up."; $("wRow").style.display="none"; };
+      $("wScore").textContent=Math.min(left,dur)+"s"; $("wNote").textContent=left>dur?"\uF100 Get ready… your class starts in a moment":"\uF100 Your class is playing! Scores appear when the minute is up."; $("wRow").style.display="none"; };
     tick(); window.__tw=setInterval(tick,250); show("wait"); return true; }
   if (m.t==="final") clearInterval(window.__tw);
   return false;

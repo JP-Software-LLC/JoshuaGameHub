@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Bumbling Stumbling Math · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#5b3fe0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +12,7 @@
 <script type="importmap">{ "imports": { "three": "/assets/vendor/three/three.module.min.js", "three/addons/": "/assets/vendor/three/addons/" } }</script>
 <style>
   :root{ --ink:#24164f; --ink2:#6a5c96; --pur:#7c3aed; --pur2:#5b21b6; --blu:#2563eb; --blu2:#1e40af; --pink:#ff4fa8; --sun:#ffcf33; --ok:#16a34a; --bad:#e5484d;
-    --h:"Lilita One",system-ui,sans-serif; --b:"Nunito",system-ui,sans-serif; }
+    --h:JGH Icons,"Lilita One",system-ui,sans-serif; --b:JGH Icons,"Nunito",system-ui,sans-serif; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#6d5cf0;color:var(--ink);font-family:var(--b);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
   button,input,select{font-family:inherit}
@@ -197,12 +198,12 @@
 
 <div id="hud">
   <div class="hbox" id="place">–<small>/ –</small></div>
-  <div class="hbox" id="falls"><span id="fallsN">💥 0 falls</span><span id="veilsN" title="Math veils passed">🔷 0 / 8</span></div>
+  <div class="hbox" id="falls"><span id="fallsN">&#xF103; 0 falls</span><span id="veilsN" title="Math veils passed">&#xF112; 0 / 8</span></div>
   <div id="track"><div class="rail"></div><div id="cps"></div><div class="flag"></div><div id="dots"></div></div>
   <div class="hbox" id="clock">0:00.0</div>
   <div id="feed"></div>
   <div id="msg"></div>
-  <div id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>← ↑ → ↓</kbd> to run · <kbd>Space</kbd> to jump · again in the air to dive · 🔷 math veil: type the answer</div>
+  <div id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>← ↑ → ↓</kbd> to run · <kbd>Space</kbd> to jump · again in the air to dive · &#xF112; math veil: type the answer</div>
   <div id="tBoard"></div>
   <div id="quiz"><div class="qc" id="qc" role="dialog" aria-label="Math veil question">
     <div class="qh"><span class="qv" id="qVeil">MATH VEIL 1</span><span class="qp" id="qPips"></span></div>
@@ -217,14 +218,14 @@
 <section class="screen" id="menu"><div class="card">
   <h1 class="logo">BUMBLING<span>STUMBLING MATH</span><small>RUN · JUMP · DON'T FALL</small></h1>
   <div class="how">
-    <div><b>🏃</b>Run with <b style="display:inline;font-size:inherit">WASD</b> or the arrow keys</div>
-    <div><b>🦘</b>Space to jump the gaps. Fall off? You pop back at the last checkpoint</div>
-    <div><b>🔷</b>Hit a blue math veil? Type the answers with the number keys to open it!</div>
+    <div><b>&#xF109;</b>Run with <b style="display:inline;font-size:inherit">WASD</b> or the arrow keys</div>
+    <div><b>&#xF155;</b>Space to jump the gaps. Fall off? You pop back at the last checkpoint</div>
+    <div><b>&#xF112;</b>Hit a blue math veil? Type the answers with the number keys to open it!</div>
   </div>
   <div><div class="lbl" style="margin-bottom:6px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Race online</button><button class="btn blue" id="bPrivate">Private race</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center"><button class="btn alt" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn alt" id="bTeacher">🍎 Teacher mode · run a race for your class</button>
+  <button class="btn alt" id="bTeacher">&#xF100; Teacher mode · run a race for your class</button>
   <div class="solo" id="soloMap"><span class="lbl">Solo map</span>
     <select class="f" id="sMap" aria-label="Solo map"></select></div>
   <div class="solo" id="soloOpts"><span class="lbl">Solo math</span>

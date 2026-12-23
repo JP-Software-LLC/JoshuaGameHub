@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Math Race · Joshua Game Hub</title>
+<link rel="stylesheet" href="/assets/icons.css">
 <meta name="theme-color" content="#121316">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,7 @@
     --bg:#121316; --bg2:#17181c; --bg3:#1c1e23;
     --b1:#cfe1ff; --b2:#8fb9ff; --b3:#5b9bff; --b4:#3a78e6; --b5:#24519f; --b6:#1a3360; --b7:#15233d;
     --key:#e5484d;
-    --mono:"JetBrains Mono",ui-monospace,monospace; --sans:"Space Grotesk",system-ui,sans-serif;
+    --mono:JGH Icons,"JetBrains Mono",ui-monospace,monospace; --sans:JGH Icons,"Space Grotesk",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--b2);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:manipulation}
@@ -88,7 +89,7 @@
   .modes button.on{background:var(--b6);color:var(--b1);box-shadow:inset 0 0 0 1px var(--b5)}
   .modes.ro button{cursor:default}
   .modes.ro button:not(.on){opacity:.45}
-  .chip.teach::before{content:"🍎 ";}
+  .chip.teach::before{content:"\F100  ";}
   .teachbox{border:1px dashed var(--b6);border-radius:12px;padding:10px 12px;color:var(--b3);font-size:14px}
   .pen{grid-column:1/-1;height:.05em;background:var(--b7);border-radius:1em;overflow:hidden;margin-top:.5em;opacity:0}
   .pen i{display:block;height:100%;background:var(--b4)}
@@ -174,7 +175,7 @@
   <div><div class="label" style="margin-bottom:8px">Your name</div><input class="f" id="nameIn" maxlength="14" placeholder="Type a name" autocomplete="off"></div>
   <div class="row"><button class="btn" id="bPublic">Public race</button><button class="btn ghost" id="bPrivate">Private race</button></div>
   <div class="row"><input class="f" id="codeIn" maxlength="4" placeholder="ROOM CODE" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-family:var(--mono)"><button class="btn ghost" id="bJoin" style="flex:0 0 auto">Join</button></div>
-  <button class="btn ghost" id="bTeacher">🍎 Teacher mode <span style="color:var(--b5);font-weight:500">· run a private race for your class</span></button>
+  <button class="btn ghost" id="bTeacher">&#xF100; Teacher mode <span style="color:var(--b5);font-weight:500">· run a private race for your class</span></button>
   <div class="practice"><div class="label">Practice mode</div><div class="modes" id="pMode" role="radiogroup" aria-label="Practice mode"></div><div class="label">Solo practice length</div><div class="seg" id="pTime" role="radiogroup" aria-label="Practice length"></div><button class="btn ghost" id="bPractice">Solo practice</button></div>
   <p class="err" id="err"></p>
   <div class="hint"><span>Up to 40 players</span><span>3 rounds</span><span>Number keys or numpad</span></div>
@@ -438,7 +439,7 @@ function teacherWatch(m){
   clearInterval(resultsTimer);
   const students=(Net.lobby?Net.lobby.players.filter(p=>p.pid!==Net.lobby.teacher&&p.connected).length:0);
   const tick=()=>{ const left=Math.max(0,Math.ceil((until-performance.now())/1000));
-    $("rTitle").textContent=`🍎 Class view · Round ${m.n} of ${m.of} · ${MODE_NAME[m.mode]||""}`;
+    $("rTitle").textContent=`\uF100 Class view · Round ${m.n} of ${m.of} · ${MODE_NAME[m.mode]||""}`;
     $("rBoard").innerHTML=`<div class="next" style="font-size:18px">${left>Math.round(m.dur/1000)?"Get ready…":"Your class is racing!"}</div><div class="code" style="text-align:center;color:var(--b1)">${Math.min(left,Math.round(m.dur/1000))}s</div><div class="next">${students} student${students===1?"":"s"} playing · results appear here after the round</div>`;
     $("rYou").innerHTML=""; $("rNext").innerHTML=""; };
   tick(); resultsTimer=setInterval(tick,250);
@@ -535,11 +536,11 @@ function renderLobby(){
   const host=L.host===Net.pid, iTeach=L.teacher===Net.pid;
   $("bStart").style.display=host?"":"none";
   $("bStart").textContent=iTeach?"Start class race":"Start race";
-  $("lKind").textContent=L.teacher?"🍎 Teacher mode · private race":(L.pub?"Public race":"Private race");
+  $("lKind").textContent=L.teacher?"\uF100 Teacher mode · private race":(L.pub?"Public race":"Private race");
   modeButtons($("lMode"),L.mode||"add"); $("lMode").classList.toggle("ro",!host||L.state!=="lobby");
   $("lModeLbl").textContent=host?"Question type (you choose)":"Question type";
   $("lTeach").hidden=!L.teacher;
-  $("lTeach").innerHTML=iTeach?"🍎 You're the teacher. You won't play. Pick a question type, then press <b>Start class race</b> when everyone's in.":teacher?`🍎 ${esc(teacher.name)} is your teacher and will start the race.`:"";
+  $("lTeach").innerHTML=iTeach?"\uF100 You're the teacher. You won't play. Pick a question type, then press <b>Start class race</b> when everyone's in.":teacher?`\uF100 ${esc(teacher.name)} is your teacher and will start the race.`:"";
   clearInterval(lobbyTimer);
   const note=()=>{
     let t=L.state==="playing"?"A race is in progress…":L.teacher?(iTeach?"":"Waiting for your teacher to start…"):host?"You're the host. Start when everyone's in.":"Waiting for the host to start…";
