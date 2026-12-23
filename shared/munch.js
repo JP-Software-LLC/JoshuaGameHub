@@ -4,7 +4,7 @@
 // (rosette), and they bounce off the rim. Press Space as fast as you like: each press is one chomp (the head
 // lunges into the bowl). A marble inside your jaws during a chomp is caught → a math question pops up.
 // Answer before the timer (teacher picks 2–10 s, default 4) → you keep it. Wrong or too slow → you spit it back.
-// The game ends when every marble has been kept (3 per player) or after T.maxT.
+// The game ends when every marble has been kept (5 per player) or after T.maxT.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.MUNCH = factory();
@@ -21,7 +21,7 @@ const T = {
   reach: 2.6,             // how far a chomp reaches into the bowl from the rim
   chompT: 0.26,           // jaws open + lunge
   chompCd: 0.1,           // after a chomp, before the next one
-  perPlayer: 3, minMarbles: 8,
+  perPlayer: 5, minMarbles: 8,
   qTime: 4, qMin: 2, qMax: 10,
   spitImmune: 1.2,        // the spitter can't catch the same marble straight back
   maxT: 6 * 60,
